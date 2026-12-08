@@ -64,8 +64,8 @@ DEFAULT_PLATFORM_SETTINGS: dict[str, Any] = {
     "contact_email": "operations@codesphere.org",
     "location": "Dhaka, Bangladesh",
     "social_links": {
-        "github": "",
-        "website": "",
+        "github": "https://github.com/taw-ssif26",
+        "website": "https://tawsif-dev.vercel.app",
         "linkedin": "",
     },
     "rules_markdown": (
@@ -88,31 +88,125 @@ DEFAULT_PLATFORM_SETTINGS: dict[str, Any] = {
         "segment confidentiality rules, and fair competition standards."
     ),
     "developer_profile": {
-        "name": "Platform Creator",
-        "role": "Full-Stack Systems & Product Architect",
-        "headline": "Hi! I'm the creator of CodeSphere. Let's build something amazing together.",
-        "location": "Dhaka, BD // UTC+6",
+        "name": "Md Abu Tawsif",
+        "brand": "AI FOUNDRY",
+        "role": "AI Automation / Python / Software Architect",
+        "status": "ONLINE · BUILDING",
+        "focus": "Intelligent Systems & AI Automation",
+        "state": "Learning. Building. Experimenting.",
+        "avatar_url": "/developer/md-abu-tawsif.jpg",
+        "avatar_file_key": "",
+        "headline": "I build things because I want to understand how they work — Automation, Python & AI systems that turn repetitive work into processes that think a little.",
+        "location": "Dhaka, Bangladesh // UTC+6",
         "introduction": (
-            "Hi! I'm the creator of CodeSphere. Let's build something amazing together. "
-            "This platform was engineered so participants can watch structured video lessons, write multi-file code in the browser, "
-            "earn completion badges, and compete in real time."
+            "I'm Md Abu Tawsif — a passionate self-taught developer behind AI Foundry and the creator of CodeSphere. "
+            "I build the systems that do the boring work so people can spend their time on the work that matters, "
+            "and I love building the platforms and tools that make other things easier to build."
         ),
         "philosophy": (
-            "Built for Learners. Designed for Champions — clean dual-theme ergonomics, instant multi-file sandbox feedback, "
-            "and rock-solid backend fairness."
+            "I build the systems that do the boring work, so people can spend their time on the work that matters. "
+            "Logging first, features second — obsessed with making AI and software systems that fail gracefully."
         ),
         "skills": [
-            "Distributed Web Systems",
-            "TypeScript & Next.js App Router",
-            "Python FastAPI & SQLAlchemy 2.0",
-            "PostgreSQL Schema Design",
-            "Browser Sandbox Security",
+            "Build · Python, FastAPI, Next.js & APIs",
+            "Automate · n8n, Workflow Systems & Integrations",
+            "Intelligence · LLMs, AI Agents, RAG & Computer Vision",
+            "Engineer · System Architecture, Backend, Deployment & Security",
+            "Design · UI Systems, Interaction & Motion",
+            "Data · PostgreSQL, Retrieval Quality & Evaluation",
         ],
-        "technologies": ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Tailwind CSS", "Framer Motion"],
-        "projects": [],
+        "technologies": [
+            "Python",
+            "FastAPI",
+            "Next.js",
+            "React",
+            "TypeScript",
+            "PostgreSQL",
+            "LLMs & Claude API",
+            "RAG & AI Agents",
+            "n8n Workflows",
+            "OpenCV",
+            "Google Sheets API",
+            "Tailwind CSS",
+        ],
+        "currently": [
+            {"label": "EXPLORING", "value": "A step in the digital world — https://tawsifdigital.onrender.com"},
+            {"label": "BUILDING", "value": "AI Foundry systems & a monitoring tool for n8n workflows"},
+            {"label": "LEARNING", "value": "Retrieval quality, RAG pipelines, and model evaluation"},
+            {"label": "AGENTS", "value": "Exploring AI agents that ask before they act"},
+            {"label": "OBSESSED WITH", "value": "Making AI & automation systems that fail gracefully"},
+        ],
+        "projects": [
+            {
+                "tag": "SYS.01 · AI WEBSITE ASSISTANCE · ACTIVE",
+                "title": "ChatbotForWeb",
+                "stack": "FastAPI, PostgreSQL, Claude API, Retrieval",
+                "summary": (
+                    "Lets a website owner embed an assistant grounded strictly in their own site content — "
+                    "crawl, chunk, embed, retrieve, and answer via an embeddable widget."
+                ),
+            },
+            {
+                "tag": "SYS.02 · EMAIL AUTOMATION · ACTIVE",
+                "title": "SheetMail",
+                "stack": "Python, Google Sheets API, n8n",
+                "summary": (
+                    "Turns spreadsheet rows into AI-personalised, sent, and logged email dispatches "
+                    "through automated template and workflow pipelines."
+                ),
+            },
+            {
+                "tag": "SYS.03 · WEB APPLICATION · ACTIVE",
+                "title": "White-Collar English Care",
+                "stack": "FastAPI, PostgreSQL, React",
+                "summary": (
+                    "End-to-end coaching centre management platform unifying students, batches, "
+                    "payments, and role-based workflows in one operational hub."
+                ),
+            },
+            {
+                "tag": "SYS.04 · COMPUTER VISION · LAB",
+                "title": "ArchVision",
+                "stack": "Python, OpenCV",
+                "summary": (
+                    "Reads architectural floorplan drawings and extracts structural geometry "
+                    "to automate material and quantity estimation."
+                ),
+            },
+            {
+                "tag": "SYS.05 · HEALTHCARE PLATFORM · ACTIVE",
+                "title": "Clinibook",
+                "stack": "FastAPI, PostgreSQL, React",
+                "summary": (
+                    "Full clinic operations platform featuring dedicated Admin, Doctor, and Patient "
+                    "role-based panels for appointments and medical records."
+                ),
+            },
+        ],
+        "experiments": [
+            {
+                "date": "2026 / 11",
+                "status": "ITERATING",
+                "title": "Self-healing n8n retries",
+                "summary": "An automation workflow that reads its own error log and dynamically picks a retry strategy.",
+            },
+            {
+                "date": "2026 / 10",
+                "status": "PAUSED",
+                "title": "Floorplan line detector",
+                "summary": "Computer-vision wall geometry detection across clean architectural CAD drawings and scans.",
+            },
+            {
+                "date": "2026 / 09",
+                "status": "EXPERIMENT",
+                "title": "Prompt regression harness",
+                "summary": "Evaluation harness designed to benchmark and compare LLM answers across prompt versions.",
+            },
+        ],
         "links": {
-            "github": "",
-            "portfolio": "",
+            "github": "https://github.com/taw-ssif26",
+            "portfolio": "https://tawsif-dev.vercel.app",
+            "digital": "https://tawsifdigital.onrender.com",
             "email": "",
             "linkedin": "",
         },
@@ -120,11 +214,25 @@ DEFAULT_PLATFORM_SETTINGS: dict[str, Any] = {
 }
 
 
+def _enrich_developer_profile_urls(settings_map: dict[str, Any]) -> dict[str, Any]:
+    dev = dict(settings_map.get("developer_profile") or {})
+    file_key = dev.get("avatar_file_key")
+    if file_key:
+        dev["avatar_url"] = storage_service.build_signed_download_url(file_key, expires_seconds=86400)
+    elif not dev.get("avatar_url"):
+        dev["avatar_url"] = "/developer/md-abu-tawsif.jpg"
+    settings_map["developer_profile"] = dev
+    return settings_map
+
+
 def get_merged_platform_settings(db: Session) -> dict[str, Any]:
     merged = dict(DEFAULT_PLATFORM_SETTINGS)
     for row in db.query(PlatformSetting).all():
-        merged[row.key] = row.value
-    return merged
+        if row.key == "developer_profile" and isinstance(row.value, dict):
+            merged["developer_profile"] = {**DEFAULT_PLATFORM_SETTINGS["developer_profile"], **row.value}
+        else:
+            merged[row.key] = row.value
+    return _enrich_developer_profile_urls(merged)
 
 
 @router.get("/landing")

@@ -682,27 +682,39 @@ export default function LandingPage() {
                 <span className="w-0.5 h-3/4 bg-gradient-to-b from-indigo-400 via-blue-500 to-transparent rounded-full mt-6" />
               </div>
 
-              <div className="relative z-10 space-y-3">
-                <span className="inline-block text-[11px] font-mono uppercase tracking-wider text-blue-300">
-                  Creator Spotlight
+              <div className="relative z-10 space-y-3.5">
+                <span className="inline-block text-[10px] font-mono uppercase tracking-wider text-blue-300">
+                  {dev?.brand ? `${dev.brand} · Creator` : 'Creator Spotlight'}
                 </span>
-                <h3 className="text-2xl font-extrabold leading-tight">
-                  Meet the
-                  <br />
-                  Developer
-                </h3>
-                <p className="text-xs text-blue-100/80 leading-relaxed">
+
+                <div className="flex items-center gap-3">
+                  <img
+                    src={dev?.avatar_url || '/developer/md-abu-tawsif.jpg'}
+                    alt={dev?.name || 'Md Abu Tawsif'}
+                    className="w-12 h-12 rounded-xl object-cover border border-blue-400/40 shadow-md shrink-0"
+                  />
+                  <div>
+                    <h3 className="text-lg font-extrabold leading-tight">
+                      {dev?.name || 'Md Abu Tawsif'}
+                    </h3>
+                    <div className="text-[11px] text-blue-200/85 font-medium line-clamp-1">
+                      {dev?.role || 'AI Automation & Python'}
+                    </div>
+                  </div>
+                </div>
+
+                <p className="text-xs text-blue-100/80 leading-relaxed line-clamp-4">
                   {dev?.headline ||
                     `Hi! I'm the creator of ${settings.platform_name || 'CodeSphere'}. Let's build something amazing together.`}
                 </p>
               </div>
 
-              <div className="relative z-10 pt-6">
+              <div className="relative z-10 pt-5 flex items-center gap-2">
                 <Link
                   href="/developer"
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg btn-royal text-xs font-semibold transition-all"
                 >
-                  <span>Learn More</span>
+                  <span>Meet the Developer</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>

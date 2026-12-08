@@ -3,14 +3,18 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  Activity,
   ArrowRight,
   ArrowUpRight,
   Code2,
   Cpu,
+  FlaskConical,
   Github,
   Globe,
   Layers,
   Mail,
+  MapPin,
+  Radio,
   Sparkles,
   Terminal,
 } from 'lucide-react';
@@ -18,142 +22,188 @@ import { PublicFooter, PublicNavbar } from '@/components/Shells';
 import { apiFetch } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
 
-/**
- * Stylized Neon Cyber-Violet Developer Illustration matching Panel 11 ("Meet the Developer"):
- * Glowing purple ambient aura, coder at illuminated laptop, floating `>_` & `</>` holographic panels.
- */
-function CyberCreatorPortrait({
+const DEFAULT_DEV_PROFILE = {
+  name: 'Md Abu Tawsif',
+  brand: 'AI FOUNDRY',
+  role: 'AI Automation / Python / Software Architect',
+  status: 'ONLINE · BUILDING',
+  focus: 'Intelligent Systems & AI Automation',
+  state: 'Learning. Building. Experimenting.',
+  avatar_url: '/developer/md-abu-tawsif.jpg',
+  headline:
+    'I build things because I want to understand how they work — Automation, Python & AI systems that turn repetitive work into processes that think a little.',
+  location: 'Dhaka, Bangladesh // UTC+6',
+  introduction:
+    "I'm Md Abu Tawsif — a passionate self-taught developer behind AI Foundry and the creator of CodeSphere. I build the systems that do the boring work so people can spend their time on the work that matters, and I love building the platforms and tools that make other things easier to build.",
+  philosophy:
+    'I build the systems that do the boring work, so people can spend their time on the work that matters. Logging first, features second — obsessed with making AI and software systems that fail gracefully.',
+  skills: [
+    'Build · Python, FastAPI, Next.js & APIs',
+    'Automate · n8n, Workflow Systems & Integrations',
+    'Intelligence · LLMs, AI Agents, RAG & Computer Vision',
+    'Engineer · System Architecture, Backend, Deployment & Security',
+    'Design · UI Systems, Interaction & Motion',
+    'Data · PostgreSQL, Retrieval Quality & Evaluation',
+  ],
+  technologies: [
+    'Python',
+    'FastAPI',
+    'Next.js',
+    'React',
+    'TypeScript',
+    'PostgreSQL',
+    'LLMs & Claude API',
+    'RAG & AI Agents',
+    'n8n Workflows',
+    'OpenCV',
+    'Google Sheets API',
+    'Tailwind CSS',
+  ],
+  currently: [
+    { label: 'EXPLORING', value: 'A step in the digital world — https://tawsifdigital.onrender.com' },
+    { label: 'BUILDING', value: 'AI Foundry systems & a monitoring tool for n8n workflows' },
+    { label: 'LEARNING', value: 'Retrieval quality, RAG pipelines, and model evaluation' },
+    { label: 'AGENTS', value: 'Exploring AI agents that ask before they act' },
+    { label: 'OBSESSED WITH', value: 'Making AI & automation systems that fail gracefully' },
+  ],
+  projects: [
+    {
+      tag: 'SYS.01 · AI WEBSITE ASSISTANCE · ACTIVE',
+      title: 'ChatbotForWeb',
+      stack: 'FastAPI, PostgreSQL, Claude API, Retrieval',
+      summary:
+        'Lets a website owner embed an assistant grounded strictly in their own site content — crawl, chunk, embed, retrieve, and answer via an embeddable widget.',
+    },
+    {
+      tag: 'SYS.02 · EMAIL AUTOMATION · ACTIVE',
+      title: 'SheetMail',
+      stack: 'Python, Google Sheets API, n8n',
+      summary:
+        'Turns spreadsheet rows into AI-personalised, sent, and logged email dispatches through automated template and workflow pipelines.',
+    },
+    {
+      tag: 'SYS.03 · WEB APPLICATION · ACTIVE',
+      title: 'White-Collar English Care',
+      stack: 'FastAPI, PostgreSQL, React',
+      summary:
+        'End-to-end coaching centre management platform unifying students, batches, payments, and role-based workflows in one operational hub.',
+    },
+    {
+      tag: 'SYS.04 · COMPUTER VISION · LAB',
+      title: 'ArchVision',
+      stack: 'Python, OpenCV',
+      summary:
+        'Reads architectural floorplan drawings and extracts structural geometry to automate material and quantity estimation.',
+    },
+    {
+      tag: 'SYS.05 · HEALTHCARE PLATFORM · ACTIVE',
+      title: 'Clinibook',
+      stack: 'FastAPI, PostgreSQL, React',
+      summary:
+        'Full clinic operations platform featuring dedicated Admin, Doctor, and Patient role-based panels for appointments and medical records.',
+    },
+  ],
+  experiments: [
+    {
+      date: '2026 / 11',
+      status: 'ITERATING',
+      title: 'Self-healing n8n retries',
+      summary: 'An automation workflow that reads its own error log and dynamically picks a retry strategy.',
+    },
+    {
+      date: '2026 / 10',
+      status: 'PAUSED',
+      title: 'Floorplan line detector',
+      summary: 'Computer-vision wall geometry detection across clean architectural CAD drawings and scans.',
+    },
+    {
+      date: '2026 / 09',
+      status: 'EXPERIMENT',
+      title: 'Prompt regression harness',
+      summary: 'Evaluation harness designed to benchmark and compare LLM answers across prompt versions.',
+    },
+  ],
+  links: {
+    github: 'https://github.com/taw-ssif26',
+    portfolio: 'https://tawsif-dev.vercel.app',
+    digital: 'https://tawsifdigital.onrender.com',
+    email: '',
+    linkedin: '',
+  },
+};
+
+function CreatorPortraitCard({
+  avatarUrl,
+  name,
+  brand,
+  status,
+  location,
   onInspectNode,
   nodeUnlocked,
 }: {
+  avatarUrl: string;
+  name: string;
+  brand?: string;
+  status?: string;
+  location?: string;
   onInspectNode: () => void;
   nodeUnlocked: boolean;
 }) {
   return (
-    <div className="relative w-full max-w-md mx-auto">
+    <div className="relative w-full max-w-sm mx-auto">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-tr from-violet-600/40 via-fuchsia-500/25 to-indigo-500/25 blur-3xl"
+        className="pointer-events-none absolute -inset-2 rounded-[2rem] bg-gradient-to-tr from-blue-600/30 via-cyan-400/15 to-indigo-500/25 blur-2xl"
       />
-      <div className="relative rounded-3xl border border-emerald-500/40 bg-gradient-to-b from-[#1a143b] via-[#120e29] to-[#0a0818] p-5 shadow-portal overflow-hidden">
-        <svg viewBox="0 0 400 320" fill="none" className="w-full h-auto">
-          <defs>
-            <linearGradient id="aura" x1="200" y1="30" x2="200" y2="300" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#a855f7" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.05" />
-            </linearGradient>
-            <linearGradient id="hoodie" x1="120" y1="150" x2="280" y2="295" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#2b1f5c" />
-              <stop offset="100%" stopColor="#120d29" />
-            </linearGradient>
-            <linearGradient id="laptopGlow" x1="115" y1="215" x2="285" y2="295" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#8b5cf6" />
-              <stop offset="100%" stopColor="#312e81" />
-            </linearGradient>
-          </defs>
+      <div className="relative rounded-3xl border border-zinc-200/90 dark:border-[#243b6b] bg-white/95 dark:bg-gradient-to-b dark:from-[#0b1530] dark:via-[#091024] dark:to-[#070b18] p-4 shadow-portal overflow-hidden">
+        {/* Top System Telemetry Bar */}
+        <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-zinc-200/80 dark:border-[#1c2d54]">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="font-mono text-[11px] font-semibold tracking-wider text-zinc-700 dark:text-blue-200 uppercase">
+              {brand || 'AI FOUNDRY'} // SYS.01
+            </span>
+          </div>
+          <span className="font-mono text-[10px] px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 border border-blue-200 dark:border-blue-400/30 text-blue-700 dark:text-blue-300">
+            {status || 'ONLINE · BUILDING'}
+          </span>
+        </div>
 
-          {/* Backlight Halo */}
-          <circle cx="205" cy="155" r="115" fill="url(#aura)" />
-
-          {/* Floating Holographic Terminal Card (Top Right) */}
-          <g transform="translate(278, 48) rotate(8)">
-            <rect
-              width="86"
-              height="56"
-              rx="10"
-              fill="#191339"
-              stroke="#a855f7"
-              strokeWidth="1.6"
-            />
-            <path
-              d="M18 22 L28 29 L18 36"
-              stroke="#c084fc"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <line
-              x1="34"
-              y1="36"
-              x2="52"
-              y2="36"
-              stroke="#38bdf8"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-            />
-          </g>
-
-          {/* Floating Code Card (Left) */}
-          <g transform="translate(26, 76) rotate(-8)">
-            <rect
-              width="78"
-              height="50"
-              rx="10"
-              fill="#191339"
-              stroke="#6366f1"
-              strokeWidth="1.5"
-            />
-            <text
-              x="16"
-              y="31"
-              fill="#c4b5fd"
-              fontFamily="monospace"
-              fontWeight="bold"
-              fontSize="18"
-            >
-              {'</>'}
-            </text>
-          </g>
-
-          {/* Stylized Developer Silhouette & Neon Rim-Lit Hoodie */}
-          {/* Shoulders / Hoodie */}
-          <path
-            d="M108 286 C114 214 148 186 202 186 C256 186 288 214 294 286 Z"
-            fill="url(#hoodie)"
-            stroke="#a855f7"
-            strokeWidth="2"
+        {/* Actual Developer Photograph */}
+        <div className="relative aspect-[4/5] w-full rounded-2xl overflow-hidden bg-zinc-900 border border-zinc-200/80 dark:border-[#1f3361]">
+          <img
+            src={avatarUrl || '/developer/md-abu-tawsif.jpg'}
+            alt={`Portrait of ${name}`}
+            className="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-[1.02]"
           />
-          {/* Hoodie Collar */}
-          <path
-            d="M168 188 L202 216 L236 188"
-            stroke="#c084fc"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-          {/* Head & Anime Hair Silhouette */}
-          <circle cx="202" cy="134" r="36" fill="#1e1742" stroke="#c084fc" strokeWidth="2" />
-          <path
-            d="M162 132 C160 96 186 82 212 86 C236 89 248 108 242 134 C234 118 218 112 200 116 C182 119 170 124 162 132 Z"
-            fill="#110c26"
-            stroke="#a855f7"
-            strokeWidth="1.6"
-          />
-          {/* Glowing Visor / Glasses Reflection */}
-          <rect x="180" y="128" width="18" height="8" rx="3" fill="#c084fc" fillOpacity="0.85" />
-          <rect x="206" y="128" width="18" height="8" rx="3" fill="#38bdf8" fillOpacity="0.85" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
+          <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-end justify-between gap-2 text-white">
+            <div>
+              <div className="font-mono text-[10px] uppercase tracking-widest text-blue-300">
+                {brand || 'AI FOUNDRY'}
+              </div>
+              <div className="text-base font-extrabold tracking-tight leading-snug">
+                {name}
+              </div>
+              {location && (
+                <div className="flex items-center gap-1 text-[11px] text-zinc-300 mt-0.5">
+                  <MapPin className="w-3 h-3 text-blue-400 shrink-0" />
+                  <span>{location}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
 
-          {/* Illuminated Laptop in Foreground */}
-          <rect
-            x="130"
-            y="222"
-            width="144"
-            height="74"
-            rx="9"
-            fill="url(#laptopGlow)"
-            stroke="#e9d5ff"
-            strokeOpacity="0.7"
-            strokeWidth="1.8"
-          />
-          <circle cx="202" cy="259" r="9" fill="#f5f3ff" fillOpacity="0.9" />
-          <path d="M96 296 L308 296" stroke="#8b5cf6" strokeWidth="3" strokeLinecap="round" />
-        </svg>
-
-        <div className="mt-2 flex items-center justify-between gap-2 pt-3 border-t border-zinc-800/90">
-          <span className="font-mono text-[11px] text-emerald-300">ARCHITECT // NODE</span>
+        {/* Interactive Bonus Node Footer */}
+        <div className="mt-3.5 flex items-center justify-between gap-2 pt-3 border-t border-zinc-200/80 dark:border-[#1c2d54]">
+          <span className="font-mono text-[11px] text-blue-600 dark:text-blue-300 font-semibold">
+            ARCHITECT // NODE
+          </span>
           <button
             type="button"
             onClick={onInspectNode}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full btn-violet-glow text-[11px] font-mono font-semibold"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full btn-royal text-[11px] font-mono font-semibold transition-all"
           >
             <Cpu className="w-3.5 h-3.5" />
             {nodeUnlocked ? 'VERIFIED (+35 PTS)' : 'Unlock Bonus Node'}
@@ -166,34 +216,22 @@ function CyberCreatorPortrait({
 
 export default function MeetTheDeveloperPage() {
   const { user, toast, refreshUser } = useApp();
-  const [dev, setDev] = useState<any>(null);
+  const [settings, setSettings] = useState<any>(null);
   const [nodeUnlocked, setNodeUnlocked] = useState(false);
 
   useEffect(() => {
     apiFetch('/public/landing')
-      .then((res) => setDev(res?.settings?.developer_profile || null))
+      .then((res) => setSettings(res?.settings || null))
       .catch(() => {});
   }, []);
 
-  const profile = dev || {
-    name: 'Platform Creator',
-    role: 'Full-Stack Systems & Product Architect',
-    headline: "Hi! I'm the creator of CodeSphere. Let's build something amazing together.",
-    location: 'Dhaka, BD // UTC+6',
-    introduction:
-      "Hi! I'm the creator of CodeSphere. Let's build something amazing together. Every detail of this profile is customizable inside Admin → Site Content & Pages.",
-    philosophy:
-      'Built for Learners. Designed for Champions — clean dual-theme ergonomics, instant multi-file sandbox feedback, and rock-solid backend fairness.',
-    skills: [
-      'Distributed Web Systems',
-      'TypeScript & Next.js App Router',
-      'Python FastAPI & SQLAlchemy 2.0',
-      'PostgreSQL Schema Design',
-      'Browser Sandbox Security',
-    ],
-    technologies: ['Next.js', 'TypeScript', 'FastAPI', 'PostgreSQL', 'Tailwind CSS', 'Framer Motion'],
-    projects: [],
-    links: {},
+  const profile = {
+    ...DEFAULT_DEV_PROFILE,
+    ...(settings?.developer_profile || {}),
+    links: {
+      ...DEFAULT_DEV_PROFILE.links,
+      ...(settings?.developer_profile?.links || {}),
+    },
   };
 
   const handleBlueprintNodeClick = async () => {
@@ -216,102 +254,157 @@ export default function MeetTheDeveloperPage() {
 
   return (
     <div className="min-h-screen flex flex-col tech-grid-bg">
-      <PublicNavbar />
+      <PublicNavbar settingsOverride={settings} />
 
       <main className="flex-1 relative overflow-hidden">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 space-y-16 relative z-10">
-          {/* PANEL 11: MEET THE DEVELOPER HERO */}
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-12 relative z-10">
+          {/* HERO SPOTLIGHT */}
           <motion.section
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="monolith-card rounded-3xl p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center"
+            transition={{ duration: 0.45 }}
+            className="monolith-card rounded-3xl p-7 sm:p-11 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center"
           >
             <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 text-emerald-300 font-mono text-xs">
-                <Terminal className="w-3.5 h-3.5" /> CREATOR SPOTLIGHT
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-blue-300/70 dark:border-blue-400/35 bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-mono text-xs font-semibold">
+                  <Terminal className="w-3.5 h-3.5" /> {profile.brand || 'AI FOUNDRY'} · CREATOR SPOTLIGHT
+                </span>
+                {profile.state && (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-zinc-200 dark:border-[#22345e] bg-zinc-50 dark:bg-[#0e1730] text-zinc-600 dark:text-zinc-300 font-mono text-[11px]">
+                    <Radio className="w-3 h-3 text-emerald-500" /> {profile.state}
+                  </span>
+                )}
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
-                Meet the Developer
-              </h1>
-
-              <div className="text-lg font-bold text-emerald-500 dark:text-emerald-300">
-                {profile.name} — <span className="font-medium text-zinc-500 dark:text-zinc-300">{profile.role}</span>
+              <div className="space-y-1.5">
+                <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
+                  {profile.name}
+                </h1>
+                <div className="text-base sm:text-lg font-bold text-[#2563eb] dark:text-[#60a5fa]">
+                  {profile.role}
+                </div>
               </div>
 
-              <p className="text-zinc-600 dark:text-zinc-300 text-base leading-relaxed max-w-xl">
+              {profile.headline && (
+                <p className="text-sm sm:text-base font-medium text-zinc-800 dark:text-blue-100/90 border-l-2 border-[#2563eb] pl-3.5 leading-relaxed">
+                  {profile.headline}
+                </p>
+              )}
+
+              <p className="text-zinc-600 dark:text-zinc-300 text-sm sm:text-base leading-relaxed max-w-2xl">
                 {profile.introduction}
               </p>
 
+              {/* Signal Metadata Pills */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div className="rounded-xl border border-zinc-200/80 dark:border-[#1f315c] bg-zinc-50/80 dark:bg-[#0c152e] px-3.5 py-2.5">
+                  <div className="text-[10px] font-mono uppercase text-zinc-500 dark:text-zinc-400">Location</div>
+                  <div className="text-xs font-bold text-zinc-900 dark:text-white mt-0.5">
+                    {profile.location || 'Dhaka, Bangladesh'}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-zinc-200/80 dark:border-[#1f315c] bg-zinc-50/80 dark:bg-[#0c152e] px-3.5 py-2.5">
+                  <div className="text-[10px] font-mono uppercase text-zinc-500 dark:text-zinc-400">Primary Focus</div>
+                  <div className="text-xs font-bold text-zinc-900 dark:text-white mt-0.5">
+                    {profile.focus || 'Intelligent Systems'}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-zinc-200/80 dark:border-[#1f315c] bg-zinc-50/80 dark:bg-[#0c152e] px-3.5 py-2.5">
+                  <div className="text-[10px] font-mono uppercase text-zinc-500 dark:text-zinc-400">System Status</div>
+                  <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">
+                    {profile.status || 'ONLINE · BUILDING'}
+                  </div>
+                </div>
+              </div>
+
+              {/* Action & External Profile Links */}
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <a
-                  href="#architecture"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full btn-violet-glow text-sm font-semibold"
-                >
-                  Learn More <ArrowRight className="w-4 h-4" />
-                </a>
+                {profile.links?.portfolio && (
+                  <a
+                    href={profile.links.portfolio}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full btn-royal text-xs sm:text-sm font-semibold transition-all"
+                  >
+                    <Globe className="w-4 h-4" /> AI Foundry Portfolio <ArrowUpRight className="w-4 h-4" />
+                  </a>
+                )}
 
                 {profile.links?.github && (
                   <a
                     href={profile.links.github}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white/80 dark:bg-[#141129] hover:border-emerald-400 text-xs font-mono"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-zinc-300 dark:border-[#253a6b] bg-white/90 dark:bg-[#0f1a38] hover:border-blue-500 text-xs font-mono font-semibold text-zinc-800 dark:text-white transition-colors"
                   >
-                    <Github className="w-4 h-4 text-emerald-400" /> GitHub <ArrowUpRight className="w-3.5 h-3.5" />
+                    <Github className="w-4 h-4 text-[#2563eb] dark:text-[#60a5fa]" /> GitHub <ArrowUpRight className="w-3.5 h-3.5" />
                   </a>
                 )}
-                {profile.links?.portfolio && (
+
+                {profile.links?.digital && (
                   <a
-                    href={profile.links.portfolio}
+                    href={profile.links.digital}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white/80 dark:bg-[#141129] hover:border-emerald-400 text-xs font-mono"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-zinc-300 dark:border-[#253a6b] bg-white/90 dark:bg-[#0f1a38] hover:border-blue-500 text-xs font-mono font-semibold text-zinc-800 dark:text-white transition-colors"
                   >
-                    <Globe className="w-4 h-4 text-emerald-400" /> Portfolio
+                    <Sparkles className="w-3.5 h-3.5 text-[#2563eb] dark:text-[#60a5fa]" /> Tawsif Digital <ArrowUpRight className="w-3.5 h-3.5" />
                   </a>
                 )}
+
                 {profile.links?.email && (
                   <a
                     href={`mailto:${profile.links.email}`}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white/80 dark:bg-[#141129] hover:border-emerald-400 text-xs font-mono"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-zinc-300 dark:border-[#253a6b] bg-white/90 dark:bg-[#0f1a38] hover:border-blue-500 text-xs font-mono font-semibold text-zinc-800 dark:text-white transition-colors"
                   >
-                    <Mail className="w-4 h-4 text-emerald-400" /> {profile.links.email}
+                    <Mail className="w-4 h-4 text-[#2563eb] dark:text-[#60a5fa]" /> {profile.links.email}
                   </a>
                 )}
+
+                <a
+                  href="#systems"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-blue-600 dark:hover:text-blue-400"
+                >
+                  Explore Systems <ArrowRight className="w-3.5 h-3.5" />
+                </a>
               </div>
             </div>
 
             <div className="lg:col-span-5">
-              <CyberCreatorPortrait
+              <CreatorPortraitCard
+                avatarUrl={profile.avatar_url || '/developer/md-abu-tawsif.jpg'}
+                name={profile.name}
+                brand={profile.brand}
+                status={profile.status}
+                location={profile.location}
                 onInspectNode={handleBlueprintNodeClick}
                 nodeUnlocked={nodeUnlocked}
               />
             </div>
           </motion.section>
 
-          {/* Engineering Philosophy */}
-          <section id="architecture" className="monolith-card rounded-2xl p-8 space-y-3">
-            <div className="text-xs font-mono uppercase tracking-wider text-emerald-400">
-              Engineering Philosophy
+          {/* ENGINEERING PHILOSOPHY */}
+          <section id="architecture" className="monolith-card rounded-2xl p-7 sm:p-8 space-y-3">
+            <div className="text-xs font-mono uppercase tracking-wider text-[#2563eb] dark:text-[#60a5fa] font-semibold">
+              Signal // Engineering Philosophy
             </div>
-            <blockquote className="text-xl sm:text-2xl font-semibold text-zinc-900 dark:text-zinc-100 leading-relaxed">
+            <blockquote className="text-lg sm:text-2xl font-semibold text-zinc-900 dark:text-zinc-100 leading-relaxed">
               &ldquo;{profile.philosophy}&rdquo;
             </blockquote>
           </section>
 
-          {/* Technical Interests, Skills & Stack */}
+          {/* CAPABILITIES & STACK */}
           <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="monolith-card rounded-2xl p-6 space-y-4">
-              <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs uppercase">
-                <Layers className="w-4 h-4" /> Core Engineering Focus
+              <div className="flex items-center gap-2 text-[#2563eb] dark:text-[#60a5fa] font-mono text-xs uppercase font-semibold">
+                <Layers className="w-4 h-4" /> Core Capabilities
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5">
                 {(profile.skills || []).map((skill: string) => (
                   <div
                     key={skill}
-                    className="px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-[#141129] text-xs font-medium"
+                    className="px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-[#1f315c] bg-zinc-50/80 dark:bg-[#0d1630] text-xs font-medium text-zinc-800 dark:text-zinc-200"
                   >
                     {skill}
                   </div>
@@ -319,44 +412,113 @@ export default function MeetTheDeveloperPage() {
               </div>
             </div>
 
-            <div className="monolith-card rounded-2xl p-6 space-y-4">
-              <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs uppercase">
-                <Code2 className="w-4 h-4" /> Production Stack
+            <div className="space-y-6 flex flex-col justify-between">
+              <div className="monolith-card rounded-2xl p-6 space-y-4">
+                <div className="flex items-center gap-2 text-[#2563eb] dark:text-[#60a5fa] font-mono text-xs uppercase font-semibold">
+                  <Code2 className="w-4 h-4" /> Production Stack &amp; Tooling
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {(profile.technologies || []).map((tech: string) => (
+                    <span
+                      key={tech}
+                      className="px-3.5 py-1.5 rounded-full border border-blue-200 dark:border-blue-400/30 bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-200 font-mono text-xs font-medium"
+                    >
+                      {tech}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {(profile.technologies || []).map((tech: string) => (
-                  <span
-                    key={tech}
-                    className="px-3.5 py-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 text-emerald-600 dark:text-emerald-200 font-mono text-xs"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
+
+              {Array.isArray(profile.currently) && profile.currently.length > 0 && (
+                <div className="monolith-card rounded-2xl p-6 space-y-3.5">
+                  <div className="flex items-center gap-2 text-[#2563eb] dark:text-[#60a5fa] font-mono text-xs uppercase font-semibold">
+                    <Activity className="w-4 h-4" /> Currently Exploring &amp; Building
+                  </div>
+                  <div className="space-y-2.5">
+                    {profile.currently.map((item: any, idx: number) => (
+                      <div
+                        key={idx}
+                        className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 text-xs border-b last:border-b-0 border-zinc-200/60 dark:border-[#1c2c52] pb-2 last:pb-0"
+                      >
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-blue-600 dark:text-blue-300 font-semibold shrink-0 sm:w-28">
+                          {item.label}
+                        </span>
+                        <span className="text-zinc-700 dark:text-zinc-300">{item.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </section>
 
-          {/* Selected Architectural Systems */}
-          {profile.projects?.length > 0 && (
-            <section className="space-y-5">
-              <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs uppercase">
-                <Sparkles className="w-4 h-4" /> Selected Systems &amp; Subsystems
+          {/* SYSTEMS BUILT (FROM AI FOUNDRY /WORK) */}
+          {Array.isArray(profile.projects) && profile.projects.length > 0 && (
+            <section id="systems" className="space-y-5">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="flex items-center gap-2 text-[#2563eb] dark:text-[#60a5fa] font-mono text-xs uppercase font-semibold">
+                  <Sparkles className="w-4 h-4" /> AI Foundry // Selected Systems Built ({String(profile.projects.length).padStart(2, '0')})
+                </div>
+                {profile.links?.portfolio && (
+                  <a
+                    href={`${profile.links.portfolio.replace(/\/$/, '')}/work`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs font-semibold text-[#2563eb] dark:text-[#60a5fa] hover:underline inline-flex items-center gap-1"
+                  >
+                    View Full Systems Index <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
+                )}
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {profile.projects.map((p: any, idx: number) => (
                   <motion.div
                     key={idx}
                     whileHover={{ y: -3 }}
-                    className="monolith-card rounded-2xl p-6 space-y-3 hover:border-emerald-400/50 transition-colors"
+                    className="monolith-card rounded-2xl p-6 flex flex-col justify-between space-y-4 hover:border-blue-400/60 transition-colors"
                   >
-                    <span className="text-[11px] font-mono text-emerald-400 uppercase">
-                      {p.tag}
-                    </span>
-                    <h3 className="text-lg font-bold">{p.title}</h3>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                      {p.summary}
-                    </p>
+                    <div className="space-y-2.5">
+                      <span className="inline-block text-[10px] font-mono text-[#2563eb] dark:text-[#60a5fa] uppercase tracking-wider font-semibold">
+                        {p.tag}
+                      </span>
+                      <h3 className="text-lg font-bold text-zinc-950 dark:text-white">{p.title}</h3>
+                      <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                        {p.summary}
+                      </p>
+                    </div>
+                    {p.stack && (
+                      <div className="pt-3 border-t border-zinc-200/70 dark:border-[#1c2c52] font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+                        {p.stack}
+                      </div>
+                    )}
                   </motion.div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* LAB EXPERIMENTS (FROM AI FOUNDRY /LAB) */}
+          {Array.isArray(profile.experiments) && profile.experiments.length > 0 && (
+            <section className="space-y-5">
+              <div className="flex items-center gap-2 text-[#2563eb] dark:text-[#60a5fa] font-mono text-xs uppercase font-semibold">
+                <FlaskConical className="w-4 h-4" /> Lab // Active &amp; Ongoing Experiments
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {profile.experiments.map((exp: any, idx: number) => (
+                  <div
+                    key={idx}
+                    className="monolith-card rounded-2xl p-5 space-y-2.5 border border-zinc-200/80 dark:border-[#1f315c]"
+                  >
+                    <div className="flex items-center justify-between text-[10px] font-mono">
+                      <span className="text-zinc-500 dark:text-zinc-400">{exp.date}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-semibold">
+                        {exp.status}
+                      </span>
+                    </div>
+                    <h4 className="text-sm font-bold text-zinc-900 dark:text-white">{exp.title}</h4>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{exp.summary}</p>
+                  </div>
                 ))}
               </div>
             </section>
@@ -364,7 +526,7 @@ export default function MeetTheDeveloperPage() {
         </div>
       </main>
 
-      <PublicFooter />
+      <PublicFooter settingsOverride={settings} />
     </div>
   );
 }

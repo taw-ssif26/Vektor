@@ -2008,6 +2008,47 @@ def update_admin_platform_settings(
     return get_merged_platform_settings(db)
 
 
+@router.post("/settings/developer-avatar")
+async def upload_developer_avatar(
+    file: UploadFile = File(...),
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    saved = await storage_service.save_upload(
+        file,
+        category="developer_profile",
+        allowed_extensions={".jpg", ".jpeg", ".png", ".webp"},
+        max_size_mb=10,
+    )
+    current = get_merged_platform_settings(db).get("developer_profile") or {}
+    old_key = current.get("avatar_file_key")
+    if old_key:
+        storage_service.delete_object(old_key)
+
+    updated_dev = {
+        **current,
+        "avatar_file_key": str(saved["file_key"]),
+        "avatar_url": storage_service.build_signed_download_url(str(saved["file_key"]), expires_seconds=86400),
+    }
+    row = db.query(PlatformSetting).filter(PlatformSetting.key == "developer_profile").first()
+    if not row:
+        db.add(PlatformSetting(key="developer_profile", value=updated_dev, updated_by_id=admin.id))
+    else:
+        row.value = updated_dev
+        row.updated_by_id = admin.id
+
+    record_audit_log(
+        db,
+        actor=admin,
+        action="developer_avatar_uploaded",
+        entity_type="platform_settings",
+        entity_id="developer_profile",
+        details={"file_key": saved["file_key"], "storage": storage_service.active_backend},
+    )
+    db.commit()
+    return get_merged_platform_settings(db)
+
+
 @router.get("/audit-logs")
 def get_audit_And_security_logs(
     admin: User = Depends(require_admin),

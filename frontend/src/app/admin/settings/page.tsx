@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Globe, LayoutTemplate, Plus, Save, Scale, Trash2, UserCircle2 } from 'lucide-react';
+import { Globe, ImagePlus, LayoutTemplate, Plus, Save, Scale, Trash2, UserCircle2 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
 
@@ -12,6 +12,7 @@ export default function AdminPlatformSettingsPage() {
   const [settings, setSettings] = useState<any>(null);
   const [tab, setTab] = useState<TabKey>('hero');
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   useEffect(() => {
     apiFetch('/admin/settings')
@@ -32,15 +33,22 @@ export default function AdminPlatformSettingsPage() {
           social_links: res.social_links || { github: '', website: '', linkedin: '' },
           developer_profile: {
             name: '',
+            brand: '',
             role: '',
+            status: '',
+            focus: '',
+            state: '',
+            avatar_url: '/developer/md-abu-tawsif.jpg',
             headline: '',
             location: '',
             introduction: '',
             philosophy: '',
             skills: [],
             technologies: [],
+            currently: [],
             projects: [],
-            links: { github: '', portfolio: '', email: '', linkedin: '' },
+            experiments: [],
+            links: { github: '', portfolio: '', digital: '', email: '', linkedin: '' },
             ...(res.developer_profile || {}),
           },
         });
@@ -421,8 +429,62 @@ export default function AdminPlatformSettingsPage() {
 
       {/* TAB 4: MEET THE DEVELOPER PROFILE */}
       {tab === 'developer' && (
-        <div className="monolith-card p-6 space-y-5">
+        <div className="monolith-card p-6 space-y-6">
           <h2 className="font-bold text-base">Meet the Developer Page &amp; Landing Spotlight</h2>
+
+          {/* Portrait Upload & Preview */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 p-4 rounded-xl border border-zinc-200 dark:border-[#22345e] bg-zinc-50/70 dark:bg-[#0c142c]">
+            <img
+              src={dev.avatar_url || '/developer/md-abu-tawsif.jpg'}
+              alt={dev.name || 'Developer portrait'}
+              className="w-20 h-24 rounded-xl object-cover border border-blue-400/40 shrink-0"
+            />
+            <div className="flex-1 space-y-2 w-full">
+              <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-100">
+                Developer Portrait Photograph
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg btn-royal text-white text-xs font-semibold cursor-pointer">
+                  <ImagePlus className="w-3.5 h-3.5" />
+                  <span>{uploadingPhoto ? 'Uploading...' : 'Upload New Portrait'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    disabled={uploadingPhoto}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setUploadingPhoto(true);
+                      try {
+                        const fd = new FormData();
+                        fd.append('file', file);
+                        const updated = await apiFetch('/admin/settings/developer-avatar', {
+                          method: 'POST',
+                          body: fd,
+                        });
+                        setSettings(updated);
+                        toast('Developer portrait uploaded & saved!', 'success');
+                      } catch (err: any) {
+                        toast(err.message, 'error');
+                      } finally {
+                        setUploadingPhoto(false);
+                        e.target.value = '';
+                      }
+                    }}
+                  />
+                </label>
+                <input
+                  type="text"
+                  value={dev.avatar_url || ''}
+                  onChange={(e) => setDev({ avatar_url: e.target.value, avatar_file_key: '' })}
+                  placeholder="/developer/md-abu-tawsif.jpg or https://..."
+                  className={`flex-1 min-w-[220px] ${inputCls}`}
+                />
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">
@@ -437,6 +499,18 @@ export default function AdminPlatformSettingsPage() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">
+                Studio / Brand Label
+              </label>
+              <input
+                type="text"
+                value={dev.brand || ''}
+                onChange={(e) => setDev({ brand: e.target.value })}
+                placeholder="AI FOUNDRY"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">
                 Role / Title
               </label>
               <input
@@ -446,6 +520,9 @@ export default function AdminPlatformSettingsPage() {
                 className={inputCls}
               />
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
             <div>
               <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">
                 Location
@@ -457,11 +534,46 @@ export default function AdminPlatformSettingsPage() {
                 className={inputCls}
               />
             </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">
+                Primary Focus
+              </label>
+              <input
+                type="text"
+                value={dev.focus || ''}
+                onChange={(e) => setDev({ focus: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">
+                System Status Badge
+              </label>
+              <input
+                type="text"
+                value={dev.status || ''}
+                onChange={(e) => setDev({ status: e.target.value })}
+                placeholder="ONLINE · BUILDING"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">
+                Current State Tagline
+              </label>
+              <input
+                type="text"
+                value={dev.state || ''}
+                onChange={(e) => setDev({ state: e.target.value })}
+                placeholder="Learning. Building. Experimenting."
+                className={inputCls}
+              />
+            </div>
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">
-              Landing Card Headline
+              Landing Card &amp; Hero Headline
             </label>
             <input
               type="text"
@@ -498,15 +610,15 @@ export default function AdminPlatformSettingsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">
-                Core Skills (comma-separated)
+                Core Capabilities (one per line or semicolon-separated)
               </label>
-              <input
-                type="text"
-                value={(dev.skills || []).join(', ')}
+              <textarea
+                rows={4}
+                value={(dev.skills || []).join('\n')}
                 onChange={(e) =>
                   setDev({
                     skills: e.target.value
-                      .split(',')
+                      .split(/\n|;/)
                       .map((s) => s.trim())
                       .filter(Boolean),
                   })
@@ -518,8 +630,8 @@ export default function AdminPlatformSettingsPage() {
               <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">
                 Technologies (comma-separated)
               </label>
-              <input
-                type="text"
+              <textarea
+                rows={4}
                 value={(dev.technologies || []).join(', ')}
                 onChange={(e) =>
                   setDev({
@@ -534,7 +646,7 @@ export default function AdminPlatformSettingsPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
               <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">
                 GitHub Link
@@ -548,12 +660,23 @@ export default function AdminPlatformSettingsPage() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">
-                Portfolio Link
+                AI Foundry Portfolio Link
               </label>
               <input
                 type="text"
                 value={dev.links?.portfolio || ''}
                 onChange={(e) => setDev({ links: { ...(dev.links || {}), portfolio: e.target.value } })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-zinc-600 dark:text-zinc-300 mb-1">
+                Secondary Site / Digital Link
+              </label>
+              <input
+                type="text"
+                value={dev.links?.digital || ''}
+                onChange={(e) => setDev({ links: { ...(dev.links || {}), digital: e.target.value } })}
                 className={inputCls}
               />
             </div>
@@ -574,7 +697,7 @@ export default function AdminPlatformSettingsPage() {
           <div className="space-y-3 pt-2 border-t border-zinc-200 dark:border-[#1c2c52]">
             <div className="flex items-center justify-between">
               <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-                Featured Projects / Subsystems
+                Featured Systems Built (AI Foundry /work)
               </label>
               <button
                 type="button"
@@ -582,43 +705,67 @@ export default function AdminPlatformSettingsPage() {
                   setDev({
                     projects: [
                       ...(dev.projects || []),
-                      { tag: 'Architecture', title: 'New Project', summary: '' },
+                      { tag: 'SYS · ACTIVE', title: 'New System', stack: '', summary: '' },
                     ],
                   })
                 }
                 className="inline-flex items-center gap-1 px-3 py-1 rounded-md border border-zinc-300 dark:border-[#243660] text-xs font-semibold hover:border-emerald-500"
               >
-                <Plus className="w-3.5 h-3.5" /> Add Project Card
+                <Plus className="w-3.5 h-3.5" /> Add System Card
               </button>
             </div>
 
             {(dev.projects || []).map((proj: any, idx: number) => (
               <div
                 key={idx}
-                className="p-3.5 rounded-lg border border-zinc-200 dark:border-[#22345e] grid grid-cols-1 sm:grid-cols-12 gap-3 items-start"
+                className="p-3.5 rounded-lg border border-zinc-200 dark:border-[#22345e] space-y-2.5"
               >
-                <input
-                  type="text"
-                  value={proj.tag || ''}
-                  onChange={(e) => {
-                    const next = [...(dev.projects || [])];
-                    next[idx] = { ...proj, tag: e.target.value };
-                    setDev({ projects: next });
-                  }}
-                  placeholder="Category Tag"
-                  className={`sm:col-span-3 ${inputCls}`}
-                />
-                <input
-                  type="text"
-                  value={proj.title || ''}
-                  onChange={(e) => {
-                    const next = [...(dev.projects || [])];
-                    next[idx] = { ...proj, title: e.target.value };
-                    setDev({ projects: next });
-                  }}
-                  placeholder="Project Title"
-                  className={`sm:col-span-4 ${inputCls}`}
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                  <input
+                    type="text"
+                    value={proj.tag || ''}
+                    onChange={(e) => {
+                      const next = [...(dev.projects || [])];
+                      next[idx] = { ...proj, tag: e.target.value };
+                      setDev({ projects: next });
+                    }}
+                    placeholder="Tag (e.g. SYS.01 · ACTIVE)"
+                    className={`sm:col-span-4 ${inputCls}`}
+                  />
+                  <input
+                    type="text"
+                    value={proj.title || ''}
+                    onChange={(e) => {
+                      const next = [...(dev.projects || [])];
+                      next[idx] = { ...proj, title: e.target.value };
+                      setDev({ projects: next });
+                    }}
+                    placeholder="System Title"
+                    className={`sm:col-span-4 ${inputCls}`}
+                  />
+                  <input
+                    type="text"
+                    value={proj.stack || ''}
+                    onChange={(e) => {
+                      const next = [...(dev.projects || [])];
+                      next[idx] = { ...proj, stack: e.target.value };
+                      setDev({ projects: next });
+                    }}
+                    placeholder="Tech Stack"
+                    className={`sm:col-span-3 ${inputCls}`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDev({
+                        projects: (dev.projects || []).filter((_: any, i: number) => i !== idx),
+                      })
+                    }
+                    className="sm:col-span-1 p-2 rounded-lg text-red-500 hover:bg-red-500/10 flex items-center justify-center"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
                 <input
                   type="text"
                   value={proj.summary || ''}
@@ -627,20 +774,9 @@ export default function AdminPlatformSettingsPage() {
                     next[idx] = { ...proj, summary: e.target.value };
                     setDev({ projects: next });
                   }}
-                  placeholder="Short description..."
-                  className={`sm:col-span-4 ${inputCls}`}
+                  placeholder="System architecture & summary..."
+                  className={inputCls}
                 />
-                <button
-                  type="button"
-                  onClick={() =>
-                    setDev({
-                      projects: (dev.projects || []).filter((_: any, i: number) => i !== idx),
-                    })
-                  }
-                  className="sm:col-span-1 p-2 rounded-lg text-red-500 hover:bg-red-500/10 flex items-center justify-center"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
               </div>
             ))}
           </div>
