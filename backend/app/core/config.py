@@ -40,6 +40,18 @@ class Settings(BaseSettings):
     BREVO_SENDER_EMAIL: str = "noreply@vektor-event.org"
     BREVO_SENDER_NAME: str = "Vektor Championship Operations"
 
+    # Neon Object Storage (S3-Compatible Branch-Aware Bucket — Primary Cloud Storage)
+    # Populated via `neon env pull` or Neon Console -> Object Storage
+    NEON_STORAGE_ENABLED: bool = False
+    AWS_ENDPOINT_URL_S3: str = ""
+    AWS_ACCESS_KEY_ID: str = ""
+    AWS_SECRET_ACCESS_KEY: str = ""
+    AWS_REGION: str = "us-east-2"
+    NEON_BUCKET_NAME: str = "codesphere-assets"
+    S3_BUCKET_NAME: str = ""
+    NEON_STORAGE_DIRECT_PRESIGN: bool = False  # If True, redirect signed downloads directly to Neon S3 presigned GET URLs
+
+    # Optional Legacy S3 / Cloudflare R2 Fallback
     R2_ENABLED: bool = False
     R2_ACCOUNT_ID: str = ""
     R2_ACCESS_KEY_ID: str = ""

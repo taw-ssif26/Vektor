@@ -29,19 +29,25 @@ services:
         sync: false
       - key: INITIAL_ADMIN_NAME
         value: Chief Platform Administrator
+      # Neon Object Storage (S3-Compatible Branch-Aware Bucket)
+      - key: NEON_STORAGE_ENABLED
+        value: "true"
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_REGION
+        value: us-east-2
+      - key: NEON_BUCKET_NAME
+        value: codesphere-assets
+      - key: NEON_STORAGE_DIRECT_PRESIGN
+        value: "false"
+      # Optional: Brevo Transactional Email
       - key: BREVO_ENABLED
         value: "false"
       - key: BREVO_API_KEY
         sync: false
       - key: BREVO_SENDER_EMAIL
         sync: false
-      - key: R2_ENABLED
-        value: "false"
-      - key: R2_ACCOUNT_ID
-        sync: false
-      - key: R2_ACCESS_KEY_ID
-        sync: false
-      - key: R2_SECRET_ACCESS_KEY
-        sync: false
-      - key: R2_BUCKET_NAME
-        value: vektor-platform-assets

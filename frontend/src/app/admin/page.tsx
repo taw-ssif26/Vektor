@@ -231,7 +231,14 @@ export default function AdminCommandCenterPage() {
               ['Registration Policy', 'Strict Invite-Only (Public Signup Blocked)'],
               ['Browser Code Sandbox', 'Isolated Client-Side iframe (Zero Server Exec)'],
               ['Email Provider (Brevo)', sys.brevo_configured ? 'Connected' : 'Local Outbox Log Mode'],
-              ['Storage Engine', sys.r2_configured ? 'Cloudflare R2 S3' : 'Signed Local Vault'],
+              [
+                'Storage Engine',
+                sys.neon_storage_configured
+                  ? `Neon Object Storage (${sys.storage_bucket})`
+                  : sys.r2_configured
+                  ? `Cloudflare R2 (${sys.storage_bucket})`
+                  : 'Signed Local Vault (Set AWS_ENDPOINT_URL_S3 for Neon)',
+              ],
               ['Designer PDF Engine', 'Vector pypdf Overlay + ReportLab Ready'],
             ].map(([kLabel, vLabel]) => (
               <div

@@ -128,7 +128,11 @@ def admin_overview(
             "database": "healthy",
             "database_engine": "sqlite" if settings.DATABASE_URL.startswith("sqlite") else "postgresql",
             "email_provider": "brevo_live" if settings.BREVO_ENABLED else "simulated_queue",
-            "object_storage": "cloudflare_r2" if settings.R2_ENABLED else "local_signed_fs",
+            "brevo_configured": settings.BREVO_ENABLED,
+            "object_storage": storage_service.active_backend,
+            "storage_bucket": storage_service.bucket_name if storage_service.active_backend != "local_fs" else None,
+            "neon_storage_configured": storage_service.active_backend == "neon_s3",
+            "r2_configured": storage_service.active_backend == "cloudflare_r2",
             "turnstile_protection": settings.TURNSTILE_ENABLED,
         },
     }
@@ -1398,6 +1402,8 @@ def remove_designer_certificate_asset(
     tpl = db.query(CertificateTemplate).filter(CertificateTemplate.id == template_id).first()
     if not tpl:
         raise HTTPException(status_code=404, detail="Certificate template not found.")
+    if tpl.background_asset_key:
+        storage_service.delete_object(tpl.background_asset_key)
     tpl.background_asset_key = None
     tpl.background_asset_mime = None
     if tpl.background_style == "custom_asset":

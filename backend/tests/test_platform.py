@@ -397,3 +397,33 @@ def test_designer_pdf_certificate_upload_and_admin_full_crud(client: TestClient)
     )
     assert email_upd.status_code == 200
 
+
+def test_neon_object_storage_s3_driver_configuration(monkeypatch):
+    from app.services.storage import StorageService
+
+    svc = StorageService()
+    monkeypatch.setattr(svc.settings, "NEON_STORAGE_ENABLED", True)
+    monkeypatch.setattr(
+        svc.settings,
+        "AWS_ENDPOINT_URL_S3",
+        "https://br-sample-branch.storage.c-2.us-east-2.aws.neon.tech",
+    )
+    monkeypatch.setattr(svc.settings, "AWS_ACCESS_KEY_ID", "neon_token_id_sample")
+    monkeypatch.setattr(svc.settings, "AWS_SECRET_ACCESS_KEY", "a" * 64)
+    monkeypatch.setattr(svc.settings, "AWS_REGION", "us-east-2")
+    monkeypatch.setattr(svc.settings, "NEON_BUCKET_NAME", "codesphere-assets")
+
+    assert svc.active_backend == "neon_s3"
+    assert svc.bucket_name == "codesphere-assets"
+
+    s3_client = svc._build_s3_client()
+    assert s3_client is not None
+    assert s3_client.meta.endpoint_url == "https://br-sample-branch.storage.c-2.us-east-2.aws.neon.tech"
+    assert s3_client.meta.config.s3["addressing_style"] == "path"
+    assert s3_client.meta.config.signature_version == "s3v4"
+
+    presigned = svc.generate_presigned_get_url("certificates/abcd_sample.pdf")
+    assert presigned is not None
+    assert "/codesphere-assets/certificates/abcd_sample.pdf" in presigned
+
+
