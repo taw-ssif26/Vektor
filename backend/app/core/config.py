@@ -27,9 +27,9 @@ class Settings(BaseSettings):
     COOKIE_SAMESITE: str = "lax"
 
     FRONTEND_URL: str = "http://localhost:3000"
-    AUTO_SEED_DEMO_DATA: bool = True
-    INITIAL_ADMIN_EMAIL: str = ""
-    INITIAL_ADMIN_PASSWORD: str = ""
+    AUTO_SEED_DEMO_DATA: bool = False
+    INITIAL_ADMIN_EMAIL: str = "admin@codesphere.org"
+    INITIAL_ADMIN_PASSWORD: str = "Admin@CodeSphere2026!"
     INITIAL_ADMIN_NAME: str = "Platform Administrator"
 
     TURNSTILE_ENABLED: bool = False
@@ -54,6 +54,6 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     settings = Settings()
     os.makedirs(settings.LOCAL_STORAGE_PATH, exist_ok=True)
-    for sub in ("resources", "submissions", "certificates", "avatars"):
+    for sub in ("resources", "submissions", "certificates", "certificate_templates", "avatars"):
         os.makedirs(os.path.join(settings.LOCAL_STORAGE_PATH, sub), exist_ok=True)
     return settings

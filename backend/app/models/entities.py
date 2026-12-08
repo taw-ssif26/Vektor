@@ -512,8 +512,11 @@ class CertificateTemplate(Base):
     organization_name: Mapped[str] = mapped_column(String(255), default="Vektor Engineering Academy")
     signatory_name: Mapped[str] = mapped_column(String(255), default="Dr. Rafiqul Alam")
     signatory_title: Mapped[str] = mapped_column(String(255), default="Program Director")
-    accent_hex: Mapped[str] = mapped_column(String(16), default="#10B981")
-    background_style: Mapped[str] = mapped_column(String(32), default="obsidian_gold")  # obsidian_gold | minimal_ivory | cyber_emerald
+    accent_hex: Mapped[str] = mapped_column(String(16), default="#8B5CF6")
+    background_style: Mapped[str] = mapped_column(String(32), default="obsidian_gold")  # obsidian_gold | minimal_ivory | cyber_emerald | custom_asset
+    background_asset_key: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    background_asset_mime: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    layout_config: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     dimensions: Mapped[str] = mapped_column(String(32), default="A4_LANDSCAPE")
     eligibility_rules: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)

@@ -9,6 +9,10 @@ __pycache__/
 .pytest_cache/
 .venv/
 venv/
+.cache/
+.npm/
+.config/
+.local/
 
 # Local Environment & Secrets
 .env
@@ -20,3 +24,6 @@ backend/*.db
 backend/*.db-shm
 backend/*.db-wal
 storage/
+uploads/
+*.zip
+.DS_Store

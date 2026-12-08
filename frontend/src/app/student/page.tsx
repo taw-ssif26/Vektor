@@ -62,92 +62,79 @@ export default function StudentDashboardPage() {
 
   return (
     <div className="space-y-7">
-      {/* PANEL 5: PROGRESS DASHBOARD HERO CARD */}
-      <div className="monolith-card rounded-2xl p-6 sm:p-8 space-y-6">
-        {/* Profile Header Row */}
+      {/* STUDENT DASHBOARD HERO CARD MATCHING `cdbt.png` */}
+      <div className="monolith-card p-6 sm:p-8 space-y-6">
+        {/* Welcome Header + Circular Overall Progress Ring */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-violet-500 via-indigo-500 to-cyan-400 p-0.5 shadow-portal">
-              <div className="w-full h-full rounded-full bg-[#13102b] flex items-center justify-center text-lg font-extrabold text-white">
-                {initials}
-              </div>
+            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] flex items-center justify-center text-lg font-extrabold text-white shadow-md">
+              {initials}
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold">{user.full_name}</h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 font-mono">
-                {user.email} · {user.student_profile?.student_code}
+              <h1 className="text-xl sm:text-2xl font-extrabold">
+                Welcome back, {user.full_name?.split(' ')[0] || user.full_name}!
+              </h1>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                Keep going on your learning journey. ({user.student_profile?.student_code})
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Link
-              href="/student/playground"
-              className="px-4 py-2 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white/80 dark:bg-[#161332] hover:border-emerald-400 text-xs font-semibold transition-colors"
-            >
-              Code Runner
-            </Link>
-            <Link
-              href="/student/contests"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-600 dark:text-amber-300 hover:bg-amber-500/30 text-xs font-semibold transition-colors"
-            >
-              <Trophy className="w-3.5 h-3.5 text-amber-400" /> Grand Contest
-            </Link>
-            <Link
-              href="/student/profile"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full btn-violet-glow text-xs font-semibold"
-            >
-              View Profile <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        </div>
-
-        {/* 3 Primary KPI Cards matching Panel 5: Tutorials Done | Segments | Points */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-zinc-50/70 dark:bg-[#14112b]/90 p-5 text-center space-y-1">
-            <div className="text-2xl sm:text-3xl font-extrabold font-mono text-zinc-950 dark:text-white">
-              {m.completed_tutorials ?? 0}/{m.total_tutorials ?? 0}
-            </div>
-            <div className="text-xs text-zinc-500 dark:text-zinc-400">Tutorials Done</div>
-          </div>
-
-          <div className="rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-zinc-50/70 dark:bg-[#14112b]/90 p-5 text-center space-y-1">
-            <div className="text-2xl sm:text-3xl font-extrabold font-mono text-zinc-950 dark:text-white">
-              {m.enrolled_segments ?? 0}
-            </div>
-            <div className="text-xs text-zinc-500 dark:text-zinc-400">
-              Segments · Rank {m.current_rank ? `#${m.current_rank}` : '—'}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-zinc-50/70 dark:bg-[#14112b]/90 p-5 text-center space-y-1">
-            <div className="text-2xl sm:text-3xl font-extrabold font-mono text-emerald-500 dark:text-emerald-300">
-              {m.total_score ?? 0}
-            </div>
-            <div className="text-xs text-zinc-500 dark:text-zinc-400">
-              Points ({m.questions_solved ?? 0} Solved)
+          {/* Circular Progress Gauge (`Overall Progress 72%`) */}
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 px-4 py-2 rounded-xl border border-zinc-200 dark:border-[#1f315c] bg-zinc-50/80 dark:bg-[#0f1936]">
+              <div className="text-right">
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400">Overall Progress</div>
+                <div className="text-lg font-extrabold font-mono text-zinc-900 dark:text-white">
+                  {m.overall_completion_percent ?? 0}%
+                </div>
+              </div>
+              <svg className="w-11 h-11 -rotate-90" viewBox="0 0 44 44">
+                <circle
+                  cx="22"
+                  cy="22"
+                  r="17"
+                  fill="none"
+                  stroke="currentColor"
+                  className="text-zinc-200 dark:text-[#1e2f59]"
+                  strokeWidth="4.5"
+                />
+                <circle
+                  cx="22"
+                  cy="22"
+                  r="17"
+                  fill="none"
+                  stroke="#22c55e"
+                  strokeWidth="4.5"
+                  strokeLinecap="round"
+                  strokeDasharray={2 * Math.PI * 17}
+                  strokeDashoffset={
+                    2 * Math.PI * 17 * (1 - Math.min(100, Math.max(0, m.overall_completion_percent ?? 0)) / 100)
+                  }
+                />
+              </svg>
             </div>
           </div>
         </div>
 
-        {/* Vibrant Neon-Green Course Progress Bar matching Panel 5 */}
-        <div className="space-y-2">
-          <div className="h-3 rounded-full bg-zinc-200 dark:bg-[#1d193b] overflow-hidden p-0.5">
+        {/* 4 Clean Stat Cards matching `cdbt.png`: Segments | Tutorials | Total Marks | Certificates */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          {[
+            [m.enrolled_segments ?? 0, 'Segments'],
+            [m.total_tutorials ?? 0, 'Tutorials'],
+            [m.total_score ?? 0, 'Total Marks'],
+            [certs.length ?? 0, 'Certificates'],
+          ].map(([val, label]) => (
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#22c55e] via-emerald-400 to-[#4ade80] transition-all duration-500 shadow-[0_0_12px_rgba(34,197,94,0.65)]"
-              style={{ width: `${Math.max(m.overall_completion_percent ?? 0, 2)}%` }}
-            />
-          </div>
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-zinc-700 dark:text-zinc-300">
-              {m.overall_completion_percent ?? 0}% Course Progress
-            </span>
-            <span className="font-mono text-zinc-500 dark:text-zinc-400">
-              {m.overall_completion_percent === 100
-                ? '100% Curriculum Complete!'
-                : 'Complete all tutorials & Grand Contest to unlock all completion badges'}
-            </span>
-          </div>
+              key={String(label)}
+              className="rounded-xl border border-zinc-200 dark:border-[#1e315c] bg-zinc-50/90 dark:bg-[#101a38] p-4 text-center space-y-0.5"
+            >
+              <div className="text-2xl sm:text-3xl font-extrabold text-zinc-950 dark:text-white">
+                {val}
+              </div>
+              <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">{label}</div>
+            </div>
+          ))}
         </div>
       </div>
 

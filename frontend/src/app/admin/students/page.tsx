@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
-import { KeyRound, Plus, Search, ShieldBan, UserCheck } from 'lucide-react';
+import { Edit3, Plus, Save, Search, Trash2, X } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
 
@@ -14,8 +13,9 @@ export default function AdminStudentsManagementPage() {
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [bulkSegmentId, setBulkSegmentId] = useState<string>('');
   const [showCreate, setShowCreate] = useState(false);
+  const [editingStudent, setEditingStudent] = useState<any>(null);
 
-  // Manual student creation state
+  // Create student state
   const [code, setCode] = useState('');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -23,6 +23,12 @@ export default function AdminStudentsManagementPage() {
   const [institution, setInstitution] = useState('');
   const [initPw, setInitPw] = useState('');
   const [chosenSegs, setChosenSegs] = useState<number[]>([]);
+
+  // Edit password field
+  const [editPassword, setEditPassword] = useState('');
+
+  const inputCls =
+    'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#22345e] bg-zinc-50 dark:bg-[#0f1833] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
 
   const load = useCallback(() => {
     const q = search ? `?search=${encodeURIComponent(search)}` : '';
@@ -62,21 +68,54 @@ export default function AdminStudentsManagementPage() {
       setCode('');
       setFullName('');
       setEmail('');
+      setPhone('');
+      setInstitution('');
       setInitPw('');
+      setChosenSegs([]);
       load();
     } catch (err: any) {
       toast(err.message, 'error');
     }
   };
 
-  const toggleStatus = async (stu: any) => {
-    const next = stu.status === 'suspended' ? 'active' : 'suspended';
-    await apiFetch(`/admin/students/${stu.id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status: next }),
-    });
-    toast(`Account ${stu.student_code} -> ${next}`, 'info');
-    load();
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingStudent) return;
+    try {
+      await apiFetch(`/admin/students/${editingStudent.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          student_code: editingStudent.student_code,
+          email: editingStudent.email,
+          full_name: editingStudent.full_name,
+          phone: editingStudent.phone || '',
+          institution: editingStudent.institution || '',
+          department: editingStudent.department || '',
+          batch_year: editingStudent.batch_year || '',
+          status: editingStudent.status,
+          segment_ids: editingStudent.segment_ids || [],
+          manual_score_adjustment: Number(editingStudent.manual_score_adjustment || 0),
+          new_password: editPassword || null,
+        }),
+      });
+      toast('Student account updated!', 'success');
+      setEditingStudent(null);
+      setEditPassword('');
+      load();
+    } catch (err: any) {
+      toast(err.message, 'error');
+    }
+  };
+
+  const handleDeleteStudent = async (stu: any) => {
+    if (!confirm(`Permanently delete student ${stu.full_name} (${stu.student_code})?`)) return;
+    try {
+      await apiFetch(`/admin/students/${stu.id}`, { method: 'DELETE' });
+      toast('Student deleted.', 'info');
+      load();
+    } catch (err: any) {
+      toast(err.message, 'error');
+    }
   };
 
   const runBulk = async (action: string) => {
@@ -101,34 +140,37 @@ export default function AdminStudentsManagementPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-xs font-mono uppercase text-emerald-500">
+          <div className="text-xs font-mono uppercase text-emerald-600 dark:text-emerald-400">
             Admin-Managed Provisioning
           </div>
-          <h1 className="text-2xl font-bold mt-1">Student Accounts & Segment Assignments</h1>
+          <h1 className="text-2xl font-bold mt-0.5">Student Accounts, Credentials &amp; Segments</h1>
         </div>
         <button
           type="button"
           onClick={() => setShowCreate((v) => !v)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg btn-royal text-white text-xs font-semibold"
         >
-          <Plus className="w-4 h-4" /> Create Student Account
+          <Plus className="w-4 h-4" /> Provision Student
         </button>
       </div>
 
+      {/* Create Student Panel */}
       {showCreate && (
-        <form
-          onSubmit={handleCreateStudent}
-          className="rounded-xl border border-emerald-500/40 bg-white dark:bg-[#131026] p-6 space-y-4"
-        >
-          <h2 className="font-bold text-sm">Provision Individual Student Account</h2>
+        <form onSubmit={handleCreateStudent} className="monolith-card p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-bold text-sm">Create Student Account</h2>
+            <button type="button" onClick={() => setShowCreate(false)} className="text-xs text-zinc-500">
+              Cancel
+            </button>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
               type="text"
               required
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="Student ID (e.g. VK-2026-050)"
-              className="px-3 py-2 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono"
+              placeholder="Student ID (e.g. CS-2026-001)"
+              className={`${inputCls} font-mono`}
             />
             <input
               type="text"
@@ -136,224 +178,375 @@ export default function AdminStudentsManagementPage() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Full Name"
-              className="px-3 py-2 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+              className={inputCls}
             />
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="student@domain.edu"
-              className="px-3 py-2 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+              placeholder="student@institution.edu"
+              className={inputCls}
             />
             <input
               type="text"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="Phone (optional)"
-              className="px-3 py-2 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+              className={inputCls}
             />
             <input
               type="text"
               value={institution}
               onChange={(e) => setInstitution(e.target.value)}
               placeholder="Institution (optional)"
-              className="px-3 py-2 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+              className={inputCls}
             />
             <input
               type="password"
               value={initPw}
               onChange={(e) => setInitPw(e.target.value)}
-              placeholder="Optional initial password (or invite link)"
-              className="px-3 py-2 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+              placeholder="Initial Password (leave empty to send invite)"
+              className={inputCls}
             />
           </div>
 
-          <div>
-            <div className="text-xs font-mono text-zinc-500 mb-1.5">Assign Initial Segments</div>
+          {segments.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              {segments.map((seg) => {
-                const checked = chosenSegs.includes(seg.id);
+              {segments.map((s) => {
+                const checked = chosenSegs.includes(s.id);
                 return (
                   <label
-                    key={seg.id}
-                    className={`px-3 py-1.5 rounded border text-xs cursor-pointer ${
+                    key={s.id}
+                    className={`px-3 py-1.5 rounded-lg border text-xs cursor-pointer ${
                       checked
-                        ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400'
-                        : 'border-zinc-700 text-zinc-400'
+                        ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-blue-300 font-semibold'
+                        : 'border-zinc-200 dark:border-[#22345e] text-zinc-500'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
-                      onChange={() =>
+                      onChange={(e) =>
                         setChosenSegs((prev) =>
-                          checked ? prev.filter((x) => x !== seg.id) : [...prev, seg.id]
+                          e.target.checked ? [...prev, s.id] : prev.filter((x) => x !== s.id)
                         )
                       }
                       className="hidden"
                     />
-                    {seg.name}
+                    {s.name}
                   </label>
                 );
               })}
             </div>
-          </div>
+          )}
 
-          <button
-            type="submit"
-            className="px-4 py-2 rounded bg-emerald-600 text-white text-xs font-semibold"
-          >
-            Provision & Send Invitation
-          </button>
+          <div className="flex justify-end">
+            <button type="submit" className="px-5 py-2 rounded-lg btn-royal text-white text-xs font-semibold">
+              Create Student Account
+            </button>
+          </div>
         </form>
       )}
 
-      {/* Search & Bulk Action Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="relative flex-1 min-w-[220px] max-w-sm">
-          <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-2.5" />
+      {/* Edit Student Drawer/Card */}
+      {editingStudent && (
+        <form onSubmit={handleSaveEdit} className="monolith-card p-6 space-y-4 border-emerald-500">
+          <div className="flex items-center justify-between">
+            <h2 className="font-bold text-sm">Edit Student — {editingStudent.full_name}</h2>
+            <button
+              type="button"
+              onClick={() => setEditingStudent(null)}
+              className="text-xs text-zinc-500 flex items-center gap-1"
+            >
+              <X className="w-3.5 h-3.5" /> Close
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold text-zinc-500 mb-1">Student ID</label>
+              <input
+                type="text"
+                value={editingStudent.student_code || ''}
+                onChange={(e) => setEditingStudent({ ...editingStudent, student_code: e.target.value })}
+                className={`${inputCls} font-mono`}
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-zinc-500 mb-1">Full Name</label>
+              <input
+                type="text"
+                value={editingStudent.full_name || ''}
+                onChange={(e) => setEditingStudent({ ...editingStudent, full_name: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-zinc-500 mb-1">Email</label>
+              <input
+                type="email"
+                value={editingStudent.email || ''}
+                onChange={(e) => setEditingStudent({ ...editingStudent, email: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-zinc-500 mb-1">Phone</label>
+              <input
+                type="text"
+                value={editingStudent.phone || ''}
+                onChange={(e) => setEditingStudent({ ...editingStudent, phone: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-zinc-500 mb-1">Institution</label>
+              <input
+                type="text"
+                value={editingStudent.institution || ''}
+                onChange={(e) => setEditingStudent({ ...editingStudent, institution: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-zinc-500 mb-1">Status</label>
+              <select
+                value={editingStudent.status || 'active'}
+                onChange={(e) => setEditingStudent({ ...editingStudent, status: e.target.value })}
+                className={inputCls}
+              >
+                <option value="active">Active</option>
+                <option value="invited">Invited</option>
+                <option value="suspended">Suspended</option>
+                <option value="deactivated">Deactivated</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-zinc-500 mb-1">
+                Manual Score Adjustment
+              </label>
+              <input
+                type="number"
+                step="0.5"
+                value={editingStudent.manual_score_adjustment ?? 0}
+                onChange={(e) =>
+                  setEditingStudent({
+                    ...editingStudent,
+                    manual_score_adjustment: Number(e.target.value),
+                  })
+                }
+                className={inputCls}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-[11px] font-semibold text-zinc-500 mb-1">
+                Set / Reset Password (optional)
+              </label>
+              <input
+                type="password"
+                value={editPassword}
+                onChange={(e) => setEditPassword(e.target.value)}
+                placeholder="Leave blank to keep current password"
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          {segments.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-semibold text-zinc-500">Enrolled Segments</div>
+              <div className="flex flex-wrap gap-2">
+                {segments.map((s) => {
+                  const curIds: number[] = editingStudent.segment_ids || [];
+                  const checked = curIds.includes(s.id);
+                  return (
+                    <label
+                      key={s.id}
+                      className={`px-3 py-1.5 rounded-lg border text-xs cursor-pointer ${
+                        checked
+                          ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-blue-300 font-semibold'
+                          : 'border-zinc-200 dark:border-[#22345e] text-zinc-500'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) =>
+                          setEditingStudent({
+                            ...editingStudent,
+                            segment_ids: e.target.checked
+                              ? [...curIds, s.id]
+                              : curIds.filter((x) => x !== s.id),
+                          })
+                        }
+                        className="hidden"
+                      />
+                      {s.name}
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg btn-royal text-white text-xs font-semibold"
+            >
+              <Save className="w-3.5 h-3.5" /> Save Student Record
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Search & Bulk Bar */}
+      <div className="monolith-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="relative flex-1 min-w-[220px]">
+          <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search ID, name, email, institution..."
-            className="w-full pl-9 pr-3 py-2 rounded-md border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+            placeholder="Search by Student ID, name, email, or institution..."
+            className="w-full pl-9 pr-3 py-2 rounded-lg border border-zinc-200 dark:border-[#22345e] bg-zinc-50 dark:bg-[#0f1833] text-xs"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <select
-            value={bulkSegmentId}
-            onChange={(e) => setBulkSegmentId(e.target.value)}
-            className="px-2.5 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900"
-          >
-            {segments.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
+          {segments.length > 0 && (
+            <>
+              <select
+                value={bulkSegmentId}
+                onChange={(e) => setBulkSegmentId(e.target.value)}
+                className="px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#22345e] bg-zinc-50 dark:bg-[#0f1833]"
+              >
+                {segments.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => runBulk('assign_segment')}
+                className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-[#243660] hover:border-emerald-500 font-semibold"
+              >
+                Assign Segment
+              </button>
+            </>
+          )}
           <button
             type="button"
-            onClick={() => runBulk('assign_segment')}
-            className="px-3 py-1.5 rounded bg-zinc-800 text-zinc-100 hover:bg-zinc-700"
+            onClick={() => runBulk('activate')}
+            className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-[#243660] hover:border-emerald-500 font-semibold"
           >
-            Bulk Assign Segment
+            Activate Selected
           </button>
           <button
             type="button"
-            onClick={() => runBulk('send_invitations')}
-            className="px-3 py-1.5 rounded bg-emerald-600/20 border border-emerald-500/40 text-emerald-400"
+            onClick={() => runBulk('suspend')}
+            className="px-3 py-2 rounded-lg border border-red-500/30 text-red-500 hover:bg-red-500/10 font-semibold"
           >
-            Resend Invites
+            Suspend Selected
           </button>
         </div>
       </div>
 
       {/* Students Table */}
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] overflow-x-auto">
-        <table className="w-full text-left text-xs">
-          <thead className="border-b border-zinc-200 dark:border-zinc-800 font-mono text-zinc-500 bg-zinc-50 dark:bg-[#15151a]">
-            <tr>
-              <th className="px-3 py-3">
-                <input
-                  type="checkbox"
-                  checked={students.length > 0 && selectedIds.length === students.length}
-                  onChange={(e) =>
-                    setSelectedIds(e.target.checked ? students.map((s) => s.id) : [])
-                  }
-                />
-              </th>
-              <th className="px-3 py-3">STUDENT</th>
-              <th className="px-3 py-3">SEGMENTS</th>
-              <th className="px-3 py-3">STATUS</th>
-              <th className="px-3 py-3">INVITATION / SETUP</th>
-              <th className="px-3 py-3 text-right">CONTROLS</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-200/70 dark:divide-zinc-800/70">
-            {students.map((stu) => (
-              <tr key={stu.id}>
-                <td className="px-3 py-3">
-                  <input
-                    type="checkbox"
-                    checked={selectedIds.includes(stu.id)}
-                    onChange={(e) =>
-                      setSelectedIds((prev) =>
-                        e.target.checked
-                          ? [...prev, stu.id]
-                          : prev.filter((id) => id !== stu.id)
-                      )
-                    }
-                  />
-                </td>
-                <td className="px-3 py-3">
-                  <div className="font-semibold">{stu.full_name}</div>
-                  <div className="font-mono text-[11px] text-zinc-500">
-                    {stu.student_code} · {stu.email}
-                  </div>
-                </td>
-                <td className="px-3 py-3">
-                  <div className="flex flex-wrap gap-1">
-                    {(stu.segments || []).map((sg: any) => (
-                      <span
-                        key={sg.id}
-                        className="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 font-mono text-[10px]"
-                      >
-                        {sg.name}
+      <div className="monolith-card overflow-hidden">
+        {students.length === 0 ? (
+          <div className="p-8 text-center text-xs text-zinc-500">
+            No student accounts yet. Click <strong>Provision Student</strong> or use <strong>CSV Import</strong> to onboard participants.
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-zinc-50 dark:bg-[#101935] text-zinc-500 font-mono uppercase text-[11px]">
+                <tr>
+                  <th className="px-4 py-3 w-8">
+                    <input
+                      type="checkbox"
+                      checked={students.length > 0 && selectedIds.length === students.length}
+                      onChange={(e) =>
+                        setSelectedIds(e.target.checked ? students.map((s) => s.id) : [])
+                      }
+                    />
+                  </th>
+                  <th className="px-4 py-3">Student</th>
+                  <th className="px-4 py-3">Institution</th>
+                  <th className="px-4 py-3">Segments</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-200/70 dark:divide-[#1c2c52]">
+                {students.map((stu) => (
+                  <tr key={stu.id}>
+                    <td className="px-4 py-3">
+                      <input
+                        type="checkbox"
+                        checked={selectedIds.includes(stu.id)}
+                        onChange={(e) =>
+                          setSelectedIds((prev) =>
+                            e.target.checked ? [...prev, stu.id] : prev.filter((x) => x !== stu.id)
+                          )
+                        }
+                      />
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="font-semibold">{stu.full_name}</div>
+                      <div className="text-[11px] font-mono text-zinc-500">
+                        {stu.student_code} · {stu.email}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-zinc-500">{stu.institution || '—'}</td>
+                    <td className="px-4 py-3">
+                      <span className="font-mono text-[11px]">
+                        {(stu.segments || []).map((sg: any) => sg.name).join(', ') || 'None'}
                       </span>
-                    ))}
-                  </div>
-                </td>
-                <td className="px-3 py-3 font-mono uppercase">
-                  <span
-                    className={
-                      stu.status === 'active'
-                        ? 'text-emerald-500'
-                        : stu.status === 'suspended'
-                        ? 'text-red-400'
-                        : 'text-amber-400'
-                    }
-                  >
-                    {stu.status}
-                  </span>
-                </td>
-                <td className="px-3 py-3 font-mono text-[11px]">
-                  {stu.invitation?.dev_setup_token ? (
-                    <Link
-                      href={`/reset-password?token=${stu.invitation.dev_setup_token}&mode=setup`}
-                      className="inline-flex items-center gap-1 text-emerald-400 hover:underline"
-                    >
-                      <KeyRound className="w-3 h-3" /> Setup Link
-                    </Link>
-                  ) : (
-                    <span className="text-zinc-500">
-                      {stu.first_login_at ? 'Activated' : stu.invitation?.delivery_status || '—'}
-                    </span>
-                  )}
-                </td>
-                <td className="px-3 py-3 text-right space-x-2">
-                  <button
-                    type="button"
-                    onClick={() => toggleStatus(stu)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-700 text-xs hover:border-red-500"
-                  >
-                    {stu.status === 'suspended' ? (
-                      <>
-                        <UserCheck className="w-3 h-3 text-emerald-400" /> Activate
-                      </>
-                    ) : (
-                      <>
-                        <ShieldBan className="w-3 h-3 text-red-400" /> Suspend
-                      </>
-                    )}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                          stu.status === 'active'
+                            ? 'bg-green-500/15 text-green-600 dark:text-green-300'
+                            : stu.status === 'invited'
+                            ? 'bg-blue-500/15 text-blue-600 dark:text-blue-300'
+                            : 'bg-red-500/15 text-red-500'
+                        }`}
+                      >
+                        {stu.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingStudent({
+                            ...stu,
+                            segment_ids: (stu.segments || []).map((sg: any) => sg.id),
+                          })
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#243660] hover:border-emerald-500"
+                      >
+                        <Edit3 className="w-3 h-3" /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteStudent(stu)}
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded border border-red-500/30 text-red-500 hover:bg-red-500/10"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -75,6 +75,14 @@ def test_public_landing_and_certificate_verification(client: TestClient):
     assert pdf_resp.status_code == 200
     assert pdf_resp.content.startswith(b"%PDF")
 
+    # Clean up test-generated PDF from storage
+    import glob as _glob
+    for fpath in _glob.glob("/home/user/storage/certificates/*DEMO0001*"):
+        try:
+            os.remove(fpath)
+        except OSError:
+            pass
+
 
 def test_rbac_blocks_student_from_admin_and_unassigned_segment(client: TestClient):
     # Rafi (VK-2026-003) is ONLY enrolled in Segment 1 (HTML & CSS), NOT Segment 2 (JS)
@@ -282,3 +290,110 @@ def test_instructor_manual_evaluation_and_grand_contest_journey(client: TestClie
         exp = client.get(f"/api/v1/admin/exports/{ds}.csv", headers=admin_headers)
         assert exp.status_code == 200
         assert len(exp.text.splitlines()) >= 2
+
+
+def test_designer_pdf_certificate_upload_and_admin_full_crud(client: TestClient):
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.pdfgen import canvas as rl_canvas
+
+    admin_headers = _login(client, "admin@vektor.academy", "Admin@Vektor2026!")
+
+    # 1. Create a certificate template configured for a designer PDF background
+    tpl_res = client.post(
+        "/api/v1/admin/certificates/templates",
+        headers=admin_headers,
+        json={
+            "name": "Designer Master Certificate",
+            "certificate_type": "segment_completion",
+            "title_text": "Certificate of Completion",
+            "subtitle_text": "Awarded to",
+            "body_template": "for successfully completing {{context_name}}.",
+            "organization_name": "CodeSphere",
+            "signatory_name": "Event Director",
+            "signatory_title": "Head Instructor",
+            "accent_hex": "#2563EB",
+            "background_style": "codesphere_royal",
+            "dimensions": "A4_LANDSCAPE",
+            "layout_config": {
+                "student_name_x_pct": 50.0,
+                "student_name_y_pct": 52.0,
+                "student_name_size": 30,
+                "show_student_name": True,
+                "show_body": True,
+                "show_verify_code": True,
+            },
+            "is_active": True,
+        },
+    )
+    assert tpl_res.status_code == 200, tpl_res.text
+    tpl_id = tpl_res.json()["id"]
+
+    # 2. Generate a valid vector PDF representing a designer's uploaded certificate artwork
+    buf = io.BytesIO()
+    c = rl_canvas.Canvas(buf, pagesize=landscape(A4))
+    c.setFont("Helvetica-Bold", 24)
+    c.drawString(120, 480, "CODESPHERE DESIGNER VECTOR BACKGROUND")
+    c.save()
+    designer_pdf_bytes = buf.getvalue()
+
+    up_res = client.post(
+        f"/api/v1/admin/certificates/templates/{tpl_id}/asset",
+        headers=admin_headers,
+        files={"file": ("designer_template.pdf", designer_pdf_bytes, "application/pdf")},
+    )
+    assert up_res.status_code == 200, up_res.text
+    assert up_res.json()["background_style"] == "custom_asset"
+    assert up_res.json()["background_asset_mime"] == "application/pdf"
+
+    # 3. Verify live sample PDF preview merges designer PDF + dynamic overlay
+    sample = client.get(
+        f"/api/v1/admin/certificates/templates/{tpl_id}/sample.pdf?sample_name=Alex+Johnson",
+        headers=admin_headers,
+    )
+    assert sample.status_code == 200
+    assert sample.content.startswith(b"%PDF")
+    assert len(sample.content) > len(designer_pdf_bytes)
+
+    # 4. Issue certificate with designer PDF template and verify regeneration
+    students_payload = client.get("/api/v1/admin/students", headers=admin_headers).json()
+    students = students_payload["items"] if isinstance(students_payload, dict) else students_payload
+    stu_id = students[0]["id"]
+    issue_res = client.post(
+        "/api/v1/admin/certificates/issue",
+        headers=admin_headers,
+        json={
+            "student_id": stu_id,
+            "template_id": tpl_id,
+            "context_name": "HTML & CSS Tutorial Series",
+        },
+    )
+    assert issue_res.status_code == 200
+    regen_res = client.post(f"/api/v1/admin/certificates/templates/{tpl_id}/regenerate-awards", headers=admin_headers)
+    assert regen_res.status_code == 200
+    assert regen_res.json()["regenerated_count"] == 1
+
+    # 5. Verify full Admin CRUD on Announcements, Achievements, Email Templates, and Settings
+    ann = client.post(
+        "/api/v1/admin/announcements",
+        headers=admin_headers,
+        json={"title": "Schedule Update", "body": "Contest starts at 6:00 PM.", "scope": "platform", "priority": "important"},
+    )
+    assert ann.status_code == 200
+    ann_id = ann.json()["id"]
+    assert (
+        client.put(
+            f"/api/v1/admin/announcements/{ann_id}",
+            headers=admin_headers,
+            json={"title": "Updated Schedule", "body": "Contest starts at 6:30 PM.", "scope": "platform", "priority": "urgent", "is_published": True},
+        ).status_code
+        == 200
+    )
+    assert client.delete(f"/api/v1/admin/announcements/{ann_id}", headers=admin_headers).status_code == 200
+
+    email_upd = client.put(
+        "/api/v1/admin/emails/templates/announcement",
+        headers=admin_headers,
+        json={"name": "Custom Broadcast", "subject_template": "[CodeSphere] {{announcement_title}}", "html_template": "<p>{{announcement_body}}</p>"},
+    )
+    assert email_upd.status_code == 200
+

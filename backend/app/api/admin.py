@@ -44,6 +44,7 @@ from app.models.entities import (
     UserSession,
 )
 from app.services.audit import push_notification, record_audit_log
+from app.services.certificate_service import DEFAULT_LAYOUT_CONFIG, generate_certificate_pdf, render_certificate_pdf_bytes
 from app.services.csv_import_service import execute_csv_import_job, parse_and_validate_csv
 from app.services.email_service import DEFAULT_TEMPLATES, send_templated_email
 from app.services.grading_service import compute_leaderboard, grant_achievement_by_code
@@ -328,9 +329,13 @@ def create_student_account(
 
 
 class UpdateStudentAdminRequest(BaseModel):
+    student_code: str | None = None
+    email: EmailStr | None = None
     full_name: str | None = None
     phone: str | None = None
     institution: str | None = None
+    department: str | None = None
+    batch_year: str | None = None
     status: str | None = None  # active | suspended | deactivated | invited
     segment_ids: list[int] | None = None
     manual_score_adjustment: float | None = None
@@ -351,6 +356,20 @@ def update_student_account(
     sp = db.query(StudentProfile).filter(StudentProfile.user_id == u.id).first()
 
     changes: dict[str, Any] = {}
+    if body.email is not None:
+        new_email = body.email.lower().strip()
+        if new_email != u.email:
+            if db.query(User).filter(User.email == new_email, User.id != u.id).first():
+                raise HTTPException(status_code=409, detail="Email is already used by another account.")
+            u.email = new_email
+            changes["email"] = new_email
+    if body.student_code is not None and sp:
+        new_code = body.student_code.strip()
+        if new_code and new_code != sp.student_code:
+            if db.query(StudentProfile).filter(StudentProfile.student_code == new_code, StudentProfile.user_id != u.id).first():
+                raise HTTPException(status_code=409, detail="Student ID is already used by another student.")
+            sp.student_code = new_code
+            changes["student_code"] = new_code
     if body.full_name is not None:
         u.full_name = body.full_name.strip()
         changes["full_name"] = u.full_name
@@ -358,6 +377,10 @@ def update_student_account(
         u.phone = body.phone.strip() or None
     if body.institution is not None:
         u.institution = body.institution.strip() or None
+    if body.department is not None and sp:
+        sp.department = body.department.strip() or None
+    if body.batch_year is not None and sp:
+        sp.batch_year = body.batch_year.strip() or None
     if body.status is not None and body.status in ("active", "suspended", "deactivated", "invited"):
         old_status = u.status
         u.status = body.status
@@ -425,6 +448,23 @@ def admin_revoke_user_sessions(
     )
     db.commit()
     return {"revoked_sessions": count}
+
+
+@router.delete("/students/{student_id}")
+def delete_student_account(
+    student_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    u = db.query(User).filter(User.id == student_id, User.role == "student").first()
+    if not u:
+        raise HTTPException(status_code=404, detail="Student not found.")
+    email = u.email
+    db.query(CertificateAward).filter(CertificateAward.student_id == u.id).delete()
+    db.delete(u)
+    record_audit_log(db, actor=admin, action="student_deleted", entity_type="user", entity_id=student_id, details={"email": email})
+    db.commit()
+    return {"status": "deleted"}
 
 
 class BulkStudentActionRequest(BaseModel):
@@ -744,6 +784,12 @@ def create_staff_account(
 
 
 class UpdateStaffRequest(BaseModel):
+    full_name: str | None = None
+    email: EmailStr | None = None
+    role: str | None = None
+    password: str | None = None
+    title: str | None = None
+    specialization: str | None = None
     status: str | None = None
     segment_ids: list[int] | None = None
     can_award_certificates: bool | None = None
@@ -761,12 +807,32 @@ def update_staff_account(
     u = db.query(User).filter(User.id == user_id, User.role.in_(["instructor", "admin"])).first()
     if not u:
         raise HTTPException(status_code=404, detail="Staff account not found.")
+    if body.full_name is not None:
+        u.full_name = body.full_name.strip()
+    if body.email is not None:
+        new_email = body.email.lower().strip()
+        if new_email != u.email:
+            if db.query(User).filter(User.email == new_email, User.id != u.id).first():
+                raise HTTPException(status_code=409, detail="Email is already used by another account.")
+            u.email = new_email
+    if body.role in ("instructor", "admin"):
+        u.role = body.role
+    if body.password:
+        u.password_hash = hash_password(body.password)
     if body.status in ("active", "suspended", "deactivated"):
         u.status = body.status
     if body.permissions is not None:
         u.permissions = body.permissions
     ip = db.query(InstructorProfile).filter(InstructorProfile.user_id == u.id).first()
+    if u.role == "instructor" and not ip:
+        ip = InstructorProfile(user_id=u.id)
+        db.add(ip)
+        db.flush()
     if ip:
+        if body.title is not None:
+            ip.title = body.title
+        if body.specialization is not None:
+            ip.specialization = body.specialization
         if body.can_award_certificates is not None:
             ip.can_award_certificates = body.can_award_certificates
         if body.can_manage_contests is not None:
@@ -778,6 +844,24 @@ def update_staff_account(
     record_audit_log(db, actor=admin, action="staff_updated", entity_type="user", entity_id=u.id)
     db.commit()
     return {"status": "updated"}
+
+
+@router.delete("/staff/{user_id}")
+def delete_staff_account(
+    user_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    if user_id == admin.id:
+        raise HTTPException(status_code=400, detail="You cannot delete your own currently active administrator account.")
+    u = db.query(User).filter(User.id == user_id, User.role.in_(["instructor", "admin"])).first()
+    if not u:
+        raise HTTPException(status_code=404, detail="Staff account not found.")
+    email = u.email
+    db.delete(u)
+    record_audit_log(db, actor=admin, action="staff_deleted", entity_type="user", entity_id=user_id, details={"email": email})
+    db.commit()
+    return {"status": "deleted"}
 
 
 # =============================================================================
@@ -894,6 +978,22 @@ def update_segment(
     return {"id": seg.id, "status": seg.status}
 
 
+@router.delete("/segments/{segment_id}")
+def delete_segment(
+    segment_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    seg = db.query(Segment).filter(Segment.id == segment_id).first()
+    if not seg:
+        raise HTTPException(status_code=404, detail="Segment not found.")
+    name = seg.name
+    db.delete(seg)
+    record_audit_log(db, actor=admin, action="segment_deleted", entity_type="segment", entity_id=segment_id, details={"name": name})
+    db.commit()
+    return {"status": "deleted"}
+
+
 @router.get("/preview/segments/{segment_id}")
 def safe_admin_student_preview(
     segment_id: int,
@@ -1008,9 +1108,16 @@ def list_contests_admin(
                     "prompt_markdown": q.prompt_markdown,
                     "question_type": q.question_type,
                     "marks": q.marks,
+                    "negative_marks": q.negative_marks,
+                    "is_mandatory": q.is_mandatory,
                     "evaluation_mode": q.evaluation_mode,
+                    "auto_marks_weight": q.auto_marks_weight,
                     "time_limit_seconds": q.time_limit_seconds,
-                    "config": q.config,
+                    "submission_policy": q.submission_policy,
+                    "max_attempts": q.max_attempts,
+                    "results_published": q.results_published,
+                    "display_order": q.display_order,
+                    "config": q.config or {},
                 }
                 for q in c.questions
             ],
@@ -1098,6 +1205,22 @@ def update_contest_admin(
     return {"id": c.id, "status": c.status}
 
 
+@router.delete("/contests/{contest_id}")
+def delete_contest_admin(
+    contest_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    c = db.query(Contest).filter(Contest.id == contest_id).first()
+    if not c:
+        raise HTTPException(status_code=404, detail="Contest not found.")
+    title = c.title
+    db.delete(c)
+    record_audit_log(db, actor=admin, action="contest_deleted", entity_type="contest", entity_id=contest_id, details={"title": title})
+    db.commit()
+    return {"status": "deleted"}
+
+
 # =============================================================================
 # 7. CERTIFICATES, ACHIEVEMENTS, ANNOUNCEMENTS, EMAILS & PLATFORM SETTINGS
 # =============================================================================
@@ -1105,15 +1228,39 @@ def update_contest_admin(
 class CertificateTemplateRequest(BaseModel):
     name: str
     certificate_type: str = "segment_completion"
-    title_text: str = "Certificate of Excellence"
-    subtitle_text: str = "This certifies that"
-    body_template: str = "has demonstrated exceptional mastery in {{context_name}} during the Vektor Web Engineering Championship."
-    organization_name: str = "Vektor Engineering Academy"
-    signatory_name: str = "Dr. Rafiqul Alam"
-    signatory_title: str = "Program Director"
-    accent_hex: str = "#10B981"
-    background_style: str = "obsidian_gold"
+    title_text: str = "Certificate of Completion"
+    subtitle_text: str = "Awarded to"
+    body_template: str = "for successfully completing {{context_name}}."
+    organization_name: str = "CodeSphere"
+    signatory_name: str = "Event Director"
+    signatory_title: str = "Authorized Signatory"
+    accent_hex: str = "#2563EB"
+    background_style: str = "codesphere_royal"
+    dimensions: str = "A4_LANDSCAPE"
+    layout_config: dict[str, Any] = Field(default_factory=dict)
     is_active: bool = True
+
+
+def _serialize_cert_template(t: CertificateTemplate) -> dict[str, Any]:
+    return {
+        "id": t.id,
+        "name": t.name,
+        "certificate_type": t.certificate_type,
+        "title_text": t.title_text,
+        "subtitle_text": t.subtitle_text,
+        "body_template": t.body_template,
+        "organization_name": t.organization_name,
+        "signatory_name": t.signatory_name,
+        "signatory_title": t.signatory_title,
+        "accent_hex": t.accent_hex,
+        "background_style": t.background_style,
+        "dimensions": t.dimensions,
+        "background_asset_key": t.background_asset_key,
+        "background_asset_mime": t.background_asset_mime,
+        "background_asset_url": storage_service.build_signed_download_url(t.background_asset_key) if t.background_asset_key else None,
+        "layout_config": {**DEFAULT_LAYOUT_CONFIG, **(t.layout_config or {})},
+        "is_active": t.is_active,
+    }
 
 
 @router.get("/certificates")
@@ -1132,23 +1279,7 @@ def admin_list_certificates(
         .all()
     )
     return {
-        "templates": [
-            {
-                "id": t.id,
-                "name": t.name,
-                "certificate_type": t.certificate_type,
-                "title_text": t.title_text,
-                "subtitle_text": t.subtitle_text,
-                "body_template": t.body_template,
-                "organization_name": t.organization_name,
-                "signatory_name": t.signatory_name,
-                "signatory_title": t.signatory_title,
-                "accent_hex": t.accent_hex,
-                "background_style": t.background_style,
-                "is_active": t.is_active,
-            }
-            for t in templates
-        ],
+        "templates": [_serialize_cert_template(t) for t in templates],
         "awards": [
             {
                 "id": aw.id,
@@ -1156,8 +1287,10 @@ def admin_list_certificates(
                 "student_id": u.id,
                 "student_name": u.full_name,
                 "student_code": sp.student_code if sp else "",
+                "template_id": tpl.id,
                 "template_name": tpl.name,
                 "context_name": aw.context_name,
+                "custom_note": aw.custom_note,
                 "status": aw.status,
                 "revoked_reason": aw.revoked_reason,
                 "issued_at": aw.issued_at.isoformat(),
@@ -1178,7 +1311,175 @@ def create_certificate_template(
     db.add(tpl)
     db.commit()
     db.refresh(tpl)
-    return {"id": tpl.id, "name": tpl.name}
+    return _serialize_cert_template(tpl)
+
+
+@router.put("/certificates/templates/{template_id}")
+def update_certificate_template(
+    template_id: int,
+    body: CertificateTemplateRequest,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    tpl = db.query(CertificateTemplate).filter(CertificateTemplate.id == template_id).first()
+    if not tpl:
+        raise HTTPException(status_code=404, detail="Certificate template not found.")
+    for k, v in body.model_dump().items():
+        setattr(tpl, k, v)
+    record_audit_log(db, actor=admin, action="certificate_template_updated", entity_type="certificate_template", entity_id=tpl.id)
+    db.commit()
+    db.refresh(tpl)
+    return _serialize_cert_template(tpl)
+
+
+@router.delete("/certificates/templates/{template_id}")
+def delete_certificate_template(
+    template_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    tpl = db.query(CertificateTemplate).filter(CertificateTemplate.id == template_id).first()
+    if not tpl:
+        raise HTTPException(status_code=404, detail="Certificate template not found.")
+    in_use = db.query(CertificateAward).filter(CertificateAward.template_id == tpl.id).count()
+    if in_use > 0:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Cannot delete template because {in_use} certificates were issued with it. Toggle it inactive instead.",
+        )
+    db.delete(tpl)
+    record_audit_log(db, actor=admin, action="certificate_template_deleted", entity_type="certificate_template", entity_id=template_id)
+    db.commit()
+    return {"status": "deleted"}
+
+
+@router.post("/certificates/templates/{template_id}/asset")
+async def upload_designer_certificate_asset(
+    template_id: int,
+    file: UploadFile = File(...),
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """
+    Uploads a designer-created PDF master certificate (`.pdf`) or high-resolution artwork (`.png`, `.jpg`, `.jpeg`, `.webp`).
+    """
+    tpl = db.query(CertificateTemplate).filter(CertificateTemplate.id == template_id).first()
+    if not tpl:
+        raise HTTPException(status_code=404, detail="Certificate template not found.")
+
+    saved = await storage_service.save_upload(
+        file,
+        category="certificate_templates",
+        allowed_extensions={".pdf", ".png", ".jpg", ".jpeg", ".webp"},
+        max_size_mb=25,
+    )
+    tpl.background_asset_key = str(saved["file_key"])
+    tpl.background_asset_mime = str(saved["mime_type"])
+    tpl.background_style = "custom_asset"
+    record_audit_log(
+        db,
+        actor=admin,
+        action="certificate_designer_asset_uploaded",
+        entity_type="certificate_template",
+        entity_id=tpl.id,
+        details={"filename": saved["filename"], "mime_type": saved["mime_type"]},
+    )
+    db.commit()
+    db.refresh(tpl)
+    return _serialize_cert_template(tpl)
+
+
+@router.delete("/certificates/templates/{template_id}/asset")
+def remove_designer_certificate_asset(
+    template_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    tpl = db.query(CertificateTemplate).filter(CertificateTemplate.id == template_id).first()
+    if not tpl:
+        raise HTTPException(status_code=404, detail="Certificate template not found.")
+    tpl.background_asset_key = None
+    tpl.background_asset_mime = None
+    if tpl.background_style == "custom_asset":
+        tpl.background_style = "cosmic_violet"
+    db.commit()
+    db.refresh(tpl)
+    return _serialize_cert_template(tpl)
+
+
+@router.get("/certificates/templates/{template_id}/sample.pdf")
+def preview_certificate_template_sample_pdf(
+    template_id: int,
+    sample_name: str = "Sample Participant Name",
+    sample_code: str = "VK-2026-001",
+    sample_context: str = "Web Engineering Curriculum",
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> Response:
+    """
+    Generates an instant live PDF preview of the template (including designer PDF/PNG overlay coordinates)
+    without writing any database award record!
+    """
+    tpl = db.query(CertificateTemplate).filter(CertificateTemplate.id == template_id).first()
+    if not tpl:
+        raise HTTPException(status_code=404, detail="Certificate template not found.")
+
+    dummy_user = User(email="sample@example.com", full_name=sample_name, role="student", status="active")
+    dummy_award = CertificateAward(
+        verification_code="VKTR-SAMPLE-PREVIEW",
+        template_id=tpl.id,
+        student_id=0,
+        context_name=sample_context,
+        custom_note="",
+        status="issued",
+        issued_at=datetime.now(timezone.utc),
+    )
+    pdf_bytes = render_certificate_pdf_bytes(dummy_award, tpl, dummy_user, student_code=sample_code)
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'inline; filename="template_{tpl.id}_sample.pdf"'},
+    )
+
+
+@router.post("/certificates/templates/{template_id}/regenerate-awards")
+def regenerate_issued_pdfs_for_template(
+    template_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """
+    When a designer uploads a brand-new PDF template later, this endpoint re-renders all already-issued
+    certificates for that template with the new artwork while preserving every verification ID!
+    """
+    tpl = db.query(CertificateTemplate).filter(CertificateTemplate.id == template_id).first()
+    if not tpl:
+        raise HTTPException(status_code=404, detail="Certificate template not found.")
+
+    awards = (
+        db.query(CertificateAward)
+        .filter(CertificateAward.template_id == tpl.id, CertificateAward.status == "issued")
+        .all()
+    )
+    regenerated = 0
+    for aw in awards:
+        stu = db.query(User).filter(User.id == aw.student_id).first()
+        if not stu:
+            continue
+        sp = db.query(StudentProfile).filter(StudentProfile.user_id == stu.id).first()
+        aw.pdf_file_key = generate_certificate_pdf(aw, tpl, stu, student_code=sp.student_code if sp else None)
+        regenerated += 1
+
+    record_audit_log(
+        db,
+        actor=admin,
+        action="certificate_pdfs_regenerated",
+        entity_type="certificate_template",
+        entity_id=tpl.id,
+        details={"regenerated_count": regenerated},
+    )
+    db.commit()
+    return {"regenerated_count": regenerated}
 
 
 @router.post("/certificates/awards/{award_id}/revoke")
@@ -1204,6 +1505,119 @@ def revoke_certificate_award(
     )
     db.commit()
     return {"status": "revoked"}
+
+
+class AdminIssueCertificateRequest(BaseModel):
+    student_id: int
+    template_id: int
+    context_name: str
+    segment_id: int | None = None
+    contest_id: int | None = None
+    custom_note: str | None = None
+
+
+@router.post("/certificates/issue")
+def admin_issue_certificate(
+    body: AdminIssueCertificateRequest,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    stu = db.query(User).filter(User.id == body.student_id, User.role == "student").first()
+    if not stu:
+        raise HTTPException(status_code=404, detail="Student not found.")
+    tpl = db.query(CertificateTemplate).filter(CertificateTemplate.id == body.template_id).first()
+    if not tpl:
+        raise HTTPException(status_code=404, detail="Certificate template not found.")
+
+    import secrets as _secrets
+    vcode = f"VKTR-2026-{_secrets.token_hex(4).upper()}"
+    aw = CertificateAward(
+        verification_code=vcode,
+        template_id=tpl.id,
+        student_id=stu.id,
+        segment_id=body.segment_id,
+        contest_id=body.contest_id,
+        context_name=body.context_name.strip(),
+        custom_note=body.custom_note or "",
+        status="issued",
+        issued_by_id=admin.id,
+    )
+    db.add(aw)
+    db.flush()
+    sp = db.query(StudentProfile).filter(StudentProfile.user_id == stu.id).first()
+    aw.pdf_file_key = generate_certificate_pdf(aw, tpl, stu, student_code=sp.student_code if sp else None)
+
+    push_notification(
+        db,
+        user_id=stu.id,
+        title="Certificate Issued",
+        message=f"You have been awarded '{tpl.name}' for {body.context_name}.",
+        category="certificate",
+        link_url="/student/certificates",
+    )
+    record_audit_log(
+        db, actor=admin, action="certificate_issued", entity_type="certificate_award", entity_id=aw.id, details={"verification_code": vcode}
+    )
+    db.commit()
+    return {
+        "id": aw.id,
+        "verification_code": vcode,
+        "download_url": storage_service.build_signed_download_url(aw.pdf_file_key),
+    }
+
+
+class AdminUpdateCertificateAwardRequest(BaseModel):
+    context_name: str | None = None
+    custom_note: str | None = None
+    template_id: int | None = None
+    status: str | None = None
+
+
+@router.patch("/certificates/awards/{award_id}")
+def admin_update_certificate_award(
+    award_id: int,
+    body: AdminUpdateCertificateAwardRequest,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    aw = db.query(CertificateAward).filter(CertificateAward.id == award_id).first()
+    if not aw:
+        raise HTTPException(status_code=404, detail="Certificate award not found.")
+    if body.context_name is not None:
+        aw.context_name = body.context_name.strip()
+    if body.custom_note is not None:
+        aw.custom_note = body.custom_note
+    if body.template_id is not None:
+        aw.template_id = body.template_id
+    if body.status in ("issued", "revoked"):
+        aw.status = body.status
+        if body.status == "issued":
+            aw.revoked_reason = None
+
+    tpl = db.query(CertificateTemplate).filter(CertificateTemplate.id == aw.template_id).first()
+    stu = db.query(User).filter(User.id == aw.student_id).first()
+    sp = db.query(StudentProfile).filter(StudentProfile.user_id == aw.student_id).first()
+    if tpl and stu and aw.status == "issued":
+        aw.pdf_file_key = generate_certificate_pdf(aw, tpl, stu, student_code=sp.student_code if sp else None)
+
+    record_audit_log(db, actor=admin, action="certificate_award_updated", entity_type="certificate_award", entity_id=aw.id)
+    db.commit()
+    return {"id": aw.id, "status": aw.status}
+
+
+@router.delete("/certificates/awards/{award_id}")
+def admin_delete_certificate_award(
+    award_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    aw = db.query(CertificateAward).filter(CertificateAward.id == award_id).first()
+    if not aw:
+        raise HTTPException(status_code=404, detail="Certificate award not found.")
+    db.delete(aw)
+    record_audit_log(db, actor=admin, action="certificate_award_deleted", entity_type="certificate_award", entity_id=award_id)
+    db.commit()
+    return {"status": "deleted"}
 
 
 class AchievementUpsertRequest(BaseModel):
@@ -1266,6 +1680,48 @@ def admin_create_achievement(
     db.commit()
     db.refresh(a)
     return {"id": a.id, "code": a.code}
+
+
+@router.put("/achievements/{achievement_id}")
+def admin_update_achievement(
+    achievement_id: int,
+    body: AchievementUpsertRequest,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    a = db.query(Achievement).filter(Achievement.id == achievement_id).first()
+    if not a:
+        raise HTTPException(status_code=404, detail="Achievement not found.")
+    code = body.code.strip().upper()
+    if code != a.code and db.query(Achievement).filter(Achievement.code == code, Achievement.id != a.id).first():
+        raise HTTPException(status_code=409, detail="Another achievement already uses that code.")
+    a.code = code
+    a.title = body.title.strip()
+    a.description = body.description
+    a.category = body.category
+    a.icon_name = body.icon_name
+    a.points = body.points
+    a.is_hidden = body.is_hidden
+    a.secret_trigger = body.secret_trigger.strip() if body.secret_trigger else None
+    a.is_active = body.is_active
+    record_audit_log(db, actor=admin, action="achievement_updated", entity_type="achievement", entity_id=a.id)
+    db.commit()
+    return {"id": a.id, "code": a.code}
+
+
+@router.delete("/achievements/{achievement_id}")
+def admin_delete_achievement(
+    achievement_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    a = db.query(Achievement).filter(Achievement.id == achievement_id).first()
+    if not a:
+        raise HTTPException(status_code=404, detail="Achievement not found.")
+    db.delete(a)
+    record_audit_log(db, actor=admin, action="achievement_deleted", entity_type="achievement", entity_id=achievement_id)
+    db.commit()
+    return {"status": "deleted"}
 
 
 @router.post("/achievements/{code}/grant")
@@ -1373,6 +1829,53 @@ def create_announcement_admin(
     return {"id": an.id, "recipients_notified": len(recipients)}
 
 
+class AnnouncementUpdateRequest(BaseModel):
+    title: str
+    body: str
+    scope: str = "platform"
+    segment_id: int | None = None
+    contest_id: int | None = None
+    priority: str = "normal"
+    is_published: bool = True
+
+
+@router.put("/announcements/{announcement_id}")
+def update_announcement_admin(
+    announcement_id: int,
+    body: AnnouncementUpdateRequest,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    an = db.query(Announcement).filter(Announcement.id == announcement_id).first()
+    if not an:
+        raise HTTPException(status_code=404, detail="Announcement not found.")
+    an.title = body.title.strip()
+    an.body = body.body.strip()
+    an.scope = body.scope
+    an.segment_id = body.segment_id
+    an.contest_id = body.contest_id
+    an.priority = body.priority
+    an.is_published = body.is_published
+    record_audit_log(db, actor=admin, action="announcement_updated", entity_type="announcement", entity_id=an.id)
+    db.commit()
+    return {"id": an.id, "status": "updated"}
+
+
+@router.delete("/announcements/{announcement_id}")
+def delete_announcement_admin(
+    announcement_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    an = db.query(Announcement).filter(Announcement.id == announcement_id).first()
+    if not an:
+        raise HTTPException(status_code=404, detail="Announcement not found.")
+    db.delete(an)
+    record_audit_log(db, actor=admin, action="announcement_deleted", entity_type="announcement", entity_id=announcement_id)
+    db.commit()
+    return {"status": "deleted"}
+
+
 @router.get("/emails")
 def get_email_management_data(
     admin: User = Depends(require_admin),
@@ -1407,6 +1910,37 @@ def get_email_management_data(
             for l in logs
         ],
     }
+
+
+class EmailTemplateUpdateRequest(BaseModel):
+    name: str
+    subject_template: str
+    html_template: str
+
+
+@router.put("/emails/templates/{slug}")
+def update_email_template_admin(
+    slug: str,
+    body: EmailTemplateUpdateRequest,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    tpl = db.query(EmailTemplate).filter(EmailTemplate.slug == slug).first()
+    if not tpl:
+        tpl = EmailTemplate(
+            slug=slug,
+            name=body.name.strip(),
+            subject_template=body.subject_template.strip(),
+            html_template=body.html_template,
+        )
+        db.add(tpl)
+    else:
+        tpl.name = body.name.strip()
+        tpl.subject_template = body.subject_template.strip()
+        tpl.html_template = body.html_template
+    record_audit_log(db, actor=admin, action="email_template_updated", entity_type="email_template", entity_id=slug)
+    db.commit()
+    return {"slug": slug, "status": "updated"}
 
 
 @router.post("/emails/test")

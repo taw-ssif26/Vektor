@@ -3,26 +3,26 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #f5f4ff;
+  --bg-canvas: #f5f8fd;
   --bg-surface: #ffffff;
-  --bg-elevated: #edeafd;
-  --border-subtle: #d7d3f8;
-  --text-primary: #0d0b1e;
-  --text-secondary: #534d84;
-  --accent-violet: #7c3aed;
-  --accent-indigo: #6366f1;
-  --accent-green: #10b981;
+  --bg-elevated: #edf2fb;
+  --border-subtle: #dbe4f3;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --accent-blue: #2563eb;
+  --accent-blue-hover: #1d4ed8;
+  --accent-green: #16a34a;
 }
 
 .dark {
-  --bg-canvas: #090814;
-  --bg-surface: #121024;
-  --bg-elevated: #191632;
-  --border-subtle: #27224a;
-  --text-primary: #f5f4ff;
-  --text-secondary: #9892c7;
-  --accent-violet: #8b5cf6;
-  --accent-indigo: #6366f1;
+  --bg-canvas: #070b19;
+  --bg-surface: #0e152b;
+  --bg-elevated: #141e3b;
+  --border-subtle: #1e2d52;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --accent-blue: #3b82f6;
+  --accent-blue-hover: #2563eb;
   --accent-green: #22c55e;
 }
 
@@ -37,65 +37,72 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Deep Cosmic Violet-Indigo Nebula & Starlight Grid Backdrop */
+/* CodeSphere Atmospheric Canvas Backdrop (Crisp Light / Deep Orbital Dark) */
 .tech-grid-bg {
   position: relative;
   background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(ellipse 65% 45% at 76% 14%, rgba(139, 92, 246, 0.18), transparent 68%),
-    radial-gradient(ellipse 50% 40% at 18% 82%, rgba(99, 102, 241, 0.13), transparent 68%),
-    radial-gradient(ellipse 35% 28% at 50% 45%, rgba(217, 70, 239, 0.07), transparent 70%),
-    radial-gradient(circle at 22% 28%, rgba(255, 255, 255, 0.12) 1px, transparent 1.5px),
-    radial-gradient(circle at 82% 36%, rgba(196, 181, 253, 0.16) 1px, transparent 1.5px),
-    radial-gradient(circle at 64% 74%, rgba(255, 255, 255, 0.1) 1px, transparent 1.5px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 180px 180px, 220px 220px, 260px 260px;
+    radial-gradient(ellipse 60% 45% at 78% 12%, rgba(37, 99, 235, 0.08), transparent 70%),
+    radial-gradient(ellipse 45% 38% at 15% 82%, rgba(56, 189, 248, 0.06), transparent 70%);
 }
 
-/* Luminous Neon-Bordered Cosmic Card Surface */
+.dark .tech-grid-bg {
+  background-image:
+    radial-gradient(ellipse 65% 48% at 80% 18%, rgba(37, 99, 235, 0.22), transparent 68%),
+    radial-gradient(ellipse 50% 40% at 18% 82%, rgba(29, 78, 216, 0.14), transparent 68%),
+    radial-gradient(circle at 22% 28%, rgba(255, 255, 255, 0.12) 1px, transparent 1.5px),
+    radial-gradient(circle at 82% 36%, rgba(147, 197, 253, 0.16) 1px, transparent 1.5px),
+    radial-gradient(circle at 64% 74%, rgba(255, 255, 255, 0.09) 1px, transparent 1.5px);
+  background-size: 100% 100%, 100% 100%, 180px 180px, 220px 220px, 260px 260px;
+}
+
+/* Elevated CodeSphere Card Surface */
 .monolith-card {
   position: relative;
-  background: linear-gradient(180deg, rgba(22, 19, 44, 0.94) 0%, rgba(14, 12, 30, 0.97) 100%);
-  border: 1px solid rgba(139, 92, 246, 0.24);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.9rem;
+  box-shadow: 0 8px 26px -12px rgba(15, 23, 42, 0.07);
+}
+
+.dark .monolith-card {
+  background: linear-gradient(180deg, rgba(16, 24, 48, 0.95) 0%, rgba(11, 17, 36, 0.98) 100%);
+  border: 1px solid rgba(59, 130, 246, 0.22);
   box-shadow:
-    0 0 0 1px rgba(139, 92, 246, 0.06) inset,
-    0 18px 44px -16px rgba(4, 3, 12, 0.92);
+    0 0 0 1px rgba(59, 130, 246, 0.06) inset,
+    0 18px 42px -16px rgba(3, 6, 18, 0.9);
 }
 
-html:not(.dark) .monolith-card {
-  background: linear-gradient(180deg, #ffffff 0%, #f7f6ff 100%);
-  border: 1px solid #d7d3f8;
-  box-shadow: 0 12px 30px -14px rgba(76, 29, 149, 0.12);
-}
-
-/* Primary Electric Violet Pill/Button */
-.btn-violet-glow {
-  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 55%, #6366f1 100%);
+/* Primary Royal Blue Button (`#2563eb` -> `#1d4ed8`) */
+.btn-violet-glow,
+.btn-royal {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 60%, #1d4ed8 100%);
   color: #ffffff;
-  box-shadow: 0 0 22px -4px rgba(139, 92, 246, 0.65);
+  box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.45);
 }
 
-.btn-violet-glow:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 0 28px -2px rgba(139, 92, 246, 0.82);
+.btn-violet-glow:hover,
+.btn-royal:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 8px 22px -3px rgba(37, 99, 235, 0.62);
 }
 
-/* Subtle Neon Violet Divider Line */
+/* Subtle Horizon Divider Line */
 .fissure-divider {
   height: 1px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(99, 102, 241, 0.45) 25%,
-    rgba(168, 85, 247, 0.75) 50%,
-    rgba(56, 189, 248, 0.45) 75%,
+    rgba(37, 99, 235, 0.35) 25%,
+    rgba(96, 165, 250, 0.7) 50%,
+    rgba(56, 189, 248, 0.35) 75%,
     transparent 100%
   );
 }
 
-/* Subtle cosmic particle & wave aura */
 .star-arc-overlay {
   background-image:
-    radial-gradient(ellipse 60% 35% at 72% 30%, rgba(139, 92, 246, 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 35% at 72% 30%, rgba(37, 99, 235, 0.14), transparent 70%),
     radial-gradient(ellipse 45% 30% at 28% 70%, rgba(56, 189, 248, 0.08), transparent 70%);
 }
 

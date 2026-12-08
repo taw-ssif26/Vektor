@@ -123,19 +123,38 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       value={{ user, loadingUser, refreshUser, logout, theme, toggleTheme, toast }}
     >
       {children}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none">
+      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm pointer-events-none">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`pointer-events-auto px-4 py-3 rounded-md border text-sm font-medium shadow-lg transition-all ${
+            className={`pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border text-sm font-medium shadow-lg transition-all ${
               t.type === 'error'
-                ? 'bg-red-950/95 border-red-700 text-red-100'
+                ? 'bg-red-50 dark:bg-red-950/95 border-red-200 dark:border-red-800 text-red-900 dark:text-red-100'
                 : t.type === 'success'
-                ? 'bg-emerald-950/95 border-emerald-700 text-emerald-100'
-                : 'bg-zinc-900/95 border-zinc-700 text-zinc-100'
+                ? 'bg-[#effbf3] dark:bg-[#0d281a]/95 border-[#bbf7d0] dark:border-green-700/60 text-zinc-900 dark:text-green-100'
+                : 'bg-[#eff6ff] dark:bg-[#0f1d3d]/95 border-[#bfdbfe] dark:border-blue-700/60 text-zinc-900 dark:text-blue-100'
             }`}
           >
-            {t.msg}
+            <span
+              className={`w-5 h-5 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0 ${
+                t.type === 'error'
+                  ? 'bg-red-600'
+                  : t.type === 'success'
+                  ? 'bg-[#16a34a]'
+                  : 'bg-[#2563eb]'
+              }`}
+            >
+              {t.type === 'error' ? '!' : t.type === 'success' ? '✓' : 'i'}
+            </span>
+            <span className="flex-1 leading-snug">{t.msg}</span>
+            <button
+              type="button"
+              onClick={() => setToasts((prev) => prev.filter((item) => item.id !== t.id))}
+              className="text-zinc-400 hover:text-zinc-700 dark:hover:text-white text-xs px-1"
+              aria-label="Dismiss notification"
+            >
+              ✕
+            </button>
           </div>
         ))}
       </div>

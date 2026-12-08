@@ -109,6 +109,20 @@ class StorageService:
             raise HTTPException(status_code=404, detail="Requested file not found.")
         return candidate
 
+    def read_bytes(self, file_key: str) -> bytes:
+        if self.settings.R2_ENABLED and self.settings.R2_ACCESS_KEY_ID:
+            s3 = boto3.client(
+                "s3",
+                endpoint_url=f"https://{self.settings.R2_ACCOUNT_ID}.r2.cloudflarestorage.com",
+                aws_access_key_id=self.settings.R2_ACCESS_KEY_ID,
+                aws_secret_access_key=self.settings.R2_SECRET_ACCESS_KEY,
+                region_name="auto",
+            )
+            obj = s3.get_object(Bucket=self.settings.R2_BUCKET_NAME, Key=file_key)
+            return obj["Body"].read()
+        local_p = self.resolve_local_path(file_key)
+        return local_p.read_bytes()
+
     def build_signed_download_url(self, file_key: str, expires_seconds: int = 3600) -> str:
         token = sign_download_token(file_key, expires_seconds=expires_seconds)
         return f"/api/v1/files/download?token={token}"

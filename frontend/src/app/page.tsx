@@ -6,238 +6,318 @@ import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Award,
+  Calendar,
   CheckCircle2,
+  CheckSquare,
+  Clock,
   Code2,
   Crown,
+  Download,
   FileCheck2,
   GraduationCap,
   Layers,
+  Play,
   PlayCircle,
   ShieldCheck,
-  Sparkles,
   Terminal,
   Trophy,
+  Users,
 } from 'lucide-react';
-import { PublicFooter, PublicNavbar } from '@/components/Shells';
+import { MonolithMark, PublicFooter, PublicNavbar } from '@/components/Shells';
 import { apiFetch, formatDateTime } from '@/lib/api';
+import { useApp } from '@/context/AppContext';
 
 /**
- * Custom 3D Isometric Neon Violet Laptop & Floating Geometric Cubes SVG
- * matching Panel 1 ("Homepage") of the Visual Direction sheet.
+ * Dual-Theme Hero Artwork matching `cdbt.png`:
+ * - Dark Mode: Glowing Earth Horizon from orbit with night city lights and sunlit blue atmospheric arc.
+ * - Light Mode: Clean Isometric Blue Laptop with `</>` screen emblem and floating UI code cards.
  */
-function CyberLaptopArtwork() {
+function HeroRightArtwork({ theme }: { theme: 'dark' | 'light' }) {
+  if (theme === 'dark') {
+    return (
+      <div className="relative w-full max-w-lg mx-auto select-none">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-4 rounded-full bg-gradient-to-tr from-blue-600/35 via-cyan-400/20 to-transparent blur-3xl"
+        />
+        <svg
+          viewBox="0 0 540 380"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="relative z-10 w-full h-auto drop-shadow-[0_24px_60px_rgba(37,99,235,0.45)]"
+        >
+          <defs>
+            <radialGradient id="earthCore" cx="72%" cy="85%" r="72%">
+              <stop offset="0%" stopColor="#1e3a8a" />
+              <stop offset="45%" stopColor="#0f1f4b" />
+              <stop offset="85%" stopColor="#060c1f" />
+              <stop offset="100%" stopColor="#040814" />
+            </radialGradient>
+            <radialGradient id="sunBurst" cx="84%" cy="22%" r="36%">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="22%" stopColor="#bae6fd" />
+              <stop offset="55%" stopColor="#3b82f6" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#1d4ed8" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="atmoRim" x1="120" y1="360" x2="500" y2="50" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#1d4ed8" stopOpacity="0.3" />
+              <stop offset="50%" stopColor="#60a5fa" />
+              <stop offset="85%" stopColor="#e0f2fe" />
+              <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.4" />
+            </linearGradient>
+          </defs>
+
+          {/* Starfield */}
+          {[
+            [68, 52, 1.4],
+            [142, 38, 1.1],
+            [218, 72, 1.6],
+            [312, 42, 1.2],
+            [95, 134, 1.1],
+            [184, 152, 1.3],
+            [48, 224, 1.5],
+            [475, 44, 1.4],
+          ].map(([cx, cy, r], idx) => (
+            <circle key={idx} cx={cx} cy={cy} r={r} fill="#e2e8f0" fillOpacity="0.7" />
+          ))}
+
+          {/* Atmospheric Glow Halo */}
+          <circle cx="430" cy="390" r="326" fill="url(#earthCore)" />
+          <path
+            d="M112 365 A326 326 0 0 1 518 76"
+            stroke="url(#atmoRim)"
+            strokeWidth="7"
+            strokeLinecap="round"
+          />
+          <path
+            d="M106 365 A332 332 0 0 1 522 70"
+            stroke="#60a5fa"
+            strokeOpacity="0.35"
+            strokeWidth="16"
+            strokeLinecap="round"
+          />
+
+          {/* Orbital City Lights Network */}
+          <g stroke="#fbbf24" strokeOpacity="0.38" strokeWidth="1">
+            <path d="M235 315 Q295 285 355 245 T465 175" />
+            <path d="M275 345 Q335 300 415 265" />
+            <path d="M195 348 Q255 322 315 292" />
+          </g>
+          {[
+            [240, 312],
+            [282, 294],
+            [328, 265],
+            [358, 244],
+            [396, 218],
+            [442, 188],
+            [312, 318],
+            [368, 286],
+            [418, 262],
+            [218, 338],
+          ].map(([x, y], idx) => (
+            <circle key={idx} cx={x} cy={y} r="2.2" fill="#fde68a" fillOpacity="0.85" />
+          ))}
+
+          {/* Sunburst Flare on Upper Rim */}
+          <circle cx="458" cy="96" r="105" fill="url(#sunBurst)" />
+        </svg>
+      </div>
+    );
+  }
+
+  // Light Mode Isometric Blue Laptop Illustration
   return (
     <div className="relative w-full max-w-lg mx-auto select-none">
-      {/* Ambient Radial Purple-Blue Halo */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-tr from-violet-600/35 via-indigo-500/25 to-fuchsia-500/20 blur-3xl"
+        className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-tr from-blue-200/70 via-sky-100/60 to-transparent blur-2xl"
       />
       <svg
-        viewBox="0 0 520 380"
+        viewBox="0 0 520 360"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="relative z-10 w-full h-auto drop-shadow-[0_24px_48px_rgba(124,58,237,0.4)]"
+        className="relative z-10 w-full h-auto drop-shadow-[0_20px_40px_rgba(37,99,235,0.16)]"
       >
         <defs>
-          <linearGradient id="screenFrame" x1="150" y1="55" x2="430" y2="255" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#a855f7" />
-            <stop offset="50%" stopColor="#6366f1" />
-            <stop offset="100%" stopColor="#38bdf8" />
+          <linearGradient id="lmScreen" x1="165" y1="60" x2="420" y2="245" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#1e3a8a" />
+            <stop offset="100%" stopColor="#0f172a" />
           </linearGradient>
-          <linearGradient id="screenBg" x1="165" y1="65" x2="420" y2="245" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#14102e" />
-            <stop offset="100%" stopColor="#090718" />
+          <linearGradient id="lmDeck" x1="95" y1="235" x2="430" y2="315" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#dbeafe" />
+            <stop offset="55%" stopColor="#bfdbfe" />
+            <stop offset="100%" stopColor="#93c5fd" />
           </linearGradient>
-          <linearGradient id="baseDeck" x1="80" y1="240" x2="430" y2="335" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#26204b" />
-            <stop offset="55%" stopColor="#171332" />
-            <stop offset="100%" stopColor="#0e0b22" />
-          </linearGradient>
-          <linearGradient id="codeBracket" x1="250" y1="120" x2="350" y2="195" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#c084fc" />
-            <stop offset="50%" stopColor="#8b5cf6" />
-            <stop offset="100%" stopColor="#38bdf8" />
-          </linearGradient>
-          <linearGradient id="cubeGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#a855f7" stopOpacity="0.85" />
-            <stop offset="100%" stopColor="#4338ca" stopOpacity="0.35" />
+          <linearGradient id="lmCard" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#3b82f6" />
+            <stop offset="100%" stopColor="#2563eb" />
           </linearGradient>
         </defs>
 
-        {/* Subtle Orbit Light Streaks */}
-        <ellipse
-          cx="275"
-          cy="285"
-          rx="195"
-          ry="44"
-          stroke="url(#screenFrame)"
-          strokeOpacity="0.32"
-          strokeWidth="1.5"
-        />
-        <ellipse
-          cx="275"
-          cy="292"
-          rx="145"
-          ry="28"
-          fill="#7c3aed"
-          fillOpacity="0.18"
-        />
+        {/* Floating UI Window Cards */}
+        <rect x="74" y="96" width="84" height="58" rx="10" fill="#ffffff" stroke="#bfdbfe" strokeWidth="2" />
+        <rect x="86" y="110" width="44" height="6" rx="3" fill="#3b82f6" />
+        <rect x="86" y="122" width="60" height="5" rx="2.5" fill="#cbd5e1" />
+        <rect x="86" y="133" width="36" height="5" rx="2.5" fill="#cbd5e1" />
 
-        {/* Floating 3D Translucent Cubes */}
-        <g opacity="0.9">
-          <polygon points="95,120 118,108 141,120 118,132" fill="#c084fc" fillOpacity="0.55" />
-          <polygon points="95,120 118,132 118,158 95,146" fill="#7c3aed" fillOpacity="0.55" />
-          <polygon points="141,120 118,132 118,158 141,146" fill="#4f46e5" fillOpacity="0.55" />
-        </g>
+        <rect x="408" y="64" width="76" height="52" rx="10" fill="url(#lmCard)" />
+        <rect x="420" y="78" width="38" height="6" rx="3" fill="#ffffff" fillOpacity="0.9" />
+        <rect x="420" y="91" width="52" height="5" rx="2.5" fill="#bfdbfe" />
 
-        <g opacity="0.85">
-          <polygon points="442,102 460,92 478,102 460,112" fill="#e879f9" fillOpacity="0.55" />
-          <polygon points="442,102 460,112 460,132 442,122" fill="#8b5cf6" fillOpacity="0.5" />
-          <polygon points="478,102 460,112 460,132 478,122" fill="#38bdf8" fillOpacity="0.45" />
-        </g>
+        <rect x="424" y="182" width="68" height="48" rx="10" fill="#ffffff" stroke="#bfdbfe" strokeWidth="2" />
+        <circle cx="442" cy="206" r="8" fill="#dbeafe" />
+        <path d="M439 206L441.5 208.5L446 203.5" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" />
+        <rect x="456" y="202" width="24" height="6" rx="3" fill="#3b82f6" />
 
-        <g opacity="0.75">
-          <polygon points="446,216 462,207 478,216 462,225" fill="#a78bfa" fillOpacity="0.5" />
-          <polygon points="446,216 462,225 462,244 446,235" fill="#6d28d9" fillOpacity="0.5" />
-          <polygon points="478,216 462,225 462,244 478,235" fill="#312e81" fillOpacity="0.6" />
-        </g>
-
-        {/* Isometric Laptop Screen Lid */}
+        {/* Laptop Lid */}
         <path
-          d="M178 66 C179 58 186 53 194 54 L414 78 C422 79 427 86 425 94 L398 238 C397 244 391 248 384 247 L160 218 C153 217 149 211 151 204 Z"
-          fill="url(#screenBg)"
-          stroke="url(#screenFrame)"
-          strokeWidth="2.6"
+          d="M180 62 C182 54 189 49 197 50 L405 72 C413 73 418 80 416 88 L392 232 C391 238 385 242 378 241 L164 214 C157 213 153 207 155 200 Z"
+          fill="#334155"
         />
+        <path d="M189 72 L401 94 L380 225 L168 199 Z" fill="url(#lmScreen)" />
 
-        {/* Inner Display Bezel */}
+        {/* </> Code Emblem on Laptop Screen */}
         <path
-          d="M188 76 L408 99 L385 229 L165 202 Z"
-          fill="#0c091d"
-          stroke="#4c1d95"
-          strokeWidth="1.2"
-        />
-
-        {/* Glowing </> Emblem on Laptop Screen */}
-        <path
-          d="M266 135 L242 153 L263 174"
-          stroke="url(#codeBracket)"
+          d="M266 130 L242 148 L263 169"
+          stroke="#60a5fa"
           strokeWidth="6.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <path
-          d="M318 141 L341 162 L316 180"
-          stroke="url(#codeBracket)"
+          d="M316 136 L339 157 L314 175"
+          stroke="#3b82f6"
           strokeWidth="6.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <path
-          d="M300 128 L281 186"
-          stroke="#c084fc"
-          strokeWidth="6"
-          strokeLinecap="round"
-        />
+        <path d="M299 123 L280 181" stroke="#93c5fd" strokeWidth="6" strokeLinecap="round" />
 
-        {/* Laptop Keyboard Base Deck */}
+        {/* Isometric Keyboard Base */}
         <path
-          d="M153 216 L394 246 L316 308 C306 316 292 319 279 317 L76 280 C65 278 63 268 72 262 Z"
-          fill="url(#baseDeck)"
-          stroke="url(#screenFrame)"
-          strokeWidth="2.2"
+          d="M156 212 L386 240 L432 282 C438 287 434 297 425 296 L105 256 C96 255 94 245 101 240 Z"
+          fill="url(#lmDeck)"
         />
-
-        {/* Subtle Backlit Keyboard Matrix */}
         <path
-          d="M162 229 L358 254 L318 284 L122 256 Z"
-          fill="#1b163b"
-          stroke="#7c3aed"
-          strokeOpacity="0.45"
-          strokeWidth="1"
+          d="M162 222 L370 247 L396 271 L136 240 Z"
+          fill="#64748b"
+          fillOpacity="0.35"
         />
-
-        {/* Trackpad */}
-        <path
-          d="M188 273 L244 282 L226 297 L170 287 Z"
-          fill="#14102c"
-          stroke="#8b5cf6"
-          strokeOpacity="0.45"
-          strokeWidth="1"
-        />
-
-        {/* Sparkle Stars */}
-        <circle cx="132" cy="78" r="2.2" fill="#e9d5ff" />
-        <circle cx="412" cy="52" r="2.5" fill="#c4b5fd" />
-        <circle cx="96" cy="212" r="2" fill="#38bdf8" />
-        <circle cx="468" cy="172" r="1.8" fill="#f0abfc" />
       </svg>
     </div>
   );
 }
 
-export default function HomePage() {
+/**
+ * Live Countdown Helper for the Grand Contest Card (`Days | Hours | Minutes | Seconds`).
+ */
+function useCountdown(targetIso?: string | null) {
+  const [now, setNow] = useState<number>(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  if (!targetIso) return { days: '00', hours: '00', minutes: '00', seconds: '00' };
+  const diff = Math.max(0, new Date(targetIso).getTime() - now);
+  const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const m = Math.floor((diff / (1000 * 60)) % 60);
+  const s = Math.floor((diff / 1000) % 60);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return { days: pad(d), hours: pad(h), minutes: pad(m), seconds: pad(s) };
+}
+
+export default function LandingPage() {
+  const { theme } = useApp();
   const [data, setData] = useState<any>(null);
 
   useEffect(() => {
     apiFetch('/public/landing')
       .then(setData)
-      .catch(() => {});
+      .catch(() => setData(null));
   }, []);
 
   const settings = data?.settings || {};
   const segments = data?.segments || [];
-  const grandContest = data?.grand_contest;
+  const grandContest = data?.grand_contest || null;
   const leaderboard = data?.leaderboard_preview || [];
-  const certificates = data?.certificate_showcase || [];
+  const certificates = data?.certificate_samples || [];
+  const dev = settings?.developer_profile || {};
+
+  const countdown = useCountdown(grandContest?.start_at);
 
   const totalPublishedTutorials = segments.reduce(
     (acc: number, s: any) => acc + (s.published_tutorials_count || 0),
     0
   );
 
+  const cmsStats = Array.isArray(settings.hero_stats) && settings.hero_stats.length === 4 ? settings.hero_stats : null;
+  const statItems = [
+    {
+      icon: CheckSquare,
+      value: totalPublishedTutorials > 0 ? `${totalPublishedTutorials}+` : cmsStats?.[0]?.value || 'Live',
+      label: cmsStats?.[0]?.label || 'Tutorials',
+    },
+    {
+      icon: Trophy,
+      value: grandContest ? '1 Grand' : cmsStats?.[1]?.value || '1 Grand',
+      label: cmsStats?.[1]?.label || 'Contest',
+    },
+    {
+      icon: Users,
+      value: leaderboard.length > 0 ? `${leaderboard.length}+` : cmsStats?.[2]?.value || 'Invite-Only',
+      label: cmsStats?.[2]?.label || 'Participants',
+    },
+    {
+      icon: FileCheck2,
+      value: certificates.length > 0 ? `${certificates.length}+` : cmsStats?.[3]?.value || 'PDF',
+      label: cmsStats?.[3]?.label || 'Certificates',
+    },
+  ];
+
   return (
     <div className="min-h-screen flex flex-col tech-grid-bg">
-      <PublicNavbar />
+      <PublicNavbar settingsOverride={settings} />
 
       <main className="flex-1">
-        {/* PANEL 1: HOMEPAGE HERO + 4 KPI STAT CARDS */}
-        <section className="relative overflow-hidden border-b border-zinc-200 dark:border-zinc-800/80">
-          <div className="absolute inset-0 pointer-events-none star-arc-overlay" />
-
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-16 lg:pt-20 lg:pb-22 space-y-14">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        {/* HERO SECTION — Dual-Mode CodeSphere Banner matching `cdbt.png` */}
+        <section className="relative overflow-hidden border-b border-zinc-200/80 dark:border-[#1c294a] bg-gradient-to-b from-white via-[#f4f8ff] to-[#eef4fd] dark:from-[#060b1d] dark:via-[#08112b] dark:to-[#070b19]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-12 lg:pt-16 lg:pb-14 space-y-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <motion.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45 }}
-                className="lg:col-span-6 space-y-6"
+                className="lg:col-span-7 space-y-5"
               >
-                <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08]">
-                  <span className="text-zinc-950 dark:text-white block">Learn. Practice.</span>
-                  <span className="bg-clip-text text-transparent bg-gradient-to-r from-violet-400 via-purple-400 to-indigo-400 block mt-1">
-                    Compete.
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-zinc-950 dark:text-white">
+                  {settings.hero_title_line_1 || 'Learn. Build. Solve.'}
+                  <br />
+                  <span className="text-[#2563eb] dark:text-[#60a5fa]">
+                    {settings.hero_title_highlight || 'Compete.'}
                   </span>
                 </h1>
 
-                <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-300 max-w-xl leading-relaxed">
+                <p className="text-sm sm:text-base lg:text-lg text-zinc-600 dark:text-zinc-300 max-w-xl leading-relaxed">
                   {settings.hero_subtitle ||
-                    'Master HTML, CSS & JavaScript through interactive tutorials, solve multi-file challenges, earn completion badges, and compete in the Grand Contest!'}
+                    'A premium learning platform for HTML, CSS & JavaScript with exciting challenges and a grand contest.'}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                  <Link
-                    href="/login"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full btn-violet-glow text-sm font-semibold transition-all"
+                  <a
+                    href="#segments"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full btn-royal font-semibold text-sm transition-all"
                   >
-                    Start Learning <ArrowRight className="w-4 h-4" />
-                  </Link>
+                    <span>{settings.hero_primary_cta || 'Explore Segments'}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
                   <a
                     href="#contest"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white/80 dark:bg-[#141129]/90 hover:border-emerald-400 text-sm font-semibold text-zinc-800 dark:text-zinc-200 transition-colors"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-zinc-300 dark:border-[#2a3f73] bg-white/90 dark:bg-[#0f1a38]/85 hover:border-emerald-500 font-semibold text-sm text-zinc-800 dark:text-white transition-colors"
                   >
-                    View Contest <ArrowRight className="w-4 h-4 text-emerald-400" />
+                    <Play className="w-3.5 h-3.5 fill-current text-emerald-600 dark:text-emerald-400" />
+                    <span>{settings.hero_secondary_cta || 'View Contest'}</span>
                   </a>
                 </div>
               </motion.div>
@@ -245,136 +325,138 @@ export default function HomePage() {
               <motion.div
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.55, delay: 0.06 }}
-                className="lg:col-span-6"
+                transition={{ duration: 0.5, delay: 0.08 }}
+                className="lg:col-span-5"
               >
-                <CyberLaptopArtwork />
+                <HeroRightArtwork theme={theme} />
               </motion.div>
             </div>
 
-            {/* 4 Bottom Stat Cards matching Panel 1 */}
+            {/* 4 Horizontal Stat Cards matching `cdbt.png` (`10+ Tutorials | 1 Grand Contest | Participants | Certificates`) */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {[
-                {
-                  val: `${Math.max(totalPublishedTutorials, 3)}+`,
-                  label: 'Tutorials & Modules',
-                },
-                {
-                  val: grandContest ? '1 Grand' : 'Scheduled',
-                  label: 'Contest Arena',
-                },
-                {
-                  val: `${Math.max(leaderboard.length, 3)}+`,
-                  label: 'Active Competitors',
-                },
-                {
-                  val: '100%',
-                  label: 'Verifiable Certificates & Badges',
-                },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="monolith-card rounded-2xl p-5 text-center space-y-1 hover:border-emerald-400/50 transition-colors"
-                >
-                  <div className="text-2xl sm:text-3xl font-extrabold text-zinc-950 dark:text-white">
-                    {stat.val}
+              {statItems.map((stat, idx) => {
+                const Icon = stat.icon;
+                return (
+                  <div
+                    key={idx}
+                    className="rounded-xl border border-zinc-200/90 dark:border-[#1f315c] bg-white/95 dark:bg-[#0d1630]/90 px-5 py-4 flex items-center gap-4 shadow-sm"
+                  >
+                    <div className="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-blue-500/15 border border-emerald-200/70 dark:border-blue-400/25 flex items-center justify-center text-emerald-600 dark:text-blue-300 shrink-0">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="text-lg sm:text-xl font-extrabold text-zinc-950 dark:text-white leading-tight">
+                        {stat.value}
+                      </div>
+                      <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">
+                        {stat.label}
+                      </div>
+                    </div>
                   </div>
-                  <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
 
-        {/* LEARNING SEGMENTS & COMPLETION BADGE TRACKS */}
-        <section id="segments" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 space-y-8">
+        {/* LEARNING SEGMENTS SECTION */}
+        <section id="segments" className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-mono">
-                <Layers className="w-3.5 h-3.5" /> Interactive Curriculum
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-blue-500/15 border border-emerald-200 dark:border-blue-400/30 text-emerald-700 dark:text-blue-300 text-xs font-semibold">
+                <Layers className="w-3.5 h-3.5" /> Structured Learning Tracks
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold mt-2">Tutorials &amp; Learning Segments</h2>
+              <h2 className="text-2xl sm:text-3xl font-bold mt-2">Learning Segments &amp; Tutorials</h2>
             </div>
-            <Link href="/login" className="text-xs font-semibold text-emerald-400 hover:underline">
-              Sign in to start tutorials &amp; quizzes →
+            <Link href="/login" className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+              Sign in to access assigned segments →
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {segments.map((seg: any, index: number) => (
-              <div
-                key={seg.id}
-                className="monolith-card rounded-2xl p-6 flex flex-col justify-between space-y-5 hover:border-emerald-400/60 transition-all"
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-semibold">
-                      Segment {index + 1}
-                    </span>
-                    <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
-                      {seg.published_tutorials_count} Tutorials
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-bold">{seg.name}</h3>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                    {seg.description}
-                  </p>
-                  {seg.objectives?.length > 0 && (
-                    <ul className="space-y-1.5 pt-2">
-                      {seg.objectives.map((obj: string, idx: number) => (
-                        <li key={idx} className="flex items-start gap-2 text-xs text-zinc-500 dark:text-zinc-300">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#22c55e] shrink-0 mt-0.5" />
-                          <span>{obj}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                <div className="pt-4 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs">
-                  <span className="text-zinc-500 dark:text-zinc-400 truncate">
-                    {seg.instructors?.map((i: any) => i.name).join(', ') || 'Vektor Faculty'}
-                  </span>
-                  <Link
-                    href="/login"
-                    className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full btn-violet-glow text-xs font-semibold shrink-0"
-                  >
-                    Start Quiz <ArrowRight className="w-3 h-3" />
-                  </Link>
-                </div>
+          {segments.length === 0 ? (
+            <div className="monolith-card p-8 text-center space-y-2">
+              <div className="text-base font-bold text-zinc-900 dark:text-white">
+                Curriculum Segments Coming Soon
               </div>
-            ))}
-          </div>
+              <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-lg mx-auto">
+                Administrators can create and publish HTML, CSS, and JavaScript learning segments anytime from the Admin Dashboard.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {segments.map((seg: any, index: number) => (
+                <div
+                  key={seg.id}
+                  className="monolith-card p-6 flex flex-col justify-between space-y-5 hover:border-emerald-500/60 transition-all"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-blue-500/15 border border-emerald-200 dark:border-blue-400/30 text-emerald-700 dark:text-blue-300 text-[11px] font-semibold">
+                        Segment {index + 1}
+                      </span>
+                      <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                        {seg.published_tutorials_count} Tutorials
+                      </span>
+                    </div>
+                    <h3 className="text-xl font-bold">{seg.name}</h3>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                      {seg.description}
+                    </p>
+                    {seg.objectives?.length > 0 && (
+                      <ul className="space-y-1.5 pt-2">
+                        {seg.objectives.map((obj: string, idx: number) => (
+                          <li key={idx} className="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-300">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#16a34a] shrink-0 mt-0.5" />
+                            <span>{obj}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
 
-          {/* Completion Badges Callout Banner */}
-          <div className="monolith-card rounded-2xl p-6 sm:p-7 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+                  <div className="pt-4 border-t border-zinc-200/80 dark:border-[#1c294a] flex items-center justify-between text-xs">
+                    <span className="text-zinc-500 dark:text-zinc-400 truncate">
+                      {seg.instructors?.map((i: any) => i.name).join(', ') || settings.organization_name || 'CodeSphere'}
+                    </span>
+                    <Link
+                      href="/login"
+                      className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg btn-royal text-xs font-semibold shrink-0"
+                    >
+                      Open Track <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Completion Badges Banner */}
+          <div className="monolith-card p-6 sm:p-7 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 text-xs font-mono text-amber-400 uppercase">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wide">
                 <Crown className="w-4 h-4" /> Automatic Completion Badges
               </div>
               <h3 className="text-lg sm:text-xl font-bold">
-                Complete Everything. Unlock Championship Badges &amp; Bonus Points.
+                Complete Everything. Unlock Official Completion Badges &amp; Bonus Points.
               </h3>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-2xl">
-                Students automatically earn the <strong>Segment Specialist Badge (+40 pts)</strong> for finishing a segment, the <strong>Curriculum Master Badge (+75 pts)</strong> for completing all tutorials, and the <strong>Grand Champion Completion Badge (+150 pts)</strong> upon completing everything including the Grand Contest.
+              <p className="text-xs text-zinc-600 dark:text-zinc-400 max-w-2xl leading-relaxed">
+                Participants automatically earn the <strong>Segment Specialist Badge</strong> for completing an assigned segment, the <strong>Curriculum Master Badge</strong> for completing all tutorials, and the <strong>Grand Champion Completion Badge</strong> upon finishing everything including the Grand Contest.
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5 shrink-0">
               {[
-                ['Segment Badge', '+40 PTS', Award],
+                ['Segment Specialist', '+40 PTS', Award],
                 ['Curriculum Master', '+75 PTS', GraduationCap],
-                ['100% Grand Master', '+150 PTS', Crown],
+                ['Grand Champion', '+150 PTS', Crown],
               ].map(([title, pts, Icon]: any) => (
                 <div
                   key={title}
-                  className="px-3.5 py-2.5 rounded-xl border border-emerald-500/30 bg-[#161233] text-xs flex items-center gap-2.5"
+                  className="px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-blue-400/25 bg-zinc-50 dark:bg-[#101b3b] text-xs flex items-center gap-2.5"
                 >
-                  <Icon className="w-4 h-4 text-amber-400" />
+                  <Icon className="w-4 h-4 text-amber-500 dark:text-amber-400" />
                   <div>
-                    <div className="font-semibold text-white">{title}</div>
-                    <div className="font-mono text-[10px] text-emerald-300">{pts}</div>
+                    <div className="font-semibold text-zinc-900 dark:text-white">{title}</div>
+                    <div className="font-mono text-[10px] text-emerald-600 dark:text-blue-300">{pts}</div>
                   </div>
                 </div>
               ))}
@@ -382,210 +464,254 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* PLATFORM CAPABILITIES (Panels 2, 3, 4) */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+        {/* PLATFORM WORKSPACE FEATURES */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              [PlayCircle, 'Embedded Video & Resources', 'Watch YouTube tutorials in-app with downloadable PDF notes and slides.'],
-              [Code2, 'Multi-File Code Runner', 'Edit index.html, style.css & script.js with one-click Run, live output, and automated tests.'],
-              [Terminal, 'All Question Formats', 'MCQ, Fill in the Blank, Code Answer, Text Box, Descriptive, and File Upload.'],
-              [ShieldCheck, 'Timers & Fair Play', 'Server-validated countdown timers, attempt controls, and anti-tamper grading.'],
+              [PlayCircle, 'Tutorial Video Lessons', 'Watch embedded YouTube lessons with progress tracking and downloadable PDF notes.'],
+              [Code2, 'Multi-File Coding Playground', 'Write HTML, CSS & JavaScript with a file tree, instant Run preview, and console output.'],
+              [Terminal, 'Multi-Format Questions', 'Solve MCQ, Fill-in-the-Blank, Short Text, Descriptive, Coding, and File Upload tasks.'],
+              [ShieldCheck, 'Server-Authoritative Fairness', 'Strict RBAC, question timers, submission locks, and verifiable PDF certificates.'],
             ].map(([Icon, title, desc]: any) => (
-              <div key={title} className="monolith-card p-5 rounded-2xl space-y-2.5">
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
-                  <Icon className="w-4 h-4 text-emerald-400" />
+              <div key={title} className="monolith-card p-5 space-y-2.5">
+                <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-blue-500/15 border border-emerald-200 dark:border-blue-400/30 flex items-center justify-center">
+                  <Icon className="w-4 h-4 text-emerald-600 dark:text-blue-300" />
                 </div>
                 <h3 className="font-bold text-sm">{title}</h3>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">{desc}</p>
+                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* PANEL 7: GRAND CONTEST CENTERED GOLDEN TROPHY SHOWCASE */}
-        {grandContest && (
-          <section id="contest" className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-            <div className="relative rounded-3xl overflow-hidden border border-emerald-500/35 bg-gradient-to-b from-[#171236] via-[#110e26] to-[#0b0919] text-zinc-100 p-8 sm:p-12 text-center shadow-portal">
-              {/* Golden & Violet Confetti Glow */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[420px] h-[220px] rounded-full bg-amber-400/15 blur-3xl"
-              />
-
-              <div className="relative z-10 max-w-3xl mx-auto space-y-6">
-                {/* Glowing Golden Trophy Emblem */}
-                <div className="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-b from-amber-400/25 to-amber-600/10 border border-amber-400/45 flex items-center justify-center shadow-ember">
-                  <Trophy className="w-11 h-11 text-amber-400 drop-shadow-[0_0_16px_rgba(251,191,36,0.65)]" />
-                </div>
-
-                <div className="space-y-2">
-                  <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-                    {grandContest.title || 'Grand Contest'}
+        {/* SHOWCASE ROW MATCHING `cdbt.png`: GRAND CONTEST | LEADERBOARD | CERTIFICATES | MEET THE DEVELOPER */}
+        <section id="contest" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+          {/* Grand Contest Dark Gold Trophy Card */}
+          <div className="relative rounded-2xl overflow-hidden border border-[#243660] bg-gradient-to-r from-[#0b1021] via-[#12192e] to-[#1a1829] text-white p-7 sm:p-10 shadow-xl">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 w-72 h-72 rounded-full bg-amber-500/15 blur-3xl"
+            />
+            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-8 space-y-5">
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-semibold">
+                  Final Event
+                </span>
+                <div className="space-y-1.5">
+                  <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+                    {grandContest?.title || 'Grand Contest'}
                   </h2>
                   <p className="text-sm sm:text-base text-zinc-300">
-                    {grandContest.subtitle || 'The ultimate web engineering challenge awaits!'}
+                    {grandContest?.subtitle || 'Show your skills. Win the top rank.'}
                   </p>
                 </div>
 
-                {/* 3 Stat Pills: Starts | Duration | Status/Marks */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
-                  <div className="rounded-xl border border-zinc-800 bg-[#14112b]/90 p-4">
-                    <div className="text-xs text-zinc-400">Starts</div>
-                    <div className="text-sm sm:text-base font-bold text-white mt-1">
-                      {formatDateTime(grandContest.start_at)}
+                {grandContest ? (
+                  <>
+                    <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-zinc-300">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Calendar className="w-4 h-4 text-amber-400" />
+                        {formatDateTime(grandContest.start_at)}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="w-4 h-4 text-blue-400" />
+                        {grandContest.duration_minutes} Minutes
+                      </span>
                     </div>
-                  </div>
-                  <div className="rounded-xl border border-zinc-800 bg-[#14112b]/90 p-4">
-                    <div className="text-xs text-zinc-400">Duration</div>
-                    <div className="text-sm sm:text-base font-bold text-white mt-1">
-                      {Math.round((grandContest.duration_minutes || 180) / 60)} Hours ({grandContest.duration_minutes}m)
-                    </div>
-                  </div>
-                  <div className="rounded-xl border border-zinc-800 bg-[#14112b]/90 p-4">
-                    <div className="text-xs text-zinc-400">Arena Status</div>
-                    <div className="text-sm sm:text-base font-bold text-emerald-300 uppercase mt-1">
-                      {grandContest.status}
-                    </div>
-                  </div>
-                </div>
 
-                <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                    {/* 4-Box Countdown (`Days | Hours | Minutes | Seconds`) */}
+                    <div className="grid grid-cols-4 gap-3 max-w-md">
+                      {[
+                        [countdown.days, 'Days'],
+                        [countdown.hours, 'Hours'],
+                        [countdown.minutes, 'Minutes'],
+                        [countdown.seconds, 'Seconds'],
+                      ].map(([val, unit]) => (
+                        <div
+                          key={unit}
+                          className="rounded-xl bg-white/5 border border-white/10 py-3 px-2 text-center backdrop-blur-sm"
+                        >
+                          <div className="text-xl sm:text-2xl font-extrabold font-mono text-white">{val}</div>
+                          <div className="text-[11px] text-zinc-400">{unit}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-xs sm:text-sm text-zinc-400 max-w-lg">
+                    The Grand Contest schedule will appear here automatically as soon as Event Administration publishes the arena window.
+                  </p>
+                )}
+
+                <div className="pt-1 flex flex-wrap items-center gap-3">
                   <Link
                     href="/login"
-                    className="px-8 py-3 rounded-full btn-violet-glow font-semibold text-sm transition-all"
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg btn-royal text-sm font-semibold transition-all"
                   >
-                    Enter Contest Arena
+                    <span>Participate Now</span>
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
                   <Link
-                    href="/leaderboard"
-                    className="px-6 py-3 rounded-full border border-zinc-700 bg-[#14112b]/80 hover:border-emerald-400 text-xs sm:text-sm font-medium text-zinc-200 transition-colors"
+                    href="/rules"
+                    className="px-5 py-2.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-xs sm:text-sm font-medium text-zinc-200 transition-colors"
                   >
-                    Live Standings
+                    Contest Rules
                   </Link>
                 </div>
               </div>
-            </div>
-          </section>
-        )}
 
-        {/* PANEL 6 & PANEL 10: LEADERBOARD PREVIEW & CERTIFICATES */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-7 monolith-card rounded-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Crown className="w-5 h-5 text-amber-400" />
-                <h3 className="font-bold text-lg">Leaderboard</h3>
-              </div>
-              <Link href="/leaderboard" className="text-xs font-semibold text-emerald-400 hover:underline">
-                View Full Standings →
-              </Link>
-            </div>
-
-            <div className="space-y-2">
-              {leaderboard.slice(0, 5).map((row: any, i: number) => (
-                <div
-                  key={row.student_id}
-                  className={`flex items-center justify-between px-4 py-3 rounded-xl border ${
-                    i === 0
-                      ? 'bg-emerald-500/15 border-emerald-500/40'
-                      : 'bg-zinc-50/70 dark:bg-[#141129]/75 border-zinc-200 dark:border-zinc-800/80'
-                  }`}
-                >
-                  <div className="flex items-center gap-3.5">
-                    <span className="w-6 text-center font-mono font-bold text-xs">
-                      {row.rank <= 2 ? (
-                        <Crown
-                          className={`w-4 h-4 inline ${
-                            row.rank === 1 ? 'text-amber-400' : 'text-zinc-300'
-                          }`}
-                        />
-                      ) : (
-                        row.rank
-                      )}
-                    </span>
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 text-white text-xs font-bold flex items-center justify-center">
-                      {row.full_name
-                        ?.split(' ')
-                        .map((n: string) => n[0])
-                        .slice(0, 2)
-                        .join('')}
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold">{row.full_name}</div>
-                      <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-                        {row.student_code} · {row.solved_questions} solved
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="font-mono font-bold text-sm text-zinc-950 dark:text-white">
-                      {row.total_score}
-                    </div>
-                    <div className="text-[10px] font-mono text-[#22c55e]">▲ Verified</div>
-                  </div>
+              {/* Golden Pedestal Trophy Artwork */}
+              <div className="lg:col-span-4 flex flex-col items-center justify-center">
+                <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-gradient-to-b from-amber-400/25 via-amber-500/10 to-transparent border border-amber-400/35 flex items-center justify-center shadow-ember">
+                  <Trophy className="w-20 h-20 sm:w-24 sm:h-24 text-amber-400 drop-shadow-[0_10px_24px_rgba(251,191,36,0.55)]" />
                 </div>
-              ))}
+              </div>
             </div>
           </div>
 
-          <div className="lg:col-span-5 monolith-card rounded-2xl p-6 space-y-4 flex flex-col justify-between">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <FileCheck2 className="w-5 h-5 text-emerald-400" />
-                  <h3 className="font-bold text-lg">Certificates of Completion</h3>
+          {/* 3-Column Row: Leaderboard | Certificate Preview | Meet the Developer */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Leaderboard Card */}
+            <div className="lg:col-span-5 monolith-card p-6 flex flex-col justify-between space-y-4">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-base sm:text-lg">Leaderboard</h3>
+                  <Link href="/leaderboard" className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                    Full Standings →
+                  </Link>
                 </div>
-                <Link href="/verify" className="text-xs font-semibold text-emerald-400 hover:underline">
+
+                {leaderboard.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-zinc-200 dark:border-[#22345e] p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                    Live rankings will populate automatically as participants solve tutorial assessments and contest challenges.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {leaderboard.slice(0, 5).map((row: any, i: number) => (
+                      <div
+                        key={row.student_id}
+                        className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg border text-xs ${
+                          i === 0
+                            ? 'bg-emerald-50/90 dark:bg-blue-500/15 border-emerald-200 dark:border-blue-400/40'
+                            : 'bg-zinc-50/70 dark:bg-[#101a36]/75 border-zinc-200/70 dark:border-[#1c2c52]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="w-5 text-center font-mono font-bold text-zinc-700 dark:text-zinc-200">
+                            {row.rank}
+                          </span>
+                          <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white text-[11px] font-bold flex items-center justify-center">
+                            {row.full_name
+                              ?.split(' ')
+                              .map((n: string) => n[0])
+                              .slice(0, 2)
+                              .join('')}
+                          </div>
+                          <div>
+                            <div className="font-semibold text-zinc-900 dark:text-white">{row.full_name}</div>
+                            <div className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
+                              {row.student_code}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="font-mono font-bold text-zinc-900 dark:text-white">
+                            {row.total_score}
+                          </span>
+                          <span className="text-[10px] font-semibold text-[#16a34a]">▲ Verified</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <Link
+                href="/leaderboard"
+                className="block text-center py-2 rounded-lg border border-zinc-200 dark:border-[#233660] hover:border-emerald-500 text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition-colors"
+              >
+                Explore Overall, Segment &amp; Contest Rankings
+              </Link>
+            </div>
+
+            {/* Ornate Certificate Card matching `cdbt.png` */}
+            <div className="lg:col-span-4 monolith-card p-6 flex flex-col justify-between space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-base sm:text-lg">Certificates</h3>
+                <Link href="/verify" className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
                   Verify ID →
                 </Link>
               </div>
 
-              {/* Miniature Ornate Certificate Preview Card matching Panel 10 */}
-              <div className="rounded-xl p-5 bg-gradient-to-br from-[#f8f7ff] via-white to-[#ede9fe] text-zinc-900 border-2 border-emerald-400/50 shadow-lg text-center space-y-2 relative overflow-hidden">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-violet-700 font-bold">
-                  Vektor Official Credential
+              <div className="rounded-xl p-5 bg-gradient-to-b from-[#ffffff] to-[#f4f7ff] text-zinc-900 border-2 border-[#bfdbfe] shadow-inner text-center space-y-1.5 relative">
+                <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#1e3a8a]">
+                  <MonolithMark size={18} />
+                  <span>{settings.platform_name || 'CodeSphere'}</span>
                 </div>
-                <div className="text-base font-extrabold text-zinc-900">
-                  Certificate of Completion
+                <div className="text-base font-serif font-bold text-zinc-900">
+                  {certificates[0]?.title_text || 'Certificate of Completion'}
                 </div>
-                <div className="text-[11px] text-zinc-500">Awarded to</div>
-                <div className="text-sm font-bold text-violet-800">Zara Tasnim</div>
-                <div className="text-[11px] text-zinc-600">
-                  for completing HTML &amp; CSS Layout Architecture
+                <div className="text-[10px] text-zinc-500">Awarded to</div>
+                <div className="text-sm font-bold text-[#1d4ed8]">Verified Participant</div>
+                <div className="text-[10px] text-zinc-600 leading-snug">
+                  for successfully completing the assigned {settings.platform_name || 'CodeSphere'} curriculum
                 </div>
-                <div className="pt-2 flex items-center justify-center">
-                  <span className="px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800 font-mono text-[10px] font-semibold">
-                    ID: VKTR-2026-DEMO0001
+                <div className="pt-2 flex items-center justify-between text-[9px] text-zinc-400 border-t border-blue-100 mt-2">
+                  <span>Event Director</span>
+                  <span className="w-5 h-5 rounded-full bg-amber-400/90 text-amber-950 font-bold inline-flex items-center justify-center">
+                    ★
                   </span>
+                  <span>Authorized Signatory</span>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                {certificates.slice(0, 2).map((c: any) => (
-                  <div
-                    key={c.id}
-                    className="px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-[#141129] flex items-center justify-between text-xs"
-                  >
-                    <span className="font-medium">{c.title_text}</span>
-                    <span className="font-mono text-[11px] text-emerald-400">
-                      {c.certificate_type.replace('_', ' ')}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              <Link
+                href="/verify"
+                className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-lg btn-royal text-xs font-semibold transition-all"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Verify Certificate Authenticity</span>
+              </Link>
             </div>
 
-            <Link
-              href="/verify?code=VKTR-2026-DEMO0001"
-              className="block text-center py-2.5 rounded-full btn-violet-glow text-xs font-semibold transition-all"
-            >
-              Verify Sample Certificate PDF
-            </Link>
+            {/* Meet the Developer Dark Neon Card matching `cdbt.png` */}
+            <div className="lg:col-span-3 rounded-2xl overflow-hidden border border-[#1f3463] bg-gradient-to-br from-[#070d1f] via-[#0d1938] to-[#0a1329] text-white p-6 flex flex-col justify-between relative shadow-lg">
+              {/* Vertical Neon Light Bars on Right */}
+              <div aria-hidden="true" className="pointer-events-none absolute right-5 top-6 bottom-6 flex gap-2 opacity-65">
+                <span className="w-0.5 h-full bg-gradient-to-b from-blue-400 via-cyan-300 to-transparent rounded-full" />
+                <span className="w-0.5 h-3/4 bg-gradient-to-b from-indigo-400 via-blue-500 to-transparent rounded-full mt-6" />
+              </div>
+
+              <div className="relative z-10 space-y-3">
+                <span className="inline-block text-[11px] font-mono uppercase tracking-wider text-blue-300">
+                  Creator Spotlight
+                </span>
+                <h3 className="text-2xl font-extrabold leading-tight">
+                  Meet the
+                  <br />
+                  Developer
+                </h3>
+                <p className="text-xs text-blue-100/80 leading-relaxed">
+                  {dev?.headline ||
+                    `Hi! I'm the creator of ${settings.platform_name || 'CodeSphere'}. Let's build something amazing together.`}
+                </p>
+              </div>
+
+              <div className="relative z-10 pt-6">
+                <Link
+                  href="/developer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg btn-royal text-xs font-semibold transition-all"
+                >
+                  <span>Learn More</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
       </main>
 
-      <PublicFooter />
+      <PublicFooter settingsOverride={settings} />
     </div>
   );
 }

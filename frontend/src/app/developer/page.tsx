@@ -176,14 +176,14 @@ export default function MeetTheDeveloperPage() {
   }, []);
 
   const profile = dev || {
-    name: 'Arian Mahmud',
-    role: 'Lead Systems Architect & Full-Stack Product Engineer',
-    headline: "Hi! I'm the creator of Vektor. Thank you for being here. Let's build and learn together!",
+    name: 'Platform Creator',
+    role: 'Full-Stack Systems & Product Architect',
+    headline: "Hi! I'm the creator of CodeSphere. Let's build something amazing together.",
     location: 'Dhaka, BD // UTC+6',
     introduction:
-      "Hi! I'm the creator of Vektor. Thank you for being here. Let's build, solve real engineering problems, and compete together!",
+      "Hi! I'm the creator of CodeSphere. Let's build something amazing together. Every detail of this profile is customizable inside Admin → Site Content & Pages.",
     philosophy:
-      'Software for learners should respect their intelligence: modern UI/UX, instant multi-file sandbox feedback, and rock-solid backend fairness.',
+      'Built for Learners. Designed for Champions — clean dual-theme ergonomics, instant multi-file sandbox feedback, and rock-solid backend fairness.',
     skills: [
       'Distributed Web Systems',
       'TypeScript & Next.js App Router',

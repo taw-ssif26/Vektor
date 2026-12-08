@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Lock, ShieldCheck, Sparkles, Terminal } from 'lucide-react';
+import { Lock, ShieldCheck, Sparkles } from 'lucide-react';
 import { MonolithMark, PublicNavbar } from '@/components/Shells';
 import { apiFetch } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
@@ -15,6 +15,15 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [brandName, setBrandName] = useState('CodeSphere');
+
+  useEffect(() => {
+    apiFetch('/public/landing')
+      .then((res) => {
+        if (res?.settings?.platform_name) setBrandName(res.settings.platform_name);
+      })
+      .catch(() => {});
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,171 +46,119 @@ export default function LoginPage() {
     }
   };
 
-  const quickFill = (id: string, pw: string) => {
-    setIdentifier(id);
-    setPassword(pw);
-  };
-
   return (
     <div className="min-h-screen flex flex-col tech-grid-bg">
       <PublicNavbar />
 
       <div className="flex-1 flex items-center justify-center p-4 sm:p-8 relative overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 star-arc-overlay"
-        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 star-arc-overlay" />
 
-        <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden monolith-card shadow-2xl">
-          {/* Left Cosmic Showcase */}
-          <div className="lg:col-span-6 relative min-h-[260px] lg:min-h-[540px] bg-gradient-to-br from-[#1b1440] via-[#110e29] to-[#090814] flex flex-col justify-between p-6 sm:p-10 overflow-hidden border-b lg:border-b-0 lg:border-r border-zinc-200 dark:border-zinc-800">
+        <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden monolith-card shadow-2xl">
+          {/* Left CodeSphere Showcase */}
+          <div className="lg:col-span-6 relative min-h-[260px] lg:min-h-[520px] bg-gradient-to-br from-[#0b1838] via-[#0e214c] to-[#081026] flex flex-col justify-between p-6 sm:p-10 overflow-hidden border-b lg:border-b-0 lg:border-r border-zinc-200 dark:border-[#1c294a]">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-12 -right-12 w-72 h-72 rounded-full bg-violet-500/25 blur-3xl"
+              className="pointer-events-none absolute -top-12 -right-12 w-72 h-72 rounded-full bg-blue-500/25 blur-3xl"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-0 left-0 w-64 h-64 rounded-full bg-indigo-500/20 blur-3xl"
+              className="pointer-events-none absolute bottom-0 left-0 w-64 h-64 rounded-full bg-cyan-500/15 blur-3xl"
             />
 
             <div className="relative z-10 flex items-center justify-between">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-mono text-[11px]">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-500/15 border border-blue-400/35 text-blue-200 font-mono text-[11px]">
+                <Sparkles className="w-3.5 h-3.5 text-blue-300" />
                 <span>LEARN • PRACTICE • COMPETE</span>
               </div>
             </div>
 
-            {/* Glowing Centered Emblem */}
             <div className="relative z-10 my-auto py-8 flex flex-col items-center text-center space-y-4">
-              <div className="w-24 h-24 rounded-3xl bg-[#181338] border border-emerald-400/40 shadow-portal flex items-center justify-center">
-                <MonolithMark size={64} />
+              <div className="w-24 h-24 rounded-2xl bg-[#112454] border border-blue-400/40 shadow-portal flex items-center justify-center">
+                <MonolithMark size={60} />
               </div>
               <div className="space-y-2 max-w-sm">
                 <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-                  Welcome Back to Vektor
+                  Welcome to {brandName}
                 </h2>
-                <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
-                  Continue your interactive HTML, CSS &amp; JavaScript segments, run multi-file code, unlock completion badges, and compete in the Grand Contest.
+                <p className="text-xs sm:text-sm text-blue-100/80 leading-relaxed">
+                  Sign in with your administrator-provisioned account to access interactive tutorials, the multi-file coding playground, certificates, and the Grand Contest.
                 </p>
               </div>
             </div>
 
-            <div className="relative z-10 text-center text-[11px] font-mono text-emerald-300/80">
+            <div className="relative z-10 text-center text-[11px] font-mono text-blue-200/80">
               Built for Learners. Designed for Champions.
             </div>
           </div>
 
           {/* Right Sign-In Form */}
-          <div className="lg:col-span-6 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6 bg-white/95 dark:bg-[#121024]/95">
-            <div className="space-y-6">
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-500 dark:text-emerald-300">
-                  <Lock className="w-3.5 h-3.5" /> PROVISIONED ACCESS ONLY
-                </div>
-                <h1 className="text-2xl font-bold">Sign In</h1>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                  Enter the email address or Student ID provisioned by your administrator.
-                </p>
-              </div>
-
-              {error && (
-                <div className="p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-red-400 text-xs">
-                  {error}
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-mono uppercase text-zinc-500 dark:text-zinc-400 mb-1.5">
-                    Email or Student ID
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={identifier}
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="VK-2026-001 or name@domain.com"
-                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#0d0b1e] text-sm focus:outline-none focus:border-emerald-400"
-                  />
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-xs font-mono uppercase text-zinc-500 dark:text-zinc-400">
-                      Password
-                    </label>
-                    <Link
-                      href="/forgot-password"
-                      className="text-xs text-emerald-500 dark:text-emerald-300 hover:underline"
-                    >
-                      Forgot password?
-                    </Link>
-                  </div>
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#0d0b1e] text-sm focus:outline-none focus:border-emerald-400"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-3 rounded-full btn-violet-glow disabled:opacity-50 text-white font-semibold text-sm transition-all"
-                >
-                  {loading ? 'Signing In...' : 'Sign In →'}
-                </button>
-              </form>
-
-              <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>
-                  Public student self-registration is disabled. Contact Event Operations if you have not received your invitation link.
-                </span>
-              </div>
+          <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-center space-y-6 bg-white dark:bg-[#0c1328]">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1">
+                <ShieldCheck className="w-4 h-4" /> Secure Authentication
+              </span>
+              <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">Sign in to your account</h1>
+              <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+                Public registration is disabled. Use your Student ID or registered email address.
+              </p>
             </div>
 
-            {/* Quick Role Evaluation Helper */}
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/90 dark:bg-[#0d0b1e]/90 p-3.5 space-y-2.5 text-xs">
-              <div className="flex items-center gap-1.5 font-mono text-zinc-500 dark:text-zinc-400">
-                <Terminal className="w-3.5 h-3.5 text-emerald-400" />
-                <span>DEMO ACCOUNTS (CLICK TO FILL)</span>
+            {error && (
+              <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-800 text-xs text-red-700 dark:text-red-200">
+                {error}
               </div>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => quickFill('VK-2026-001', 'Student@Vektor2026!')}
-                  className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:border-emerald-400 text-left transition-colors"
-                >
-                  <div className="font-semibold">Student</div>
-                  <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
-                    VK-2026-001
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => quickFill('instructor@vektor.academy', 'Inst@Vektor2026!')}
-                  className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:border-emerald-400 text-left transition-colors"
-                >
-                  <div className="font-semibold">Instructor</div>
-                  <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
-                    Tariq Hasan
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => quickFill('admin@vektor.academy', 'Admin@Vektor2026!')}
-                  className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:border-emerald-400 text-left transition-colors"
-                >
-                  <div className="font-semibold">Admin</div>
-                  <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400">
-                    Nadia Rahman
-                  </div>
-                </button>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                  Email or Student ID
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder="name@institution.edu or CS-2026-001"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#111b36] border border-zinc-200 dark:border-[#22335e] text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                />
               </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Password</label>
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••••••"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#111b36] border border-zinc-200 dark:border-[#22335e] text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-2.5 px-4 rounded-lg btn-royal text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-60 transition-all"
+              >
+                <Lock className="w-4 h-4" />
+                <span>{loading ? 'Signing in...' : 'Login'}</span>
+              </button>
+            </form>
+
+            <div className="pt-4 border-t border-zinc-200/80 dark:border-[#1c294a] flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+              <span>Need account access?</span>
+              <Link href="/contact" className="text-emerald-600 dark:text-emerald-400 font-medium hover:underline">
+                Contact Platform Administration →
+              </Link>
             </div>
           </div>
         </div>

@@ -401,6 +401,37 @@ def add_tutorial_video(
     return {"id": vid.id, "youtube_video_id": vid.youtube_video_id}
 
 
+@router.put("/videos/{video_id}")
+def update_tutorial_video(
+    video_id: int,
+    body: VideoCreateRequest,
+    user: User = Depends(require_staff),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    vid = db.query(TutorialVideo).filter(TutorialVideo.id == video_id).first()
+    if not vid:
+        raise HTTPException(status_code=404, detail="Video not found.")
+    tut = db.query(Tutorial).filter(Tutorial.id == vid.tutorial_id).first()
+    if tut:
+        assert_instructor_segment_scope(db, user, tut.segment_id)
+
+    parsed = parse_youtube_url(body.youtube_url)
+    if not parsed["video_id"] and not parsed["playlist_id"]:
+        raise HTTPException(status_code=400, detail="Invalid YouTube URL.")
+
+    vid.title = body.title.strip()
+    vid.description = body.description
+    vid.youtube_url = parsed["canonical_url"] or body.youtube_url
+    vid.youtube_video_id = parsed["video_id"]
+    vid.playlist_id = parsed["playlist_id"]
+    vid.duration_seconds = body.duration_seconds
+    vid.completion_threshold_pct = body.completion_threshold_pct
+    vid.is_required = body.is_required
+    vid.display_order = body.display_order
+    db.commit()
+    return {"id": vid.id, "status": "updated"}
+
+
 @router.delete("/videos/{video_id}")
 def remove_tutorial_video(
     video_id: int,
@@ -464,6 +495,40 @@ async def add_tutorial_resource(
     db.commit()
     db.refresh(res)
     return {"id": res.id, "title": res.title}
+
+
+class ResourceUpdateRequest(BaseModel):
+    title: str
+    description: str = ""
+    resource_type: str = "pdf"
+    external_url: str | None = None
+    is_required: bool = False
+    display_order: int = 0
+
+
+@router.put("/resources/{resource_id}")
+def update_tutorial_resource(
+    resource_id: int,
+    body: ResourceUpdateRequest,
+    user: User = Depends(require_staff),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    res = db.query(TutorialResource).filter(TutorialResource.id == resource_id).first()
+    if not res:
+        raise HTTPException(status_code=404, detail="Resource not found.")
+    tut = db.query(Tutorial).filter(Tutorial.id == res.tutorial_id).first()
+    if tut:
+        assert_instructor_segment_scope(db, user, tut.segment_id)
+
+    res.title = body.title.strip()
+    res.description = body.description
+    res.resource_type = body.resource_type
+    if body.external_url is not None:
+        res.external_url = body.external_url
+    res.is_required = body.is_required
+    res.display_order = body.display_order
+    db.commit()
+    return {"id": res.id, "status": "updated"}
 
 
 @router.delete("/resources/{resource_id}")

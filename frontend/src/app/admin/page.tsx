@@ -2,7 +2,21 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Activity, Download, FileSpreadsheet, ShieldCheck, Users } from 'lucide-react';
+import {
+  Activity,
+  ArrowUpRight,
+  BookOpen,
+  Download,
+  FileSpreadsheet,
+  FolderKanban,
+  GraduationCap,
+  Mail,
+  Settings,
+  Shield,
+  Sparkles,
+  Trophy,
+  Users,
+} from 'lucide-react';
 import { apiFetch, formatDateTime } from '@/lib/api';
 
 export default function AdminCommandCenterPage() {
@@ -17,182 +31,217 @@ export default function AdminCommandCenterPage() {
   const k = data?.kpis || {};
   const sys = data?.system_status || {};
 
+  const cmsTiles = [
+    {
+      href: '/admin/settings',
+      title: 'Site Content & Pages',
+      desc: 'Edit Hero headlines, CTA buttons, 4 stat cards, footer features, About/Rules/Privacy/Terms, and Developer profile.',
+      icon: Settings,
+      badge: 'Full CMS',
+    },
+    {
+      href: '/admin/segments',
+      title: 'Learning Segments',
+      desc: 'Create, edit, reorder, and delete HTML, CSS & JavaScript learning tracks and assign instructors.',
+      icon: FolderKanban,
+      badge: `${k.active_segments ?? 0} Active`,
+    },
+    {
+      href: '/admin/curriculum',
+      title: 'Tutorials & Questions Studio',
+      desc: 'Create & edit tutorials, YouTube lessons, downloadable PDF resources, and all 6 question formats.',
+      icon: BookOpen,
+      badge: `${k.published_tutorials ?? 0} Tutorials`,
+    },
+    {
+      href: '/admin/contests',
+      title: 'Grand Contest & Problem Bank',
+      desc: 'Create & edit contests, schedules, countdowns, eligibility rules, and contest problems.',
+      icon: Trophy,
+      badge: `${k.active_contests ?? 0} Active`,
+    },
+    {
+      href: '/admin/certificates',
+      title: 'Designer PDF Certificates',
+      desc: 'Upload your graphic designer’s PDF/PNG templates, calibrate text coordinates with live PDF preview, and issue awards.',
+      icon: GraduationCap,
+      badge: `${k.certificates_issued ?? 0} Issued`,
+    },
+    {
+      href: '/admin/students',
+      title: 'Students & Provisioning',
+      desc: 'Provision student accounts, edit profiles/IDs/passwords/scores, assign segments, or import via CSV.',
+      icon: Users,
+      badge: `${k.total_students ?? 0} Students`,
+    },
+    {
+      href: '/admin/staff',
+      title: 'Instructors & Staff RBAC',
+      desc: 'Create, edit, reset passwords, and scope instructors or administrators to segments.',
+      icon: Shield,
+      badge: `${k.total_instructors ?? 0} Staff`,
+    },
+    {
+      href: '/admin/achievements',
+      title: 'Completion Badges & Quests',
+      desc: 'Customize all completion badges, bonus point weights, side quests, and secret Easter eggs.',
+      icon: Sparkles,
+      badge: 'Gamification',
+    },
+    {
+      href: '/admin/announcements',
+      title: 'Announcements & Email HTML',
+      desc: 'Publish/edit platform alerts and customize Brevo HTML email templates with live preview.',
+      icon: Mail,
+      badge: 'Comms',
+    },
+  ];
+
   return (
-    <div className="space-y-7">
-      {/* Header Row matching Panel 8: "Dashboard" + "Export CSV" */}
+    <div className="space-y-8">
+      {/* Top Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="text-xs font-mono uppercase text-emerald-400">
-            Centralized Control
+          <div className="text-xs font-mono uppercase text-emerald-600 dark:text-emerald-400">
+            CodeSphere Control Plane
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold mt-0.5">Dashboard</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold mt-0.5">Admin Command &amp; Content Hub</h1>
+          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+            Zero hardcoded content — every public page, curriculum item, contest, badge, email, and designer PDF certificate is editable here.
+          </p>
         </div>
 
         <div className="flex flex-wrap gap-2.5">
           <Link
             href="/admin/students"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white/80 dark:bg-[#141129] hover:border-emerald-400 text-xs font-medium transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-zinc-300 dark:border-[#243660] bg-white dark:bg-[#101935] hover:border-emerald-500 text-xs font-semibold transition-colors"
           >
-            <Users className="w-3.5 h-3.5 text-emerald-400" /> Provision User
+            <Users className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Add Student
           </Link>
           <Link
             href="/admin/imports"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl btn-violet-glow text-white text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg btn-royal text-white text-xs font-semibold"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" /> CSV Import
           </Link>
           <Link
             href="/admin/exports"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-emerald-500/40 bg-[#141129] text-zinc-100 hover:border-emerald-400 text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-zinc-300 dark:border-[#243660] bg-white dark:bg-[#101935] hover:border-emerald-500 text-xs font-semibold transition-colors"
           >
-            <Download className="w-3.5 h-3.5 text-emerald-400" /> Export CSV
+            <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Export CSV
           </Link>
         </div>
       </div>
 
-      {/* 3 Large Primary Stat Cards matching Panel 8 + 3 Secondary KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      {/* KPI Summary Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          ['Total Users', (k.total_students ?? 0) + (k.total_instructors ?? 0), `${k.active_students ?? 0} active students · ${k.total_instructors ?? 0} staff`],
-          ['Tutorials', k.published_tutorials ?? 0, `${k.active_segments ?? 0} active segments · ${k.total_questions ?? 0} questions`],
-          ['Ongoing Contest', k.active_contests ?? 0, `${k.total_submissions ?? 0} submissions · ${k.certificates_issued ?? 0} certificates`],
+          ['Total Students', k.total_students ?? 0, `${k.active_students ?? 0} active · ${k.invited_students ?? 0} invited`],
+          ['Published Tutorials', k.published_tutorials ?? 0, `${k.active_segments ?? 0} segments · ${k.total_questions ?? 0} questions`],
+          ['Submissions & Evals', k.total_submissions ?? 0, `${k.pending_evaluations ?? 0} awaiting manual review`],
+          ['Issued Certificates', k.certificates_issued ?? 0, `${k.active_contests ?? 0} active contests`],
         ].map(([label, val, sub]) => (
-          <div
-            key={String(label)}
-            className="monolith-card rounded-2xl p-6 space-y-1.5"
-          >
-            <div className="text-3xl sm:text-4xl font-extrabold font-mono text-zinc-950 dark:text-white">
+          <div key={String(label)} className="monolith-card p-5 space-y-1">
+            <div className="text-2xl sm:text-3xl font-extrabold font-mono text-zinc-950 dark:text-white">
               {val}
             </div>
-            <div className="text-sm font-semibold text-zinc-700 dark:text-zinc-200">{label}</div>
-            <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">{sub}</div>
+            <div className="text-xs font-bold text-zinc-700 dark:text-zinc-200">{label}</div>
+            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">{sub}</div>
           </div>
         ))}
       </div>
 
-      {/* PANEL 8 SPLIT: RECENT ACTIVITY + GLOWING PURPLE ANALYTICS AREA CHART */}
+      {/* Universal Content Management Grid */}
+      <div className="space-y-3">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          Manage &amp; Edit Platform Content
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {cmsTiles.map((tile) => {
+            const Icon = tile.icon;
+            return (
+              <Link
+                key={tile.href}
+                href={tile.href}
+                className="monolith-card p-5 flex flex-col justify-between gap-4 hover:border-emerald-500/70 transition-all group"
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-blue-500/15 border border-emerald-200 dark:border-blue-400/30 flex items-center justify-center text-emerald-600 dark:text-blue-300">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <span className="px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-[#142042] text-[11px] font-mono text-zinc-600 dark:text-blue-200">
+                      {tile.badge}
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-sm sm:text-base flex items-center justify-between group-hover:text-emerald-600 dark:group-hover:text-blue-300 transition-colors">
+                    <span>{tile.title}</span>
+                    <ArrowUpRight className="w-4 h-4 opacity-60 group-hover:opacity-100" />
+                  </h3>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{tile.desc}</p>
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Audit & System Status Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 monolith-card rounded-2xl p-6 space-y-4">
+        <div className="lg:col-span-7 monolith-card p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-bold text-base flex items-center gap-2">
-              <Activity className="w-4 h-4 text-emerald-400" /> Recent Activity
+              <Activity className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Recent Administrative Audit Trail
             </h2>
-            <Link href="/admin/audit" className="text-xs font-semibold text-emerald-400 hover:underline">
-              All Logs →
+            <Link href="/admin/audit" className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+              Full Audit Log →
             </Link>
           </div>
 
-          <div className="space-y-2.5">
-            {(data?.recent_audit_logs || []).slice(0, 5).map((lg: any) => (
-              <div
-                key={lg.id}
-                className="flex items-center justify-between gap-3 p-3 rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-[#141129]/80 text-xs"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-300 shrink-0">
-                    <Users className="w-3.5 h-3.5" />
-                  </div>
+          {(data?.recent_audit_logs || []).length === 0 ? (
+            <div className="text-xs text-zinc-500 py-6 text-center border border-dashed border-zinc-200 dark:border-[#22345e] rounded-xl">
+              Clean platform state — administrative actions will be recorded here automatically.
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {(data?.recent_audit_logs || []).slice(0, 6).map((lg: any) => (
+                <div
+                  key={lg.id}
+                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border border-zinc-200/80 dark:border-[#1c2c52] bg-zinc-50/70 dark:bg-[#101936]/70 text-xs"
+                >
                   <div className="min-w-0">
                     <div className="font-semibold truncate">
                       {lg.action} <span className="text-zinc-400 font-normal">({lg.entity_type})</span>
                     </div>
-                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono truncate">
-                      {lg.actor_email}
-                    </div>
+                    <div className="text-[11px] font-mono text-zinc-500 truncate">{lg.actor_email}</div>
                   </div>
+                  <span className="font-mono text-[11px] text-zinc-400 shrink-0">
+                    {formatDateTime(lg.created_at)}
+                  </span>
                 </div>
-                <span className="font-mono text-[11px] text-zinc-400 shrink-0">
-                  {formatDateTime(lg.created_at)}
-                </span>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Glowing Purple Analytics Trend Chart + Segment & Infra Breakdown */}
-        <div className="lg:col-span-6 monolith-card rounded-2xl p-6 space-y-5 flex flex-col justify-between">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="font-bold text-base">Platform Engagement &amp; Submissions</h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-mono text-[11px]">
-                {k.pending_evaluations ?? 0} Pending Evals
-              </span>
-            </div>
-
-            {/* Neon Violet Area Line Chart matching Panel 8 */}
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-[#0d0b1e] p-4">
-              <svg viewBox="0 0 440 130" className="w-full h-32 overflow-visible">
-                <defs>
-                  <linearGradient id="violetArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#a855f7" stopOpacity="0.48" />
-                    <stop offset="100%" stopColor="#a855f7" stopOpacity="0.0" />
-                  </linearGradient>
-                </defs>
-                {/* Subtle Grid Lines */}
-                <line x1="0" y1="30" x2="440" y2="30" stroke="#252048" strokeDasharray="4 4" />
-                <line x1="0" y1="70" x2="440" y2="70" stroke="#252048" strokeDasharray="4 4" />
-                <line x1="0" y1="110" x2="440" y2="110" stroke="#252048" />
-                {/* Area Fill */}
-                <path
-                  d="M10,104 L75,86 L140,94 L205,64 L270,74 L345,42 L425,22 L425,115 L10,115 Z"
-                  fill="url(#violetArea)"
-                />
-                {/* Glowing Line */}
-                <path
-                  d="M10,104 L75,86 L140,94 L205,64 L270,74 L345,42 L425,22"
-                  fill="none"
-                  stroke="#c084fc"
-                  strokeWidth="2.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                {[
-                  [10, 104],
-                  [75, 86],
-                  [140, 94],
-                  [205, 64],
-                  [270, 74],
-                  [345, 42],
-                  [425, 22],
-                ].map(([cx, cy], idx) => (
-                  <circle
-                    key={idx}
-                    cx={cx}
-                    cy={cy}
-                    r="4"
-                    fill="#f5f3ff"
-                    stroke="#8b5cf6"
-                    strokeWidth="2.2"
-                  />
-                ))}
-              </svg>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <div className="text-xs font-mono uppercase text-zinc-400 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Active Segment Enrollment &amp; Telemetry
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {(data?.segment_breakdown || []).map((s: any) => (
-                <div
-                  key={s.id}
-                  className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-[#141129] text-xs"
-                >
-                  <div className="font-semibold truncate">{s.name}</div>
-                  <div className="font-mono text-[10px] text-emerald-400 mt-0.5">
-                    {s.students_enrolled} users · {s.tutorials_count} tuts
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-3 pt-1 text-[10px] font-mono text-zinc-400">
-              {Object.entries(sys).map(([key, val]) => (
-                <span key={key}>
-                  {key.replace('_', ' ')}: <strong className="text-[#22c55e]">{String(val)}</strong>
-                </span>
-              ))}
-            </div>
+        <div className="lg:col-span-5 monolith-card p-6 space-y-4">
+          <h2 className="font-bold text-base">Infrastructure &amp; Security Diagnostics</h2>
+          <div className="space-y-2.5 text-xs">
+            {[
+              ['Registration Policy', 'Strict Invite-Only (Public Signup Blocked)'],
+              ['Browser Code Sandbox', 'Isolated Client-Side iframe (Zero Server Exec)'],
+              ['Email Provider (Brevo)', sys.brevo_configured ? 'Connected' : 'Local Outbox Log Mode'],
+              ['Storage Engine', sys.r2_configured ? 'Cloudflare R2 S3' : 'Signed Local Vault'],
+              ['Designer PDF Engine', 'Vector pypdf Overlay + ReportLab Ready'],
+            ].map(([kLabel, vLabel]) => (
+              <div
+                key={String(kLabel)}
+                className="flex items-center justify-between py-2 border-b border-zinc-200/70 dark:border-[#1c2c52] last:border-b-0"
+              >
+                <span className="text-zinc-500 dark:text-zinc-400">{kLabel}</span>
+                <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-200">{vLabel}</span>
+              </div>
+            ))}
           </div>
         </div>
       </div>

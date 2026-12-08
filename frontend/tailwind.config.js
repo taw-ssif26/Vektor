@@ -9,21 +9,21 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Remap emerald -> Neon Cyber-Violet / Electric Purple from Visual Direction Mockup
+        // Primary CodeSphere Royal / Electric Blue (mapped to emerald utility tokens across components)
         emerald: {
-          50: '#f5f3ff',
-          100: '#ede9fe',
-          200: '#ddd6fe',
-          300: '#c4b5fd',
-          400: '#a78bfa',
-          500: '#8b5cf6',
-          600: '#7c3aed',
-          700: '#6d28d9',
-          800: '#5b21b6',
-          900: '#4c1d95',
-          950: '#2e1065',
+          50: '#eff6ff',
+          100: '#dbeafe',
+          200: '#bfdbfe',
+          300: '#93c5fd',
+          400: '#60a5fa',
+          500: '#3b82f6',
+          600: '#2563eb',
+          700: '#1d4ed8',
+          800: '#1e40af',
+          900: '#1e3a8a',
+          950: '#0f1d45',
         },
-        // Remap amber -> Championship Trophy Gold
+        // Championship Gold Trophy Accents
         amber: {
           50: '#fffbeb',
           100: '#fef3c7',
@@ -37,25 +37,24 @@ module.exports = {
           900: '#78350f',
           950: '#451a03',
         },
-        // Remap zinc -> Deep Cosmic Midnight Navy-Violet Surfaces (#090814 -> #121024 -> #252246)
+        // Crisp Slate-Blue Surfaces (Light Mode #f8fafc/#ffffff <-> Dark Mode #070b19/#0f172a)
         zinc: {
-          50: '#f6f5ff',
-          100: '#eceafe',
-          200: '#d7d3f8',
-          300: '#b8b2ea',
-          400: '#8e87c7',
-          500: '#6b64a3',
-          600: '#4e4880',
-          700: '#312d59',
-          800: '#231f42',
-          900: '#141129',
-          950: '#090814',
+          50: '#f8fafc',
+          100: '#f1f5f9',
+          200: '#e2e8f0',
+          300: '#cbd5e1',
+          400: '#94a3b8',
+          500: '#64748b',
+          600: '#475569',
+          700: '#334155',
+          800: '#1e293b',
+          900: '#0f172a',
+          950: '#070b19',
         },
         neon: {
-          green: '#22c55e',
+          green: '#16a34a',
           cyan: '#38bdf8',
-          purple: '#8b5cf6',
-          magenta: '#d946ef',
+          blue: '#2563eb',
           gold: '#fbbf24',
         },
       },
@@ -64,9 +63,9 @@ module.exports = {
         mono: ['var(--font-mono)', 'JetBrains Mono', 'ui-monospace', 'monospace'],
       },
       boxShadow: {
-        portal: '0 0 0 1px rgba(139, 92, 246, 0.35), 0 10px 30px -6px rgba(124, 58, 237, 0.45)',
-        ember: '0 0 0 1px rgba(251, 191, 36, 0.32), 0 12px 34px -8px rgba(245, 158, 11, 0.3)',
-        card: '0 0 0 1px rgba(139, 92, 246, 0.18), 0 18px 44px -14px rgba(5, 4, 15, 0.9)',
+        portal: '0 0 0 1px rgba(59, 130, 246, 0.25), 0 10px 28px -6px rgba(37, 99, 235, 0.32)',
+        ember: '0 0 0 1px rgba(251, 191, 36, 0.28), 0 12px 34px -8px rgba(245, 158, 11, 0.25)',
+        card: '0 8px 30px -10px rgba(15, 23, 42, 0.08)',
       },
     },
   },

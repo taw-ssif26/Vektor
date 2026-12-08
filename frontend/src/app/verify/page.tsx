@@ -8,7 +8,7 @@ import { apiFetch, formatDateTime } from '@/lib/api';
 
 function VerifyCertificateInner() {
   const params = useSearchParams();
-  const [code, setCode] = useState(params.get('code') || 'VKTR-2026-DEMO0001');
+  const [code, setCode] = useState(params.get('code') || '');
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
 
@@ -24,7 +24,7 @@ function VerifyCertificateInner() {
   };
 
   useEffect(() => {
-    const initial = params.get('code') || 'VKTR-2026-DEMO0001';
+    const initial = params.get('code');
     if (initial) runVerify(initial);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -37,7 +37,7 @@ function VerifyCertificateInner() {
         </div>
         <h1 className="text-3xl font-bold">Public Certificate Verification</h1>
         <p className="text-xs text-zinc-500">
-          Enter any Vektor verification identifier (e.g. <code>VKTR-2026-DEMO0001</code>) to validate authenticity and download the official record.
+          Enter any official verification identifier printed on a certificate PDF to validate authenticity and download the verified credential.
         </p>
       </div>
 

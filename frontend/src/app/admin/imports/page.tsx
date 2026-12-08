@@ -65,13 +65,13 @@ export default function AdminCsvImportsPage() {
   const downloadSampleTemplate = () => {
     const csv =
       'student_id,name,email,phone,institution,segments\n' +
-      'VK-2026-201,Ayesha Siddiqua,ayesha@example.edu,01711223344,BUET,HTML & CSS Layout Architecture|JavaScript Runtime & DOM Engineering\n' +
-      'VK-2026-202,Tanvir Ahmed,tanvir@example.edu,01811223344,University of Dhaka,HTML & CSS Layout Architecture\n';
+      'CS-2026-001,Participant One,participant1@institution.edu,01700000001,University Name,HTML Fundamentals|CSS & Layout\n' +
+      'CS-2026-002,Participant Two,participant2@institution.edu,01700000002,University Name,HTML Fundamentals\n';
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'vektor_student_import_template.csv';
+    a.download = 'codesphere_student_import_template.csv';
     a.click();
   };
 
@@ -122,11 +122,16 @@ export default function AdminCsvImportsPage() {
           </label>
         </div>
 
-        <label className="flex flex-col items-center justify-center p-8 border-2 border-dashed border-zinc-300 dark:border-zinc-700 rounded-lg cursor-pointer hover:border-emerald-500 transition-colors">
-          <UploadCloud className="w-7 h-7 text-emerald-500 mb-2" />
-          <span className="text-sm font-semibold">Upload UTF-8 Student CSV File</span>
-          <span className="text-xs font-mono text-zinc-500 mt-1">
-            Columns auto-detected: student_id, name, email, phone, institution, segments
+        <label className="flex flex-col items-center justify-center p-9 border-2 border-dashed border-zinc-300 dark:border-[#243660] bg-zinc-50/70 dark:bg-[#0f1833]/70 rounded-xl cursor-pointer hover:border-emerald-500 transition-colors text-center">
+          <UploadCloud className="w-9 h-9 text-zinc-400 dark:text-blue-300 mb-2.5" />
+          <span className="text-sm font-semibold text-zinc-800 dark:text-white">
+            Drag &amp; drop a CSV file or click to upload
+          </span>
+          <span className="text-xs text-zinc-500 mt-1 mb-4">
+            Supports UTF-8 format (student_id, name, email, phone, institution, segments)
+          </span>
+          <span className="px-5 py-2 rounded-lg btn-royal text-white text-xs font-semibold">
+            Upload File
           </span>
           <input type="file" accept=".csv,text/csv" onChange={handleUploadPreview} className="hidden" />
         </label>

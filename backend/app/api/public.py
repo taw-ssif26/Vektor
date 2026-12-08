@@ -25,22 +25,48 @@ from app.services.storage import storage_service
 router = APIRouter(prefix="/public", tags=["Public Experience"])
 
 DEFAULT_PLATFORM_SETTINGS: dict[str, Any] = {
-    "platform_name": "Vektor Web Engineering Championship",
+    "platform_name": "CodeSphere",
+    "platform_subline": "Learn • Practice • Compete",
     "platform_tagline": "Learn. Build. Solve. Compete.",
+    "hero_title_line_1": "Learn. Build. Solve.",
+    "hero_title_highlight": "Compete.",
     "hero_subtitle": (
-        "An invitation-only web engineering academy, multi-file browser code playground, "
-        "instructor assessment suite, and Grand Final Programming Contest."
+        "A premium learning platform for HTML, CSS & JavaScript "
+        "with exciting challenges and a grand contest."
     ),
-    "organization_name": "Vektor Engineering Academy",
+    "hero_primary_cta": "Explore Segments",
+    "hero_secondary_cta": "View Contest",
+    "hero_stats": [
+        {"value": "Live", "label": "Tutorials"},
+        {"value": "1 Grand", "label": "Contest"},
+        {"value": "Verified", "label": "Participants"},
+        {"value": "PDF", "label": "Certificates"},
+    ],
+    "footer_motto": "Built for Learners. Designed for Champions.",
+    "footer_description": (
+        "A premium learning platform for HTML, CSS & JavaScript "
+        "with interactive challenges, verifiable certificates, and a grand contest."
+    ),
+    "footer_badges": [
+        "Interactive Coding",
+        "Video Lessons",
+        "Multi-format Questions",
+        "Leaderboards",
+        "Certificates",
+        "Achievements",
+        "Secure Platform",
+        "CSV Management",
+    ],
+    "organization_name": "CodeSphere Academy",
     "registration_policy": "invite_only",
     "public_leaderboard_enabled": True,
     "maintenance_mode": False,
-    "contact_email": "operations@vektor-event.org",
+    "contact_email": "operations@codesphere.org",
     "location": "Dhaka, Bangladesh",
     "social_links": {
-        "github": "https://github.com/vektor-championship",
-        "website": "https://vektor-event.org",
-        "linkedin": "https://linkedin.com",
+        "github": "",
+        "website": "",
+        "linkedin": "",
     },
     "rules_markdown": (
         "1. **Invitation-Only Access**: All student accounts are provisioned by Event Administration. Never share your session credentials.\n"
@@ -50,8 +76,8 @@ DEFAULT_PLATFORM_SETTINGS: dict[str, Any] = {
         "5. **Verified Rankings**: Official leaderboard rankings reflect published evaluations and deterministic tie-breaking by completion timestamp."
     ),
     "about_markdown": (
-        "Vektor Web Engineering Championship is a structured multi-segment educational event engineered to take students "
-        "from semantic HTML and modern CSS layout architecture through asynchronous JavaScript systems—culminating in a live Grand Final Contest."
+        "CodeSphere is a structured multi-segment web engineering platform designed to guide students "
+        "through semantic HTML, modern CSS, and interactive JavaScript—culminating in a live Grand Contest."
     ),
     "privacy_markdown": (
         "We collect only administrator-provisioned student profile fields, video watch telemetry, code submissions, and evaluation records "
@@ -62,18 +88,18 @@ DEFAULT_PLATFORM_SETTINGS: dict[str, Any] = {
         "segment confidentiality rules, and fair competition standards."
     ),
     "developer_profile": {
-        "name": "Arian Mahmud",
-        "role": "Lead Systems Architect & Full-Stack Product Engineer",
-        "headline": "Engineering precision learning environments where technical craft meets competitive clarity.",
+        "name": "Platform Creator",
+        "role": "Full-Stack Systems & Product Architect",
+        "headline": "Hi! I'm the creator of CodeSphere. Let's build something amazing together.",
         "location": "Dhaka, BD // UTC+6",
         "introduction": (
-            "I design and build high-reliability web systems, interactive browser runtimes, and developer-grade interfaces. "
-            "This platform was architected from first principles so hundreds of students can learn, write multi-file code, "
-            "receive structured mentorship, and compete under real contest load without friction."
+            "Hi! I'm the creator of CodeSphere. Let's build something amazing together. "
+            "This platform was engineered so participants can watch structured video lessons, write multi-file code in the browser, "
+            "earn completion badges, and compete in real time."
         ),
         "philosophy": (
-            "Software for learners should respect their intelligence: zero visual clutter, sub-100ms feedback loops, "
-            "honest error messages, and rock-solid backend invariants."
+            "Built for Learners. Designed for Champions — clean dual-theme ergonomics, instant multi-file sandbox feedback, "
+            "and rock-solid backend fairness."
         ),
         "skills": [
             "Distributed Web Systems",
@@ -81,31 +107,14 @@ DEFAULT_PLATFORM_SETTINGS: dict[str, Any] = {
             "Python FastAPI & SQLAlchemy 2.0",
             "PostgreSQL Schema Design",
             "Browser Sandbox Security",
-            "Design Systems & Motion Craft",
         ],
-        "technologies": ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Tailwind CSS", "Framer Motion", "Cloudflare R2", "Argon2id"],
-        "projects": [
-            {
-                "title": "Vektor Championship Engine",
-                "tag": "LMS + Contest Runtime",
-                "summary": "Unified multi-segment curriculum engine, isolated HTML/CSS/JS workspace, hybrid grading pipeline, and cryptographic PDF certificate issuer.",
-            },
-            {
-                "title": "IsolateDOM Sandbox Runner",
-                "tag": "Browser Security",
-                "summary": "Zero-origin CSP-locked iframe code evaluator with deterministic DOM & JavaScript unit test assertions and live console telemetry.",
-            },
-            {
-                "title": "PulseStream Telemetry",
-                "tag": "EdTech Analytics",
-                "summary": "Granular video checkpoint tracker and server-authoritative exam countdown synchronization protocol.",
-            },
-        ],
+        "technologies": ["Next.js", "TypeScript", "FastAPI", "PostgreSQL", "Tailwind CSS", "Framer Motion"],
+        "projects": [],
         "links": {
-            "github": "https://github.com",
-            "portfolio": "https://vektor-event.org/developer",
-            "email": "architect@vektor-event.org",
-            "linkedin": "https://linkedin.com",
+            "github": "",
+            "portfolio": "",
+            "email": "",
+            "linkedin": "",
         },
     },
 }
