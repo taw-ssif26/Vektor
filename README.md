@@ -101,5 +101,3 @@ Public student self-registration is strictly disabled (`POST /api/v1/auth/regist
 cd /home/user/backend
 python3 -m pytest -v
 ```
-# Vektor
-# Vektor
