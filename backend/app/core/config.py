@@ -33,6 +33,7 @@ class Settings(BaseSettings):
     INITIAL_ADMIN_NAME: str = "Platform Administrator"
 
     TURNSTILE_ENABLED: bool = False
+    TURNSTILE_SITE_KEY: str = ""
     TURNSTILE_SECRET_KEY: str = ""
 
     BREVO_ENABLED: bool = False

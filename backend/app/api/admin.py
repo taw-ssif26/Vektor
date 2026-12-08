@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy.orm import Session
 
+from app.api.auth import is_turnstile_active
 from app.api.deps import require_admin
 from app.api.public import get_merged_platform_settings
 from app.core.config import get_settings
@@ -133,7 +134,7 @@ def admin_overview(
             "storage_bucket": storage_service.bucket_name if storage_service.active_backend != "local_fs" else None,
             "neon_storage_configured": storage_service.active_backend == "neon_s3",
             "r2_configured": storage_service.active_backend == "cloudflare_r2",
-            "turnstile_protection": settings.TURNSTILE_ENABLED,
+            "turnstile_protection": is_turnstile_active(),
         },
     }
 

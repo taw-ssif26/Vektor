@@ -44,6 +44,13 @@ services:
         value: codesphere-assets
       - key: NEON_STORAGE_DIRECT_PRESIGN
         value: "false"
+      # Optional: Cloudflare Turnstile Bot Protection (requires BOTH TURNSTILE_SITE_KEY and TURNSTILE_SECRET_KEY)
+      - key: TURNSTILE_ENABLED
+        value: "false"
+      - key: TURNSTILE_SITE_KEY
+        value: ""
+      - key: TURNSTILE_SECRET_KEY
+        sync: false
       # Optional: Brevo Transactional Email
       - key: BREVO_ENABLED
         value: "false"

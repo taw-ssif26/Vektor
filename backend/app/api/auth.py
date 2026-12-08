@@ -111,19 +111,45 @@ def serialize_user(db: Session, user: User) -> dict[str, Any]:
     }
 
 
+def _get_effective_turnstile_site_key() -> str:
+    settings = get_settings()
+    return (
+        settings.TURNSTILE_SITE_KEY.strip()
+        or __import__("os").environ.get("NEXT_PUBLIC_TURNSTILE_SITE_KEY", "").strip()
+    )
+
+
+def is_turnstile_active() -> bool:
+    settings = get_settings()
+    return bool(
+        settings.TURNSTILE_ENABLED
+        and settings.TURNSTILE_SECRET_KEY.strip()
+        and _get_effective_turnstile_site_key()
+    )
+
+
 def _verify_turnstile_if_enabled(token: str | None, remote_ip: str | None) -> None:
     settings = get_settings()
-    if not settings.TURNSTILE_ENABLED or not settings.TURNSTILE_SECRET_KEY:
+    if not is_turnstile_active():
         return
     if not token:
         raise HTTPException(status_code=400, detail="Cloudflare Turnstile verification token is required.")
     resp = httpx.post(
         "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-        data={"secret": settings.TURNSTILE_SECRET_KEY, "response": token, "remoteip": remote_ip or ""},
+        data={"secret": settings.TURNSTILE_SECRET_KEY.strip(), "response": token, "remoteip": remote_ip or ""},
         timeout=8.0,
     )
     if resp.status_code != 200 or not resp.json().get("success"):
         raise HTTPException(status_code=400, detail="Bot verification failed.")
+
+
+@router.get("/config")
+def get_auth_public_config() -> dict[str, Any]:
+    active = is_turnstile_active()
+    return {
+        "turnstile_enabled": active,
+        "turnstile_site_key": _get_effective_turnstile_site_key() if active else "",
+    }
 
 
 @router.post("/register")

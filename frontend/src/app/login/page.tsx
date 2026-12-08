@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Lock, ShieldCheck, Sparkles } from 'lucide-react';
@@ -8,8 +8,18 @@ import { MonolithMark, PublicNavbar } from '@/components/Shells';
 import { apiFetch } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
 
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (container: HTMLElement, options: Record<string, any>) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId?: string) => void;
+    };
+  }
+}
+
 export default function LoginPage() {
-  const { refreshUser, toast } = useApp();
+  const { refreshUser, toast, theme } = useApp();
   const router = useRouter();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -17,22 +27,90 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [brandName, setBrandName] = useState('CodeSphere');
 
+  const [turnstileSiteKey, setTurnstileSiteKey] = useState<string>('');
+  const [turnstileToken, setTurnstileToken] = useState<string>('');
+  const widgetContainerRef = useRef<HTMLDivElement | null>(null);
+  const widgetIdRef = useRef<string | null>(null);
+
   useEffect(() => {
     apiFetch('/public/landing')
       .then((res) => {
         if (res?.settings?.platform_name) setBrandName(res.settings.platform_name);
       })
       .catch(() => {});
+
+    apiFetch('/auth/config')
+      .then((cfg) => {
+        const key =
+          cfg?.turnstile_enabled && cfg?.turnstile_site_key
+            ? String(cfg.turnstile_site_key).trim()
+            : '';
+        setTurnstileSiteKey(key);
+      })
+      .catch(() => {
+        setTurnstileSiteKey('');
+      });
   }, []);
+
+  // Dynamically load & render Cloudflare Turnstile widget ONLY when backend enforces Turnstile with a valid site key
+  useEffect(() => {
+    if (!turnstileSiteKey || typeof window === 'undefined') return;
+
+    const mountWidget = () => {
+      if (!window.turnstile || !widgetContainerRef.current) return;
+      if (widgetIdRef.current) {
+        try {
+          window.turnstile.remove(widgetIdRef.current);
+        } catch {
+          // ignore
+        }
+      }
+      widgetIdRef.current = window.turnstile.render(widgetContainerRef.current, {
+        sitekey: turnstileSiteKey,
+        theme: theme === 'dark' ? 'dark' : 'light',
+        callback: (tok: string) => setTurnstileToken(tok),
+        'expired-callback': () => setTurnstileToken(''),
+        'error-callback': () => setTurnstileToken(''),
+      });
+    };
+
+    if (window.turnstile) {
+      mountWidget();
+      return;
+    }
+
+    const existing = document.getElementById('cf-turnstile-script') as HTMLScriptElement | null;
+    if (existing) {
+      existing.addEventListener('load', mountWidget);
+      return () => existing.removeEventListener('load', mountWidget);
+    }
+
+    const script = document.createElement('script');
+    script.id = 'cf-turnstile-script';
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.defer = true;
+    script.onload = mountWidget;
+    document.head.appendChild(script);
+  }, [turnstileSiteKey, theme]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (turnstileSiteKey && !turnstileToken) {
+      setError('Please complete the Cloudflare security check below before signing in.');
+      return;
+    }
+
     setLoading(true);
     setError(null);
     try {
       const res = await apiFetch('/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ identifier, password }),
+        body: JSON.stringify({
+          identifier,
+          password,
+          turnstile_token: turnstileToken || undefined,
+        }),
       });
       await refreshUser();
       toast(`Welcome back, ${res.user.full_name}`, 'success');
@@ -41,6 +119,14 @@ export default function LoginPage() {
       else router.push('/student');
     } catch (err: any) {
       setError(err.message || 'Authentication failed');
+      if (turnstileSiteKey && window.turnstile && widgetIdRef.current) {
+        try {
+          window.turnstile.reset(widgetIdRef.current);
+          setTurnstileToken('');
+        } catch {
+          // ignore
+        }
+      }
     } finally {
       setLoading(false);
     }
@@ -143,6 +229,12 @@ export default function LoginPage() {
                   className="w-full px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#111b36] border border-zinc-200 dark:border-[#22335e] text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500"
                 />
               </div>
+
+              {turnstileSiteKey && (
+                <div className="pt-1 flex justify-center">
+                  <div ref={widgetContainerRef} />
+                </div>
+              )}
 
               <button
                 type="submit"

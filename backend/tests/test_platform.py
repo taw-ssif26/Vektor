@@ -427,3 +427,27 @@ def test_neon_object_storage_s3_driver_configuration(monkeypatch):
     assert "/codesphere-assets/certificates/abcd_sample.pdf" in presigned
 
 
+def test_turnstile_graceful_fallback_without_site_key(client, monkeypatch):
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    # Even if TURNSTILE_ENABLED=true + TURNSTILE_SECRET_KEY is set on Render without a site key,
+    # login must NOT lock users out with 400 "Cloudflare Turnstile verification token is required."
+    monkeypatch.setattr(settings, "TURNSTILE_ENABLED", True)
+    monkeypatch.setattr(settings, "TURNSTILE_SECRET_KEY", "1x0000000000000000000000000000000AA")
+    monkeypatch.setattr(settings, "TURNSTILE_SITE_KEY", "")
+    monkeypatch.delenv("NEXT_PUBLIC_TURNSTILE_SITE_KEY", raising=False)
+
+    cfg_res = client.get("/api/v1/auth/config")
+    assert cfg_res.status_code == 200
+    assert cfg_res.json()["turnstile_enabled"] is False
+
+    # When BOTH site key and secret key are configured, /auth/config exposes the public site key
+    monkeypatch.setattr(settings, "TURNSTILE_SITE_KEY", "1x00000000000000000000AA")
+    cfg_active = client.get("/api/v1/auth/config")
+    assert cfg_active.status_code == 200
+    assert cfg_active.json()["turnstile_enabled"] is True
+    assert cfg_active.json()["turnstile_site_key"] == "1x00000000000000000000AA"
+
+
+
