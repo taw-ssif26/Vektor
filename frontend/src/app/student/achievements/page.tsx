@@ -59,7 +59,7 @@ export default function StudentAchievementsPage() {
             value={secretInput}
             onChange={(e) => setSecretInput(e.target.value)}
             placeholder="Secret challenge code..."
-            className="px-4 py-2 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#141129] font-mono text-xs w-56 focus:outline-none focus:border-emerald-400"
+            className="px-4 py-2 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#0B2B26] font-mono text-xs w-56 focus:outline-none focus:border-emerald-400"
           />
           <button
             type="submit"
@@ -90,7 +90,7 @@ export default function StudentAchievementsPage() {
                 key={a.id}
                 className={`rounded-2xl border p-6 space-y-4 transition-all ${
                   a.earned
-                    ? 'border-[#22c55e]/55 bg-gradient-to-b from-[#22c55e]/15 to-[#141129] shadow-[0_0_28px_-8px_rgba(34,197,94,0.45)]'
+                    ? 'border-[#22c55e]/55 bg-gradient-to-b from-[#22c55e]/15 to-[#0B2B26] shadow-[0_0_28px_-8px_rgba(34,197,94,0.45)]'
                     : 'monolith-card opacity-90'
                 }`}
               >

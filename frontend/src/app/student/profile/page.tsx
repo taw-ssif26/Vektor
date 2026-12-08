@@ -72,7 +72,7 @@ export default function StudentProfilePage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <form
           onSubmit={handleSaveProfile}
-          className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-6 space-y-4"
+          className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-6 space-y-4"
         >
           <h2 className="font-bold text-base">Identity & Institution</h2>
           <div className="grid grid-cols-2 gap-3 text-xs font-mono text-zinc-500 bg-zinc-50 dark:bg-zinc-900 p-3 rounded">
@@ -127,7 +127,7 @@ export default function StudentProfilePage() {
 
         <form
           onSubmit={handleChangePassword}
-          className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-6 space-y-4"
+          className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-6 space-y-4"
         >
           <h2 className="font-bold text-base flex items-center gap-2">
             <Shield className="w-4 h-4 text-emerald-500" /> Change Password (Argon2id)
@@ -165,7 +165,7 @@ export default function StudentProfilePage() {
       </div>
 
       {/* Active Sessions */}
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-6 space-y-4">
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-6 space-y-4">
         <h2 className="font-bold text-base flex items-center gap-2">
           <Smartphone className="w-4 h-4 text-emerald-500" /> Active Authenticated Sessions
         </h2>

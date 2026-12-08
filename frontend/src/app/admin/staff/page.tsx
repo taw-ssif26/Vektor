@@ -23,7 +23,7 @@ export default function AdminStaffManagementPage() {
   const [segIds, setSegIds] = useState<number[]>([]);
 
   const inputCls =
-    'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#22345e] bg-zinc-50 dark:bg-[#0f1833] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
+    'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
 
   const load = () => {
     apiFetch('/admin/staff').then(setStaff).catch(() => {});
@@ -179,7 +179,7 @@ export default function AdminStaffManagementPage() {
                     className={`px-3 py-1.5 rounded-lg border text-xs cursor-pointer ${
                       checked
                         ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-blue-300 font-semibold'
-                        : 'border-zinc-200 dark:border-[#22345e] text-zinc-500'
+                        : 'border-zinc-200 dark:border-[#235347] text-zinc-500'
                     }`}
                   >
                     <input
@@ -278,7 +278,7 @@ export default function AdminStaffManagementPage() {
                     className={`px-3 py-1.5 rounded-lg border text-xs cursor-pointer ${
                       checked
                         ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-blue-300 font-semibold'
-                        : 'border-zinc-200 dark:border-[#22345e] text-zinc-500'
+                        : 'border-zinc-200 dark:border-[#235347] text-zinc-500'
                     }`}
                   >
                     <input
@@ -315,7 +315,7 @@ export default function AdminStaffManagementPage() {
       <div className="monolith-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-zinc-50 dark:bg-[#101935] text-zinc-500 font-mono uppercase text-[11px]">
+            <thead className="bg-zinc-50 dark:bg-[#0B2B26] text-zinc-500 font-mono uppercase text-[11px]">
               <tr>
                 <th className="px-4 py-3">Name &amp; Email</th>
                 <th className="px-4 py-3">Role</th>
@@ -324,7 +324,7 @@ export default function AdminStaffManagementPage() {
                 <th className="px-4 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-200/70 dark:divide-[#1c2c52]">
+            <tbody className="divide-y divide-zinc-200/70 dark:divide-[#235347]">
               {staff.map((u) => (
                 <tr key={u.id}>
                   <td className="px-4 py-3">
@@ -354,7 +354,7 @@ export default function AdminStaffManagementPage() {
                           segment_ids: (u.assigned_segments || []).map((sg: any) => sg.id),
                         })
                       }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#243660]"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#235347]"
                     >
                       <Edit3 className="w-3 h-3" /> Edit
                     </button>

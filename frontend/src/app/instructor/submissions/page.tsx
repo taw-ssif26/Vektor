@@ -46,9 +46,9 @@ export default function InstructorSubmissionsPage() {
         </div>
       </div>
 
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] overflow-x-auto">
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="border-b border-zinc-200 dark:border-zinc-800 font-mono text-zinc-500 bg-zinc-50 dark:bg-[#15151a]">
+          <thead className="border-b border-zinc-200 dark:border-zinc-800 font-mono text-zinc-500 bg-zinc-50 dark:bg-[#0B2B26]">
             <tr>
               <th className="px-4 py-3">STUDENT</th>
               <th className="px-4 py-3">QUESTION</th>

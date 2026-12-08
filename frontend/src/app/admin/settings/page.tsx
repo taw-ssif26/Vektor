@@ -88,7 +88,7 @@ export default function AdminPlatformSettingsPage() {
     setSettings({ ...settings, developer_profile: { ...dev, ...patch } });
 
   const inputCls =
-    'w-full px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-[#22345e] bg-zinc-50 dark:bg-[#0f1833] text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
+    'w-full px-3.5 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] text-xs sm:text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
 
   return (
     <form onSubmit={handleSave} className="space-y-6 max-w-5xl">
@@ -110,7 +110,7 @@ export default function AdminPlatformSettingsPage() {
       </div>
 
       {/* Section Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-[#1c2c52] pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-zinc-200 dark:border-[#235347] pb-3">
         {[
           ['hero', 'Branding & Hero Banner', LayoutTemplate],
           ['footer', 'Footer, Contact & Toggles', Globe],
@@ -124,7 +124,7 @@ export default function AdminPlatformSettingsPage() {
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
               tab === key
                 ? 'btn-royal text-white'
-                : 'bg-white dark:bg-[#101935] border border-zinc-200 dark:border-[#22345e] text-zinc-600 dark:text-zinc-300 hover:border-emerald-500'
+                : 'bg-white dark:bg-[#0B2B26] border border-zinc-200 dark:border-[#235347] text-zinc-600 dark:text-zinc-300 hover:border-emerald-500'
             }`}
           >
             <Icon className="w-3.5 h-3.5" />
@@ -245,7 +245,7 @@ export default function AdminPlatformSettingsPage() {
               {(settings.hero_stats || []).map((st: any, idx: number) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-lg border border-zinc-200 dark:border-[#22345e] space-y-2"
+                  className="p-3 rounded-lg border border-zinc-200 dark:border-[#235347] space-y-2"
                 >
                   <input
                     type="text"
@@ -433,7 +433,7 @@ export default function AdminPlatformSettingsPage() {
           <h2 className="font-bold text-base">Meet the Developer Page &amp; Landing Spotlight</h2>
 
           {/* Portrait Upload & Preview */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 p-4 rounded-xl border border-zinc-200 dark:border-[#22345e] bg-zinc-50/70 dark:bg-[#0c142c]">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 p-4 rounded-xl border border-zinc-200 dark:border-[#235347] bg-zinc-50/70 dark:bg-[#0B2B26]">
             <img
               src={dev.avatar_url || '/developer/md-abu-tawsif.jpg'}
               alt={dev.name || 'Developer portrait'}
@@ -694,7 +694,7 @@ export default function AdminPlatformSettingsPage() {
           </div>
 
           {/* Showcase Projects Editor */}
-          <div className="space-y-3 pt-2 border-t border-zinc-200 dark:border-[#1c2c52]">
+          <div className="space-y-3 pt-2 border-t border-zinc-200 dark:border-[#235347]">
             <div className="flex items-center justify-between">
               <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-200">
                 Featured Systems Built (AI Foundry /work)
@@ -709,7 +709,7 @@ export default function AdminPlatformSettingsPage() {
                     ],
                   })
                 }
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-md border border-zinc-300 dark:border-[#243660] text-xs font-semibold hover:border-emerald-500"
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-md border border-zinc-300 dark:border-[#235347] text-xs font-semibold hover:border-emerald-500"
               >
                 <Plus className="w-3.5 h-3.5" /> Add System Card
               </button>
@@ -718,7 +718,7 @@ export default function AdminPlatformSettingsPage() {
             {(dev.projects || []).map((proj: any, idx: number) => (
               <div
                 key={idx}
-                className="p-3.5 rounded-lg border border-zinc-200 dark:border-[#22345e] space-y-2.5"
+                className="p-3.5 rounded-lg border border-zinc-200 dark:border-[#235347] space-y-2.5"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                   <input

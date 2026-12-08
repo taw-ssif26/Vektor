@@ -245,7 +245,7 @@ export default function InstructorTutorialStudioPage() {
       {/* 1. Tutorial Core Settings */}
       <form
         onSubmit={handleSaveMetadata}
-        className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-6 space-y-4"
+        className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-6 space-y-4"
       >
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold">1. Tutorial Metadata & Publication</h1>
@@ -305,7 +305,7 @@ export default function InstructorTutorialStudioPage() {
 
       {/* 2. YouTube Video Integration */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-6 space-y-4">
+        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-6 space-y-4">
           <h2 className="font-bold text-base flex items-center gap-2">
             <Video className="w-4 h-4 text-emerald-500" /> 2. YouTube Video Lessons (
             {tut.videos?.length || 0})
@@ -392,7 +392,7 @@ export default function InstructorTutorialStudioPage() {
         </div>
 
         {/* 3. Resource Attachments */}
-        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-6 space-y-4">
+        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-6 space-y-4">
           <h2 className="font-bold text-base flex items-center gap-2">
             <FilePlus className="w-4 h-4 text-emerald-500" /> 3. Downloadable Resources & Links (
             {tut.resources?.length || 0})
@@ -471,7 +471,7 @@ export default function InstructorTutorialStudioPage() {
       </div>
 
       {/* 4. Unified Question Engine Builder */}
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-6 space-y-5">
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-6 space-y-5">
         <h2 className="font-bold text-lg">
           4. Unified Assessment Question Builder ({tut.questions?.length || 0} Attached)
         </h2>

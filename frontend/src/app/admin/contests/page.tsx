@@ -40,7 +40,7 @@ export default function AdminContestsPage() {
   const [jsAssertion, setJsAssertion] = useState("return document.querySelectorAll('*').length > 0;");
 
   const inputCls =
-    'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#22345e] bg-zinc-50 dark:bg-[#0f1833] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
+    'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
 
   const load = () => {
     apiFetch('/admin/contests').then(setContests).catch(() => {});
@@ -379,14 +379,14 @@ export default function AdminContestsPage() {
               <div className="flex flex-wrap gap-2">
                 <Link
                   href={`/student/contests/${c.id}`}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-[#243660] text-xs"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-[#235347] text-xs"
                 >
                   <Eye className="w-3.5 h-3.5" /> Preview Arena
                 </Link>
                 <button
                   type="button"
                   onClick={() => openEditContest(c)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-[#243660] text-xs"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-[#235347] text-xs"
                 >
                   <Edit3 className="w-3.5 h-3.5" /> Edit Contest
                 </button>
@@ -412,7 +412,7 @@ export default function AdminContestsPage() {
               {(c.questions || []).map((q: any) => (
                 <div
                   key={q.id}
-                  className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-[#1c2c52] text-xs"
+                  className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-[#235347] text-xs"
                 >
                   <div>
                     <div className="font-semibold">{q.title}</div>
@@ -424,7 +424,7 @@ export default function AdminContestsPage() {
                     <button
                       type="button"
                       onClick={() => openProblemEditor(c.id, q)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#243660]"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#235347]"
                     >
                       <Edit3 className="w-3 h-3" /> Edit
                     </button>
@@ -446,7 +446,7 @@ export default function AdminContestsPage() {
 
             {/* Problem Create/Edit Form */}
             {targetContestId === c.id && (
-              <form onSubmit={handleSaveProblem} className="pt-4 border-t border-zinc-200 dark:border-[#1c2c52] space-y-3">
+              <form onSubmit={handleSaveProblem} className="pt-4 border-t border-zinc-200 dark:border-[#235347] space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-emerald-600 dark:text-blue-300">
                     {editingProbId ? 'Edit Contest Problem' : 'Add Contest Problem'}

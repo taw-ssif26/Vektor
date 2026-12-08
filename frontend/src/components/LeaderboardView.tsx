@@ -48,7 +48,7 @@ export function LeaderboardView() {
 
         {/* Pill Tabs matching Panel 6: Overall | Segments | Contest */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex p-1 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-[#141129]">
+          <div className="inline-flex p-1 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-[#0B2B26]">
             {(['overall', 'segment', 'contest'] as const).map((s) => (
               <button
                 key={s}
@@ -69,7 +69,7 @@ export function LeaderboardView() {
             <select
               value={segmentId}
               onChange={(e) => setSegmentId(e.target.value)}
-              className="px-3.5 py-2 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#141129] text-xs"
+              className="px-3.5 py-2 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#0B2B26] text-xs"
             >
               {data.segments.map((seg: any) => (
                 <option key={seg.id} value={seg.id}>
@@ -83,7 +83,7 @@ export function LeaderboardView() {
             <select
               value={contestId}
               onChange={(e) => setContestId(e.target.value)}
-              className="px-3.5 py-2 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#141129] text-xs"
+              className="px-3.5 py-2 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#0B2B26] text-xs"
             >
               {data.contests.map((c: any) => (
                 <option key={c.id} value={c.id}>
@@ -131,7 +131,7 @@ export function LeaderboardView() {
                     className={`transition-colors ${
                       isFirst
                         ? 'bg-emerald-500/15'
-                        : 'hover:bg-zinc-50/70 dark:hover:bg-[#181436]/70'
+                        : 'hover:bg-zinc-50/70 dark:hover:bg-[#163832]/70'
                     }`}
                   >
                     <td className="px-4 py-3.5 font-mono font-bold">
@@ -147,7 +147,7 @@ export function LeaderboardView() {
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#235347] to-[#163832] text-white text-xs font-bold flex items-center justify-center shrink-0">
                           {initials}
                         </div>
                         <div>

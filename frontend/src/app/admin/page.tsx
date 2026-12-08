@@ -114,7 +114,7 @@ export default function AdminCommandCenterPage() {
         <div className="flex flex-wrap gap-2.5">
           <Link
             href="/admin/students"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-zinc-300 dark:border-[#243660] bg-white dark:bg-[#101935] hover:border-emerald-500 text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-zinc-300 dark:border-[#235347] bg-white dark:bg-[#0B2B26] hover:border-emerald-500 text-xs font-semibold transition-colors"
           >
             <Users className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Add Student
           </Link>
@@ -126,7 +126,7 @@ export default function AdminCommandCenterPage() {
           </Link>
           <Link
             href="/admin/exports"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-zinc-300 dark:border-[#243660] bg-white dark:bg-[#101935] hover:border-emerald-500 text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-zinc-300 dark:border-[#235347] bg-white dark:bg-[#0B2B26] hover:border-emerald-500 text-xs font-semibold transition-colors"
           >
             <Download className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Export CSV
           </Link>
@@ -170,7 +170,7 @@ export default function AdminCommandCenterPage() {
                     <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-blue-500/15 border border-emerald-200 dark:border-blue-400/30 flex items-center justify-center text-emerald-600 dark:text-blue-300">
                       <Icon className="w-4 h-4" />
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-[#142042] text-[11px] font-mono text-zinc-600 dark:text-blue-200">
+                    <span className="px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-[#163832] text-[11px] font-mono text-zinc-600 dark:text-blue-200">
                       {tile.badge}
                     </span>
                   </div>
@@ -199,7 +199,7 @@ export default function AdminCommandCenterPage() {
           </div>
 
           {(data?.recent_audit_logs || []).length === 0 ? (
-            <div className="text-xs text-zinc-500 py-6 text-center border border-dashed border-zinc-200 dark:border-[#22345e] rounded-xl">
+            <div className="text-xs text-zinc-500 py-6 text-center border border-dashed border-zinc-200 dark:border-[#235347] rounded-xl">
               Clean platform state — administrative actions will be recorded here automatically.
             </div>
           ) : (
@@ -207,7 +207,7 @@ export default function AdminCommandCenterPage() {
               {(data?.recent_audit_logs || []).slice(0, 6).map((lg: any) => (
                 <div
                   key={lg.id}
-                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border border-zinc-200/80 dark:border-[#1c2c52] bg-zinc-50/70 dark:bg-[#101936]/70 text-xs"
+                  className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg border border-zinc-200/80 dark:border-[#235347] bg-zinc-50/70 dark:bg-[#0B2B26]/70 text-xs"
                 >
                   <div className="min-w-0">
                     <div className="font-semibold truncate">
@@ -243,7 +243,7 @@ export default function AdminCommandCenterPage() {
             ].map(([kLabel, vLabel]) => (
               <div
                 key={String(kLabel)}
-                className="flex items-center justify-between py-2 border-b border-zinc-200/70 dark:border-[#1c2c52] last:border-b-0"
+                className="flex items-center justify-between py-2 border-b border-zinc-200/70 dark:border-[#235347] last:border-b-0"
               >
                 <span className="text-zinc-500 dark:text-zinc-400">{kLabel}</span>
                 <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-200">{vLabel}</span>

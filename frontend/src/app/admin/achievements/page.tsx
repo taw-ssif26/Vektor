@@ -24,7 +24,7 @@ export default function AdminAchievementsPage() {
   const [grantStudentId, setGrantStudentId] = useState('');
 
   const inputCls =
-    'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#22345e] bg-zinc-50 dark:bg-[#0f1833] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
+    'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
 
   const load = () => {
     apiFetch('/admin/achievements')
@@ -278,13 +278,13 @@ export default function AdminAchievementsPage() {
               <h3 className="font-bold text-sm">{a.title}</h3>
               <p className="text-xs text-zinc-600 dark:text-zinc-400">{a.description}</p>
             </div>
-            <div className="pt-3 border-t border-zinc-200 dark:border-[#1c2c52] flex items-center justify-between text-xs">
+            <div className="pt-3 border-t border-zinc-200 dark:border-[#235347] flex items-center justify-between text-xs">
               <span className="text-zinc-500 font-mono text-[11px]">{a.unlocked_count} unlocked</span>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => startEdit(a)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#243660]"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#235347]"
                 >
                   <Edit3 className="w-3 h-3" /> Edit
                 </button>

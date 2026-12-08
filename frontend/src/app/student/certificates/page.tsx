@@ -36,8 +36,8 @@ export default function StudentCertificatesGalleryPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-7">
           {certs.map((c) => (
             <div key={c.id} className="monolith-card rounded-2xl p-6 space-y-5">
-              {/* Ornate Ivory & Violet Certificate Frame matching Panel 10 */}
-              <div className="relative rounded-xl p-6 sm:p-8 bg-gradient-to-br from-[#faf9ff] via-white to-[#eee9ff] text-zinc-900 border-[3px] border-violet-500/70 shadow-xl text-center space-y-3 overflow-hidden">
+              {/* Ornate Ivory & Botanical Pine Certificate Frame */}
+              <div className="relative rounded-xl p-6 sm:p-8 bg-gradient-to-br from-[#FFFFFF] via-[#F4FAF6] to-[#DAF1DE]/55 text-[#051F20] border-[3px] border-[#235347]/75 shadow-xl text-center space-y-3 overflow-hidden">
                 {/* Decorative Corner Accents */}
                 <div className="pointer-events-none absolute top-2 left-2 w-6 h-6 border-t-2 border-l-2 border-amber-500" />
                 <div className="pointer-events-none absolute top-2 right-2 w-6 h-6 border-t-2 border-r-2 border-amber-500" />
@@ -46,31 +46,31 @@ export default function StudentCertificatesGalleryPage() {
 
                 <div className="inline-flex items-center gap-2 justify-center">
                   <MonolithMark size={22} />
-                  <span className="text-xs font-bold tracking-tight text-violet-900">
-                    {c.organization_name || 'Vektor'}
+                  <span className="font-display text-xs font-bold tracking-tight text-[#163832]">
+                    {c.organization_name || 'CodeSphere'}
                   </span>
                 </div>
 
-                <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-zinc-900">
+                <h2 className="editorial-serif text-2xl sm:text-3xl tracking-tight text-[#051F20]">
                   {c.title_text || 'Certificate of Completion'}
                 </h2>
 
-                <div className="text-xs text-zinc-500">Awarded to</div>
-                <div className="text-lg sm:text-xl font-extrabold text-violet-800">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-[#5C7E6D]">Awarded to</div>
+                <div className="font-display text-lg sm:text-xl font-extrabold text-[#163832]">
                   {user?.full_name || 'Verified Participant'}
                 </div>
 
-                <p className="text-xs text-zinc-600 max-w-sm mx-auto">
+                <p className="text-xs text-[#235347] max-w-sm mx-auto">
                   for successfully completing <strong>{c.context_name}</strong>
                 </p>
 
                 {/* Ribbon Seal & Signatories */}
-                <div className="pt-4 flex items-center justify-between text-[10px] text-zinc-500 border-t border-violet-200">
+                <div className="pt-4 flex items-center justify-between text-[10px] text-[#5C7E6D] border-t border-[#8EB69B]/45">
                   <span className="font-mono">{formatDateTime(c.issued_at)}</span>
-                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-b from-violet-600 to-indigo-700 text-white shadow">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-b from-[#235347] to-[#163832] text-[#DAF1DE] shadow">
                     <Award className="w-4 h-4" />
                   </span>
-                  <span className="font-mono font-semibold text-violet-800">
+                  <span className="font-mono font-semibold text-[#163832]">
                     {c.verification_code}
                   </span>
                 </div>

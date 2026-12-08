@@ -45,7 +45,7 @@ export default function AdminCsvExportsCenterPage() {
       </div>
 
       {/* Filters */}
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-4 flex flex-wrap items-center gap-4 text-xs">
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-4 flex flex-wrap items-center gap-4 text-xs">
         <div>
           <span className="font-mono text-zinc-500 mr-2">SEGMENT FILTER:</span>
           <select
@@ -87,7 +87,7 @@ export default function AdminCsvExportsCenterPage() {
         {EXPORT_DATASETS.map(([slug, title, desc]) => (
           <div
             key={slug}
-            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-5 flex flex-col justify-between space-y-4"
+            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-5 flex flex-col justify-between space-y-4"
           >
             <div>
               <div className="font-bold text-sm">{title}</div>

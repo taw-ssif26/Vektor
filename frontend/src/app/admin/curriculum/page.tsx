@@ -60,7 +60,7 @@ export default function AdminCurriculumStudioPage() {
   const [jsAssertion, setJsAssertion] = useState("return document.querySelector('h1') !== null;");
 
   const inputCls =
-    'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#22345e] bg-zinc-50 dark:bg-[#0f1833] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
+    'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
 
   const loadList = useCallback(() => {
     apiFetch('/admin/segments')
@@ -432,7 +432,7 @@ export default function AdminCurriculumStudioPage() {
             <button
               type="button"
               onClick={() => setShowCreateTut(false)}
-              className="px-4 py-2 rounded-lg border border-zinc-300 dark:border-[#22345e] text-xs"
+              className="px-4 py-2 rounded-lg border border-zinc-300 dark:border-[#235347] text-xs"
             >
               Cancel
             </button>
@@ -461,7 +461,7 @@ export default function AdminCurriculumStudioPage() {
                 className={`p-3 rounded-lg border cursor-pointer transition-all flex items-start justify-between gap-2 ${
                   selectedTut?.id === t.id
                     ? 'bg-emerald-50 dark:bg-blue-500/15 border-emerald-500'
-                    : 'border-zinc-200/80 dark:border-[#1c2c52] hover:border-emerald-400'
+                    : 'border-zinc-200/80 dark:border-[#235347] hover:border-emerald-400'
                 }`}
               >
                 <div className="min-w-0">
@@ -549,7 +549,7 @@ export default function AdminCurriculumStudioPage() {
                   {(selectedTut.videos || []).map((v: any) => (
                     <div
                       key={v.id}
-                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#1c2c52] text-xs"
+                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] text-xs"
                     >
                       <div className="min-w-0">
                         <div className="font-semibold truncate">{v.title}</div>
@@ -564,7 +564,7 @@ export default function AdminCurriculumStudioPage() {
                             setVidUrl(v.youtube_url);
                             setVidDur(v.duration_seconds || 480);
                           }}
-                          className="p-1.5 rounded border border-zinc-300 dark:border-[#243660]"
+                          className="p-1.5 rounded border border-zinc-300 dark:border-[#235347]"
                         >
                           <Edit3 className="w-3 h-3" />
                         </button>
@@ -626,7 +626,7 @@ export default function AdminCurriculumStudioPage() {
                   {(selectedTut.resources || []).map((r: any) => (
                     <div
                       key={r.id}
-                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#1c2c52] text-xs"
+                      className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] text-xs"
                     >
                       <div>
                         <span className="font-semibold">{r.title}</span>{' '}
@@ -641,7 +641,7 @@ export default function AdminCurriculumStudioPage() {
                             setResType(r.resource_type);
                             setResUrl(r.external_url || '');
                           }}
-                          className="p-1.5 rounded border border-zinc-300 dark:border-[#243660]"
+                          className="p-1.5 rounded border border-zinc-300 dark:border-[#235347]"
                         >
                           <Edit3 className="w-3 h-3" />
                         </button>
@@ -723,7 +723,7 @@ export default function AdminCurriculumStudioPage() {
                   {(selectedTut.questions || []).map((q: any) => (
                     <div
                       key={q.id}
-                      className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-[#1c2c52] text-xs"
+                      className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg border border-zinc-200 dark:border-[#235347] text-xs"
                     >
                       <div>
                         <div className="font-semibold">{q.title}</div>
@@ -735,7 +735,7 @@ export default function AdminCurriculumStudioPage() {
                         <button
                           type="button"
                           onClick={() => populateQuestionForEdit(q)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#243660] hover:border-emerald-500"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#235347] hover:border-emerald-500"
                         >
                           <Edit3 className="w-3 h-3" /> Edit
                         </button>
@@ -755,7 +755,7 @@ export default function AdminCurriculumStudioPage() {
                   ))}
                 </div>
 
-                <form onSubmit={handleSaveQuestion} className="space-y-3 pt-3 border-t border-zinc-200 dark:border-[#1c2c52]">
+                <form onSubmit={handleSaveQuestion} className="space-y-3 pt-3 border-t border-zinc-200 dark:border-[#235347]">
                   <div className="text-xs font-bold text-emerald-600 dark:text-blue-300">
                     {editingQuestionId ? 'Edit Question' : 'Add New Question'}
                   </div>
@@ -877,7 +877,7 @@ export default function AdminCurriculumStudioPage() {
                       value={qTimer}
                       onChange={(e) => setQTimer(e.target.value)}
                       placeholder="Optional timer (seconds)"
-                      className="w-48 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#22345e] bg-zinc-50 dark:bg-[#0f1833] text-xs"
+                      className="w-48 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] text-xs"
                     />
                     <button
                       type="submit"

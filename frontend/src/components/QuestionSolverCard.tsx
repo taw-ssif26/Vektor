@@ -148,7 +148,7 @@ export default function QuestionSolverCard({
   const timerExpired = remainingSeconds !== null && remainingSeconds <= 0;
 
   return (
-    <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#111114] p-5 space-y-4">
+    <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-5 space-y-4">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -199,7 +199,7 @@ export default function QuestionSolverCard({
       </div>
 
       {/* Prompt */}
-      <div className="text-sm text-zinc-700 dark:text-zinc-300 whitespace-pre-line leading-relaxed bg-zinc-50 dark:bg-[#0c0c0f] p-4 rounded border border-zinc-200/80 dark:border-zinc-800/80">
+      <div className="text-sm text-zinc-700 dark:text-zinc-300 whitespace-pre-line leading-relaxed bg-zinc-50 dark:bg-[#051F20] p-4 rounded border border-zinc-200/80 dark:border-zinc-800/80">
         {question.prompt_markdown}
       </div>
 
@@ -230,7 +230,7 @@ export default function QuestionSolverCard({
                     className={`flex items-center gap-3.5 p-3.5 rounded-xl border cursor-pointer text-sm transition-all ${
                       checked
                         ? 'border-emerald-500 bg-emerald-500/15 text-zinc-900 dark:text-white shadow-portal'
-                        : 'border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-[#141129]/80 hover:border-emerald-400/50'
+                        : 'border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-[#0B2B26]/80 hover:border-emerald-400/50'
                     }`}
                   >
                     <input
@@ -256,7 +256,7 @@ export default function QuestionSolverCard({
                       className={`w-7 h-7 rounded-full flex items-center justify-center font-mono text-xs font-bold uppercase shrink-0 transition-colors ${
                         checked
                           ? 'btn-violet-glow text-white'
-                          : 'border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-[#1c1838] text-zinc-600 dark:text-zinc-300'
+                          : 'border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-[#163832] text-zinc-600 dark:text-zinc-300'
                       }`}
                     >
                       {opt.id}

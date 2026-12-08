@@ -18,7 +18,7 @@ import { apiFetch, formatDateTime } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
 
 const DEFAULT_LAYOUT = {
-  text_color_hex: '#0f172a',
+  text_color_hex: '#051F20',
   muted_color_hex: '#475569',
   show_header: false,
   show_title: false,
@@ -99,7 +99,7 @@ export default function AdminCertificatesPage() {
   }, []);
 
   const inputCls =
-    'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#22345e] bg-zinc-50 dark:bg-[#0f1833] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
+    'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
 
   const handleCreateTemplate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,7 +115,7 @@ export default function AdminCertificatesPage() {
           organization_name: 'CodeSphere',
           signatory_name: 'Event Director',
           signatory_title: 'Authorized Signatory',
-          accent_hex: '#2563EB',
+          accent_hex: '#235347',
           background_style: newStyle,
           dimensions: 'A4_LANDSCAPE',
           layout_config: DEFAULT_LAYOUT,
@@ -361,7 +361,7 @@ export default function AdminCertificatesPage() {
             <button
               type="button"
               onClick={() => setShowCreate(false)}
-              className="px-4 py-2 rounded-lg border border-zinc-300 dark:border-[#22345e] text-xs"
+              className="px-4 py-2 rounded-lg border border-zinc-300 dark:border-[#235347] text-xs"
             >
               Cancel
             </button>
@@ -393,7 +393,7 @@ export default function AdminCertificatesPage() {
                   className={`px-3.5 py-2 rounded-lg text-xs font-semibold border transition-all flex items-center gap-2 ${
                     selectedTpl?.id === t.id
                       ? 'btn-royal text-white border-transparent'
-                      : 'bg-white dark:bg-[#101935] border-zinc-200 dark:border-[#22345e] text-zinc-700 dark:text-zinc-200'
+                      : 'bg-white dark:bg-[#0B2B26] border-zinc-200 dark:border-[#235347] text-zinc-700 dark:text-zinc-200'
                   }`}
                 >
                   <span>{t.name}</span>
@@ -408,7 +408,7 @@ export default function AdminCertificatesPage() {
 
             {selectedTpl && (
               <form onSubmit={handleSaveSelectedTemplate} className="monolith-card p-6 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-[#1c2c52] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-[#235347] pb-3">
                   <div>
                     <h2 className="font-bold text-base">{selectedTpl.name}</h2>
                     <span className="text-[11px] font-mono text-zinc-500">
@@ -423,7 +423,7 @@ export default function AdminCertificatesPage() {
                       type="button"
                       onClick={handleRegenerateAllPdfs}
                       title="Re-render all already-issued certificates using this template"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-[#243660] text-xs font-semibold hover:border-emerald-500"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-[#235347] text-xs font-semibold hover:border-emerald-500"
                     >
                       <RefreshCw className="w-3.5 h-3.5 text-emerald-500" /> Re-render Issued PDFs
                     </button>
@@ -439,7 +439,7 @@ export default function AdminCertificatesPage() {
                 </div>
 
                 {/* DESIGNER PDF / IMAGE UPLOAD DROPZONE */}
-                <div className="rounded-xl border-2 border-dashed border-emerald-400/50 bg-emerald-50/40 dark:bg-[#0d1836]/70 p-5 text-center space-y-2.5">
+                <div className="rounded-xl border-2 border-dashed border-emerald-400/50 bg-emerald-50/40 dark:bg-[#0B2B26]/70 p-5 text-center space-y-2.5">
                   <FileUp className="w-7 h-7 text-emerald-600 dark:text-blue-400 mx-auto" />
                   <div className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-white">
                     {selectedTpl.background_asset_key
@@ -567,7 +567,7 @@ export default function AdminCertificatesPage() {
                       <label className="block text-[11px] font-semibold text-zinc-500 mb-1">Accent Color Hex</label>
                       <input
                         type="text"
-                        value={selectedTpl.accent_hex || '#2563EB'}
+                        value={selectedTpl.accent_hex || '#235347'}
                         onChange={(e) => setSelectedTpl({ ...selectedTpl, accent_hex: e.target.value })}
                         className={`${inputCls} font-mono`}
                       />
@@ -576,7 +576,7 @@ export default function AdminCertificatesPage() {
                 )}
 
                 {/* DESIGNER OVERLAY COORDINATE CALIBRATOR */}
-                <div className="pt-3 border-t border-zinc-200 dark:border-[#1c2c52] space-y-3">
+                <div className="pt-3 border-t border-zinc-200 dark:border-[#235347] space-y-3">
                   <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-blue-300">
                     <Sliders className="w-4 h-4" />
                     <span>Designer PDF Overlay Placement (% from Left / Bottom)</span>
@@ -740,13 +740,13 @@ export default function AdminCertificatesPage() {
                   <button
                     type="button"
                     onClick={() => setPreviewNonce(Date.now())}
-                    className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-[#243660] text-xs font-semibold shrink-0"
+                    className="px-3 py-2 rounded-lg border border-zinc-300 dark:border-[#235347] text-xs font-semibold shrink-0"
                   >
                     Refresh
                   </button>
                 </div>
 
-                <div className="rounded-xl overflow-hidden border border-zinc-200 dark:border-[#22345e] bg-zinc-900 h-[310px]">
+                <div className="rounded-xl overflow-hidden border border-zinc-200 dark:border-[#235347] bg-zinc-900 h-[310px]">
                   <iframe
                     key={`${selectedTpl.id}-${previewNonce}`}
                     title="Live Certificate PDF Preview"
@@ -850,7 +850,7 @@ export default function AdminCertificatesPage() {
             <button
               type="button"
               onClick={() => setEditingAward(null)}
-              className="px-4 py-1.5 rounded-lg border border-zinc-300 dark:border-[#22345e] text-xs"
+              className="px-4 py-1.5 rounded-lg border border-zinc-300 dark:border-[#235347] text-xs"
             >
               Cancel
             </button>
@@ -863,7 +863,7 @@ export default function AdminCertificatesPage() {
 
       {/* Issued Certificates Registry Table */}
       <div className="monolith-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-zinc-200 dark:border-[#1c2c52] flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-zinc-200 dark:border-[#235347] flex items-center justify-between">
           <h2 className="font-bold text-sm">Issued Certificates Registry ({data.awards?.length || 0})</h2>
         </div>
 
@@ -874,7 +874,7 @@ export default function AdminCertificatesPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-zinc-50 dark:bg-[#101935] text-zinc-500 font-mono uppercase text-[11px]">
+              <thead className="bg-zinc-50 dark:bg-[#0B2B26] text-zinc-500 font-mono uppercase text-[11px]">
                 <tr>
                   <th className="px-4 py-3">Verify Code</th>
                   <th className="px-4 py-3">Recipient</th>
@@ -884,7 +884,7 @@ export default function AdminCertificatesPage() {
                   <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-200/70 dark:divide-[#1c2c52]">
+              <tbody className="divide-y divide-zinc-200/70 dark:divide-[#235347]">
                 {data.awards.map((aw: any) => (
                   <tr key={aw.id}>
                     <td className="px-4 py-3 font-mono font-semibold">{aw.verification_code}</td>
@@ -916,7 +916,7 @@ export default function AdminCertificatesPage() {
                           href={aw.download_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#243660] hover:border-emerald-500"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#235347] hover:border-emerald-500"
                         >
                           <Download className="w-3 h-3" /> PDF
                         </a>
@@ -924,7 +924,7 @@ export default function AdminCertificatesPage() {
                       <button
                         type="button"
                         onClick={() => setEditingAward(aw)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#243660] hover:border-emerald-500"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#235347] hover:border-emerald-500"
                       >
                         <Edit3 className="w-3 h-3" /> Edit
                       </button>

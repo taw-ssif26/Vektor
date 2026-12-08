@@ -3,107 +3,157 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #f5f8fd;
-  --bg-surface: #ffffff;
-  --bg-elevated: #edf2fb;
-  --border-subtle: #dbe4f3;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --accent-blue: #2563eb;
-  --accent-blue-hover: #1d4ed8;
-  --accent-green: #16a34a;
+  --bg-canvas: #F4FAF6;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #DAF1DE;
+  --border-subtle: #CFE5D5;
+  --text-primary: #051F20;
+  --text-secondary: #235347;
+  --accent-primary: #235347;
+  --accent-hover: #163832;
+  --accent-sage: #8EB69B;
+  --accent-mint: #DAF1DE;
 }
 
 .dark {
-  --bg-canvas: #070b19;
-  --bg-surface: #0e152b;
-  --bg-elevated: #141e3b;
-  --border-subtle: #1e2d52;
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --accent-blue: #3b82f6;
-  --accent-blue-hover: #2563eb;
-  --accent-green: #22c55e;
+  --bg-canvas: #051F20;
+  --bg-surface: #0B2B26;
+  --bg-elevated: #163832;
+  --border-subtle: #235347;
+  --text-primary: #DAF1DE;
+  --text-secondary: #8EB69B;
+  --accent-primary: #8EB69B;
+  --accent-hover: #DAF1DE;
+  --accent-sage: #8EB69B;
+  --accent-mint: #DAF1DE;
 }
 
 html {
   scroll-behavior: smooth;
+  font-family: var(--font-sans), 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 body {
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-/* CodeSphere Atmospheric Canvas Backdrop (Crisp Light / Deep Orbital Dark) */
+/* Premium Display Typography Architecture (`Space Grotesk`) */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display), 'Space Grotesk', var(--font-sans), sans-serif;
+    letter-spacing: -0.028em;
+  }
+
+  h1 {
+    letter-spacing: -0.036em;
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: var(--font-mono), 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-ligatures: contextual;
+  }
+}
+
+/* Editorial Serif Accent (`Instrument Serif`) */
+.editorial-serif {
+  font-family: var(--font-serif), 'Instrument Serif', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Botanical Obsidian-Pine & Sage Atmospheric Canvas (`#051F20` -> `#8EB69B` -> `#DAF1DE`) */
 .tech-grid-bg {
   position: relative;
   background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(ellipse 60% 45% at 78% 12%, rgba(37, 99, 235, 0.08), transparent 70%),
-    radial-gradient(ellipse 45% 38% at 15% 82%, rgba(56, 189, 248, 0.06), transparent 70%);
+    radial-gradient(ellipse 60% 46% at 16% 10%, rgba(142, 182, 155, 0.24), transparent 68%),
+    radial-gradient(ellipse 52% 42% at 84% 82%, rgba(35, 83, 71, 0.08), transparent 70%);
 }
 
 .dark .tech-grid-bg {
+  background-color: #051F20;
   background-image:
-    radial-gradient(ellipse 65% 48% at 80% 18%, rgba(37, 99, 235, 0.22), transparent 68%),
-    radial-gradient(ellipse 50% 40% at 18% 82%, rgba(29, 78, 216, 0.14), transparent 68%),
-    radial-gradient(circle at 22% 28%, rgba(255, 255, 255, 0.12) 1px, transparent 1.5px),
-    radial-gradient(circle at 82% 36%, rgba(147, 197, 253, 0.16) 1px, transparent 1.5px),
-    radial-gradient(circle at 64% 74%, rgba(255, 255, 255, 0.09) 1px, transparent 1.5px);
-  background-size: 100% 100%, 100% 100%, 180px 180px, 220px 220px, 260px 260px;
+    radial-gradient(ellipse 62% 50% at 14% 8%, rgba(142, 182, 155, 0.20), transparent 66%),
+    radial-gradient(ellipse 58% 46% at 84% 22%, rgba(35, 83, 71, 0.42), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 22% 86%, rgba(22, 56, 50, 0.55), transparent 70%),
+    radial-gradient(circle at 22% 28%, rgba(218, 241, 222, 0.14) 1px, transparent 1.5px),
+    radial-gradient(circle at 82% 36%, rgba(142, 182, 155, 0.18) 1px, transparent 1.5px),
+    radial-gradient(circle at 64% 74%, rgba(218, 241, 222, 0.10) 1px, transparent 1.5px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 190px 190px, 230px 230px, 270px 270px;
 }
 
-/* Elevated CodeSphere Card Surface */
+/* Elevated Pine & Frosted Sage Card Surface */
 .monolith-card {
   position: relative;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.9rem;
-  box-shadow: 0 8px 26px -12px rgba(15, 23, 42, 0.07);
+  background: #FFFFFF;
+  border: 1px solid #D4E6DA;
+  border-radius: 1rem;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 10px 28px -14px rgba(5, 31, 32, 0.10);
 }
 
 .dark .monolith-card {
-  background: linear-gradient(180deg, rgba(16, 24, 48, 0.95) 0%, rgba(11, 17, 36, 0.98) 100%);
-  border: 1px solid rgba(59, 130, 246, 0.22);
+  background: linear-gradient(180deg, rgba(22, 56, 50, 0.62) 0%, rgba(11, 43, 38, 0.94) 100%);
+  border: 1px solid rgba(142, 182, 155, 0.24);
   box-shadow:
-    0 0 0 1px rgba(59, 130, 246, 0.06) inset,
-    0 18px 42px -16px rgba(3, 6, 18, 0.9);
+    0 1px 0 rgba(218, 241, 222, 0.07) inset,
+    0 20px 44px -16px rgba(2, 14, 15, 0.88);
 }
 
-/* Primary Royal Blue Button (`#2563eb` -> `#1d4ed8`) */
+/* Primary Botanical Pine & Sage CTA Buttons */
 .btn-violet-glow,
 .btn-royal {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 60%, #1d4ed8 100%);
-  color: #ffffff;
-  box-shadow: 0 6px 18px -4px rgba(37, 99, 235, 0.45);
+  background: linear-gradient(135deg, #235347 0%, #163832 65%, #0B2B26 100%);
+  color: #DAF1DE !important;
+  border: 1px solid rgba(142, 182, 155, 0.35);
+  box-shadow: 0 8px 22px -6px rgba(11, 43, 38, 0.45);
+  letter-spacing: -0.01em;
+}
+
+.dark .btn-violet-glow,
+.dark .btn-royal {
+  background: linear-gradient(135deg, #DAF1DE 0%, #8EB69B 100%);
+  color: #051F20 !important;
+  border: 1px solid rgba(218, 241, 222, 0.65);
+  box-shadow: 0 8px 24px -5px rgba(142, 182, 155, 0.32);
 }
 
 .btn-violet-glow:hover,
 .btn-royal:hover {
   filter: brightness(1.06);
-  box-shadow: 0 8px 22px -3px rgba(37, 99, 235, 0.62);
+  transform: translateY(-0.5px);
 }
 
-/* Subtle Horizon Divider Line */
+/* Subtle Sage Horizon Divider Line */
 .fissure-divider {
   height: 1px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(37, 99, 235, 0.35) 25%,
-    rgba(96, 165, 250, 0.7) 50%,
-    rgba(56, 189, 248, 0.35) 75%,
+    rgba(35, 83, 71, 0.45) 25%,
+    rgba(142, 182, 155, 0.8) 50%,
+    rgba(35, 83, 71, 0.45) 75%,
     transparent 100%
   );
 }
 
 .star-arc-overlay {
   background-image:
-    radial-gradient(ellipse 60% 35% at 72% 30%, rgba(37, 99, 235, 0.14), transparent 70%),
-    radial-gradient(ellipse 45% 30% at 28% 70%, rgba(56, 189, 248, 0.08), transparent 70%);
+    radial-gradient(ellipse 60% 35% at 24% 22%, rgba(142, 182, 155, 0.18), transparent 70%),
+    radial-gradient(ellipse 48% 34% at 74% 72%, rgba(35, 83, 71, 0.22), transparent 70%);
 }
 
 @media (prefers-reduced-motion: reduce) {

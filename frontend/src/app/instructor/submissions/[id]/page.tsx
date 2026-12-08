@@ -59,7 +59,7 @@ export default function SubmissionEvaluationDetailPage() {
         <ArrowLeft className="w-3.5 h-3.5" /> Back to Queue
       </Link>
 
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-6 space-y-4">
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-500">
           <span>
             STUDENT: {sub.student.full_name} ({sub.student.student_code})
@@ -103,7 +103,7 @@ export default function SubmissionEvaluationDetailPage() {
       {/* Grading Form */}
       <form
         onSubmit={handleEvaluate}
-        className="rounded-xl border border-emerald-500/40 bg-white dark:bg-[#131026] p-6 space-y-4"
+        className="rounded-xl border border-emerald-500/40 bg-white dark:bg-[#0B2B26] p-6 space-y-4"
       >
         <h2 className="font-bold text-base">
           Assign Marks & Instructor Feedback (Max: {sub.max_marks} pts
@@ -160,7 +160,7 @@ export default function SubmissionEvaluationDetailPage() {
       </form>
 
       {/* Auditable Evaluation History */}
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-5 space-y-3">
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-5 space-y-3">
         <h3 className="font-bold text-sm flex items-center gap-2">
           <History className="w-4 h-4 text-emerald-500" /> Auditable Evaluation History
         </h3>

@@ -28,7 +28,7 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen flex flex-col tech-grid-bg">
       <PublicNavbar />
       <div className="flex-1 flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-8 space-y-5">
+        <div className="w-full max-w-md rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-8 space-y-5">
           <h1 className="text-xl font-bold">Password Recovery</h1>
           <p className="text-xs text-zinc-500">
             Enter your provisioned email address to receive a time-limited reset link.

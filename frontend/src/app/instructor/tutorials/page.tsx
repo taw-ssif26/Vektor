@@ -88,7 +88,7 @@ export default function InstructorTutorialsListPage() {
       {showNew && (
         <form
           onSubmit={handleCreate}
-          className="rounded-lg border border-emerald-500/40 bg-white dark:bg-[#131026] p-5 space-y-4"
+          className="rounded-lg border border-emerald-500/40 bg-white dark:bg-[#0B2B26] p-5 space-y-4"
         >
           <h2 className="font-bold text-sm">Create Tutorial Module</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -160,7 +160,7 @@ export default function InstructorTutorialsListPage() {
         {tutorials.map((t) => (
           <div
             key={t.id}
-            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-5 flex flex-wrap items-center justify-between gap-4"
+            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-5 flex flex-wrap items-center justify-between gap-4"
           >
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-xs font-mono">

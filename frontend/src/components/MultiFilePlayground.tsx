@@ -334,10 +334,10 @@ export default function MultiFilePlayground({
     <div
       className={`${
         fullscreen ? 'fixed inset-3 z-50' : `relative w-full ${heightClass}`
-      } flex flex-col rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0d0d10] overflow-hidden shadow-sm`}
+      } flex flex-col rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#051F20] overflow-hidden shadow-sm`}
     >
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#121024]">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#0B2B26]">
         <div className="flex items-center gap-1.5 overflow-x-auto">
           <Code2 className="w-4 h-4 text-emerald-500 shrink-0 mr-1" />
           {files.map((file) => {
@@ -435,7 +435,7 @@ export default function MultiFilePlayground({
               type="button"
               onClick={handleReset}
               title="Reset starter files"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#191534] text-zinc-600 dark:text-zinc-300 hover:border-emerald-400"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#163832] text-zinc-600 dark:text-zinc-300 hover:border-emerald-400"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset</span>
@@ -484,8 +484,8 @@ export default function MultiFilePlayground({
         </div>
 
         {/* Right Side: Sandboxed Live Preview + Console/Tests */}
-        <div className="flex flex-col h-full min-h-0 bg-white dark:bg-[#090814]">
-          <div className="flex items-center justify-between px-3 py-1.5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-100/70 dark:bg-[#121216] text-[11px] font-mono text-zinc-500">
+        <div className="flex flex-col h-full min-h-0 bg-white dark:bg-[#051F20]">
+          <div className="flex items-center justify-between px-3 py-1.5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-100/70 dark:bg-[#0B2B26] text-[11px] font-mono text-zinc-500">
             <span>SANDBOXED PREVIEW (ISOLATED ORIGIN)</span>
             <span className="inline-flex items-center gap-1 text-emerald-500">
               <ShieldCheck className="w-3.5 h-3.5" /> CSP Locked

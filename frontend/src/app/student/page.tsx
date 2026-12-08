@@ -67,7 +67,7 @@ export default function StudentDashboardPage() {
         {/* Welcome Header + Circular Overall Progress Ring */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] flex items-center justify-center text-lg font-extrabold text-white shadow-md">
+            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#235347] to-[#163832] flex items-center justify-center text-lg font-extrabold text-white shadow-md">
               {initials}
             </div>
             <div>
@@ -82,7 +82,7 @@ export default function StudentDashboardPage() {
 
           {/* Circular Progress Gauge (`Overall Progress 72%`) */}
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-3 px-4 py-2 rounded-xl border border-zinc-200 dark:border-[#1f315c] bg-zinc-50/80 dark:bg-[#0f1936]">
+            <div className="flex items-center gap-3 px-4 py-2 rounded-xl border border-zinc-200 dark:border-[#235347] bg-zinc-50/80 dark:bg-[#0B2B26]">
               <div className="text-right">
                 <div className="text-[11px] text-zinc-500 dark:text-zinc-400">Overall Progress</div>
                 <div className="text-lg font-extrabold font-mono text-zinc-900 dark:text-white">
@@ -96,7 +96,7 @@ export default function StudentDashboardPage() {
                   r="17"
                   fill="none"
                   stroke="currentColor"
-                  className="text-zinc-200 dark:text-[#1e2f59]"
+                  className="text-zinc-200 dark:text-[#235347]"
                   strokeWidth="4.5"
                 />
                 <circle
@@ -127,7 +127,7 @@ export default function StudentDashboardPage() {
           ].map(([val, label]) => (
             <div
               key={String(label)}
-              className="rounded-xl border border-zinc-200 dark:border-[#1e315c] bg-zinc-50/90 dark:bg-[#101a38] p-4 text-center space-y-0.5"
+              className="rounded-xl border border-zinc-200 dark:border-[#235347] bg-zinc-50/90 dark:bg-[#0B2B26] p-4 text-center space-y-0.5"
             >
               <div className="text-2xl sm:text-3xl font-extrabold text-zinc-950 dark:text-white">
                 {val}
@@ -162,14 +162,14 @@ export default function StudentDashboardPage() {
                 className={`rounded-xl border p-4 flex items-center gap-3.5 transition-all ${
                   badge.earned
                     ? 'border-[#22c55e]/50 bg-[#22c55e]/10 shadow-[0_0_24px_-8px_rgba(34,197,94,0.45)]'
-                    : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-[#14112b]/70 opacity-85'
+                    : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-[#0B2B26]/70 opacity-85'
                 }`}
               >
                 <div
                   className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${
                     badge.earned
                       ? 'bg-gradient-to-br from-[#22c55e] to-emerald-600 text-zinc-950'
-                      : 'bg-zinc-200 dark:bg-[#1e1a3d] text-zinc-400'
+                      : 'bg-zinc-200 dark:bg-[#163832] text-zinc-400'
                   }`}
                 >
                   <Icon className="w-5 h-5" />
@@ -219,7 +219,7 @@ export default function StudentDashboardPage() {
                 <Link
                   key={seg.id}
                   href={`/student/segments/${seg.id}`}
-                  className="flex items-center justify-between p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-zinc-50/70 dark:bg-[#14112b]/85 hover:border-emerald-400/60 transition-all group"
+                  className="flex items-center justify-between p-4 rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-zinc-50/70 dark:bg-[#0B2B26]/85 hover:border-emerald-400/60 transition-all group"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
@@ -262,10 +262,10 @@ export default function StudentDashboardPage() {
                 {certs.slice(0, 2).map((c: any) => (
                   <div
                     key={c.id}
-                    className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-[#14112b] flex items-center justify-between gap-3"
+                    className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-[#0B2B26] flex items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-11 h-14 rounded-lg bg-gradient-to-b from-white to-violet-100 border border-violet-300 flex flex-col items-center justify-center text-violet-800 shrink-0">
+                      <div className="w-11 h-14 rounded-lg bg-gradient-to-b from-white to-[#DAF1DE] border border-[#8EB69B] flex flex-col items-center justify-center text-[#163832] shrink-0">
                         <Award className="w-5 h-5" />
                         <span className="text-[8px] font-mono font-bold mt-0.5">PDF</span>
                       </div>
@@ -282,7 +282,7 @@ export default function StudentDashboardPage() {
                         href={c.download_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-3 py-1.5 rounded-lg bg-[#1d183d] hover:bg-emerald-600 text-white border border-emerald-500/35 text-xs font-semibold shrink-0 transition-colors"
+                        className="px-3 py-1.5 rounded-lg bg-[#163832] hover:bg-emerald-600 text-white border border-emerald-500/35 text-xs font-semibold shrink-0 transition-colors"
                       >
                         Download
                       </a>
@@ -320,7 +320,7 @@ export default function StudentDashboardPage() {
             {(data?.announcements || []).map((a: any) => (
               <div
                 key={a.id}
-                className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-[#14112b]/75 space-y-1"
+                className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-[#0B2B26]/75 space-y-1"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-xs">{a.title}</span>

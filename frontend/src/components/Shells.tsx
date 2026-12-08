@@ -35,7 +35,7 @@ import { useApp } from '@/context/AppContext';
 import { apiFetch } from '@/lib/api';
 
 /**
- * CodeSphere Blue `</>` Emblem matching `cdbt.png` top bar, sidebar, and footer.
+ * Botanical Pine & Sage `</>` Emblem (`#DAF1DE`, `#8EB69B`, `#235347`).
  */
 export function MonolithMark({ size = 34, className = '' }: { size?: number; className?: string }) {
   return (
@@ -50,16 +50,16 @@ export function MonolithMark({ size = 34, className = '' }: { size?: number; cla
     >
       <defs>
         <linearGradient id="csBracketLeft" x1="4" y1="10" x2="18" y2="32" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#60a5fa" />
-          <stop offset="100%" stopColor="#2563eb" />
+          <stop offset="0%" stopColor="#8EB69B" />
+          <stop offset="100%" stopColor="#235347" />
         </linearGradient>
         <linearGradient id="csBracketRight" x1="24" y1="10" x2="38" y2="32" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#3b82f6" />
-          <stop offset="100%" stopColor="#1d4ed8" />
+          <stop offset="0%" stopColor="#8EB69B" />
+          <stop offset="100%" stopColor="#163832" />
         </linearGradient>
         <linearGradient id="csSlash" x1="25" y1="8" x2="17" y2="34" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#93c5fd" />
-          <stop offset="100%" stopColor="#3b82f6" />
+          <stop offset="0%" stopColor="#DAF1DE" />
+          <stop offset="100%" stopColor="#8EB69B" />
         </linearGradient>
       </defs>
       {/* Left Angle Bracket < */}
@@ -117,22 +117,22 @@ export function PublicNavbar({ settingsOverride }: { settingsOverride?: Record<s
       : '/student';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200/90 dark:border-[#1c294a] bg-white/90 dark:bg-[#080d1f]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-zinc-200/90 dark:border-[#235347]/70 bg-white/90 dark:bg-[#051F20]/90 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <Link href="/" className="flex items-center gap-2.5 group">
             <MonolithMark size={34} />
-            <span className="text-lg sm:text-xl font-bold tracking-tight text-zinc-950 dark:text-white">
+            <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#051F20] dark:text-[#DAF1DE]">
               {brandName}
             </span>
           </Link>
-          <span className="hidden lg:inline-block h-5 w-px bg-zinc-200 dark:bg-zinc-800" />
-          <span className="hidden lg:inline-block text-xs font-medium text-zinc-500 dark:text-zinc-400 tracking-wide">
+          <span className="hidden lg:inline-block h-5 w-px bg-zinc-200 dark:bg-[#235347]" />
+          <span className="hidden lg:inline-block font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500 dark:text-[#8EB69B]">
             {brandSubline}
           </span>
         </div>
 
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-600 dark:text-zinc-300">
+        <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-zinc-600 dark:text-[#8EB69B]">
           {[
             { href: '/', label: 'Home' },
             { href: '/#segments', label: 'Tutorials' },
@@ -150,8 +150,8 @@ export function PublicNavbar({ settingsOverride }: { settingsOverride?: Record<s
                 href={link.href}
                 className={`relative py-1 transition-colors ${
                   active
-                    ? 'text-emerald-600 dark:text-white font-semibold after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-1 after:h-0.5 after:rounded-full after:bg-emerald-500'
-                    : 'hover:text-emerald-600 dark:hover:text-white'
+                    ? 'text-[#235347] dark:text-[#DAF1DE] font-semibold after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-1 after:h-0.5 after:rounded-full after:bg-[#235347] dark:after:bg-[#8EB69B]'
+                    : 'hover:text-[#051F20] dark:hover:text-[#DAF1DE]'
                 }`}
               >
                 {link.label}
@@ -165,17 +165,17 @@ export function PublicNavbar({ settingsOverride }: { settingsOverride?: Record<s
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle color theme"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-zinc-200 dark:border-[#24345c] bg-zinc-100/80 dark:bg-[#101935] text-zinc-600 dark:text-zinc-300 hover:border-emerald-500/60 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-zinc-200 dark:border-[#235347] bg-[#EBF5EE] dark:bg-[#0B2B26] text-[#163832] dark:text-[#DAF1DE] hover:border-[#8EB69B] transition-colors"
           >
             {theme === 'dark' ? (
               <>
-                <Moon className="w-3.5 h-3.5 text-emerald-300" />
-                <span className="text-[11px] font-medium hidden sm:inline">Dark</span>
+                <Moon className="w-3.5 h-3.5 text-[#8EB69B]" />
+                <span className="text-[11px] font-mono font-medium hidden sm:inline">Dark</span>
               </>
             ) : (
               <>
-                <Sun className="w-3.5 h-3.5 text-amber-500" />
-                <span className="text-[11px] font-medium hidden sm:inline">Light</span>
+                <Sun className="w-3.5 h-3.5 text-[#235347]" />
+                <span className="text-[11px] font-mono font-medium hidden sm:inline">Light</span>
               </>
             )}
           </button>
@@ -238,21 +238,23 @@ export function PublicFooter({ settingsOverride }: { settingsOverride?: Record<s
   const badgeIcons = [Code2, PlaySquare, CheckSquare, Trophy, GraduationCap, Award, ShieldCheck, FileSpreadsheet];
 
   return (
-    <footer className="mt-20 border-t border-zinc-200 dark:border-[#1c294a] bg-white dark:bg-[#070b19]">
+    <footer className="mt-20 border-t border-zinc-200 dark:border-[#235347]/70 bg-white dark:bg-[#051F20]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-10">
-        {/* Bottom-Row Key Features Grid + Brand Wave Banner matching `cdbt.png` */}
+        {/* Bottom-Row Key Features Grid + Botanical Pine Wave Banner */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           <div className="lg:col-span-7 monolith-card p-6 flex flex-col justify-between">
-            <div className="text-sm font-bold text-zinc-900 dark:text-white mb-4">Key Features</div>
+            <div className="font-display text-sm font-bold text-[#051F20] dark:text-[#DAF1DE] mb-4">
+              Key Platform Capabilities
+            </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
               {badges.map((label, idx) => {
                 const Icon = badgeIcons[idx % badgeIcons.length];
                 return (
                   <div
                     key={`${label}-${idx}`}
-                    className="flex items-center gap-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-200"
+                    className="flex items-center gap-2.5 text-xs font-medium text-[#163832] dark:text-[#DAF1DE]"
                   >
-                    <span className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200/70 dark:border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+                    <span className="w-7 h-7 rounded-lg bg-[#DAF1DE]/70 dark:bg-[#235347]/50 border border-[#8EB69B]/60 dark:border-[#8EB69B]/35 flex items-center justify-center text-[#163832] dark:text-[#DAF1DE] shrink-0">
                       <Icon className="w-3.5 h-3.5" />
                     </span>
                     <span className="leading-tight">{label}</span>
@@ -262,69 +264,69 @@ export function PublicFooter({ settingsOverride }: { settingsOverride?: Record<s
             </div>
           </div>
 
-          {/* Dark Navy Wave Brand Card (`</> CodeSphere — Built for Learners. Designed for Champions.`) */}
-          <div className="lg:col-span-5 relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#080e24] via-[#0c183d] to-[#112459] border border-[#1e3570] p-7 flex flex-col items-center justify-center text-center shadow-lg">
+          {/* Deep Obsidian-Pine Brand Wave Card (`#051F20` -> `#0B2B26` -> `#163832` -> `#235347`) */}
+          <div className="lg:col-span-5 relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#051F20] via-[#0B2B26] to-[#163832] border border-[#235347] p-7 flex flex-col items-center justify-center text-center shadow-lg">
             <svg
-              className="absolute bottom-0 inset-x-0 w-full h-20 opacity-35 pointer-events-none"
+              className="absolute bottom-0 inset-x-0 w-full h-20 opacity-45 pointer-events-none"
               viewBox="0 0 400 90"
               preserveAspectRatio="none"
             >
               <path
                 d="M0,55 C90,20 175,85 280,45 C340,22 375,40 400,30 L400,90 L0,90 Z"
-                fill="#1d4ed8"
+                fill="#235347"
               />
             </svg>
             <div className="relative z-10 flex items-center gap-2.5 mb-2">
               <MonolithMark size={36} />
-              <span className="text-2xl font-bold text-white tracking-tight">{brandName}</span>
+              <span className="font-display text-2xl font-bold text-[#DAF1DE] tracking-tight">{brandName}</span>
             </div>
-            <p className="relative z-10 text-xs sm:text-sm text-blue-100/85 font-medium">
+            <p className="relative z-10 editorial-serif italic text-base sm:text-lg text-[#8EB69B]">
               {motto}
             </p>
           </div>
         </div>
 
         {/* Navigation Links Row */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pt-6 border-t border-zinc-200/80 dark:border-[#1c294a] text-sm">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pt-6 border-t border-zinc-200/80 dark:border-[#163832] text-sm">
           <div className="space-y-2.5">
-            <div className="flex items-center gap-2 font-bold text-zinc-900 dark:text-white">
+            <div className="flex items-center gap-2 font-display font-bold text-[#051F20] dark:text-[#DAF1DE]">
               <MonolithMark size={26} />
               <span>{brandName}</span>
             </div>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">{desc}</p>
+            <p className="text-xs text-zinc-600 dark:text-[#8EB69B] leading-relaxed">{desc}</p>
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-white mb-3">
+            <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#051F20] dark:text-[#DAF1DE] mb-3">
               Platform
             </h4>
-            <ul className="space-y-2 text-zinc-600 dark:text-zinc-400 text-xs">
-              <li><Link href="/about" className="hover:text-emerald-600 dark:hover:text-emerald-400">About {brandName}</Link></li>
-              <li><Link href="/rules" className="hover:text-emerald-600 dark:hover:text-emerald-400">Contest Rules</Link></li>
-              <li><Link href="/leaderboard" className="hover:text-emerald-600 dark:hover:text-emerald-400">Leaderboard</Link></li>
-              <li><Link href="/verify" className="hover:text-emerald-600 dark:hover:text-emerald-400">Verify Certificate</Link></li>
+            <ul className="space-y-2 text-zinc-600 dark:text-[#8EB69B] text-xs">
+              <li><Link href="/about" className="hover:text-[#235347] dark:hover:text-[#DAF1DE]">About {brandName}</Link></li>
+              <li><Link href="/rules" className="hover:text-[#235347] dark:hover:text-[#DAF1DE]">Contest Rules</Link></li>
+              <li><Link href="/leaderboard" className="hover:text-[#235347] dark:hover:text-[#DAF1DE]">Leaderboard</Link></li>
+              <li><Link href="/verify" className="hover:text-[#235347] dark:hover:text-[#DAF1DE]">Verify Certificate</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-white mb-3">
+            <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#051F20] dark:text-[#DAF1DE] mb-3">
               Creator &amp; Support
             </h4>
-            <ul className="space-y-2 text-zinc-600 dark:text-zinc-400 text-xs">
-              <li><Link href="/developer" className="hover:text-emerald-600 dark:hover:text-emerald-400">Meet the Developer</Link></li>
-              <li><Link href="/contact" className="hover:text-emerald-600 dark:hover:text-emerald-400">Contact Operations</Link></li>
-              <li><Link href="/login" className="hover:text-emerald-600 dark:hover:text-emerald-400">Participant Login</Link></li>
+            <ul className="space-y-2 text-zinc-600 dark:text-[#8EB69B] text-xs">
+              <li><Link href="/developer" className="hover:text-[#235347] dark:hover:text-[#DAF1DE]">Meet the Developer</Link></li>
+              <li><Link href="/contact" className="hover:text-[#235347] dark:hover:text-[#DAF1DE]">Contact Operations</Link></li>
+              <li><Link href="/login" className="hover:text-[#235347] dark:hover:text-[#DAF1DE]">Participant Login</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-white mb-3">
+            <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#051F20] dark:text-[#DAF1DE] mb-3">
               Legal &amp; Access
             </h4>
-            <ul className="space-y-2 text-zinc-600 dark:text-zinc-400 text-xs">
-              <li><Link href="/privacy" className="hover:text-emerald-600 dark:hover:text-emerald-400">Privacy Policy</Link></li>
-              <li><Link href="/terms" className="hover:text-emerald-600 dark:hover:text-emerald-400">Terms of Participation</Link></li>
-              <li className="text-zinc-400 font-mono text-[11px] pt-1">Admin-Provisioned Accounts</li>
+            <ul className="space-y-2 text-zinc-600 dark:text-[#8EB69B] text-xs">
+              <li><Link href="/privacy" className="hover:text-[#235347] dark:hover:text-[#DAF1DE]">Privacy Policy</Link></li>
+              <li><Link href="/terms" className="hover:text-[#235347] dark:hover:text-[#DAF1DE]">Terms of Participation</Link></li>
+              <li className="text-zinc-500 dark:text-[#8EB69B]/75 font-mono text-[11px] pt-1">Admin-Provisioned Accounts</li>
             </ul>
           </div>
         </div>
@@ -367,7 +369,7 @@ export function RoleAppShell({
 
   if (loadingUser || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center font-mono text-xs text-emerald-500 bg-[#070b19]">
+      <div className="min-h-screen flex items-center justify-center font-mono text-xs text-[#8EB69B] bg-[#051F20]">
         Synchronizing workspace session &amp; permissions...
       </div>
     );
@@ -416,13 +418,13 @@ export function RoleAppShell({
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row tech-grid-bg">
-      {/* Deep Navy CodeSphere Sidebar matching `cdbt.png` Student Dashboard Panel */}
-      <aside className="w-full lg:w-64 shrink-0 bg-gradient-to-b from-[#132959] via-[#10224c] to-[#0b1838] text-white border-b lg:border-b-0 lg:border-r border-[#1f3a75] flex flex-col shadow-xl">
-        <div className="h-16 px-4 flex items-center justify-between border-b border-white/10">
+      {/* Deep Botanical Pine Sidebar (`#051F20` -> `#0B2B26` -> `#163832`) */}
+      <aside className="w-full lg:w-64 shrink-0 bg-gradient-to-b from-[#0B2B26] via-[#082320] to-[#051F20] text-[#DAF1DE] border-b lg:border-b-0 lg:border-r border-[#235347]/80 flex flex-col shadow-xl">
+        <div className="h-16 px-4 flex items-center justify-between border-b border-[#235347]/70">
           <Link href="/" className="flex items-center gap-2.5 font-semibold text-sm">
             <MonolithMark size={28} />
-            <span className="tracking-tight font-bold text-base text-white">{brandName}</span>
-            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-blue-500/25 border border-blue-400/40 text-blue-200">
+            <span className="font-display tracking-tight font-bold text-base text-[#DAF1DE]">{brandName}</span>
+            <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-[#235347]/65 border border-[#8EB69B]/40 text-[#DAF1DE]">
               {role}
             </span>
           </Link>
@@ -431,9 +433,9 @@ export function RoleAppShell({
             type="button"
             onClick={toggleTheme}
             title="Toggle Light / Dark Mode"
-            className="p-1.5 rounded-full border border-white/15 bg-white/5 text-blue-200 hover:bg-white/15 transition-colors"
+            className="p-1.5 rounded-full border border-[#235347] bg-[#163832]/60 text-[#DAF1DE] hover:border-[#8EB69B] transition-colors"
           >
-            {theme === 'dark' ? <Moon className="w-3.5 h-3.5 text-blue-200" /> : <Sun className="w-3.5 h-3.5 text-amber-300" />}
+            {theme === 'dark' ? <Moon className="w-3.5 h-3.5 text-[#8EB69B]" /> : <Sun className="w-3.5 h-3.5 text-amber-300" />}
           </button>
         </div>
 
@@ -452,14 +454,14 @@ export function RoleAppShell({
                 href={item.href}
                 className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all ${
                   active
-                    ? 'bg-[#2563eb] text-white font-semibold shadow-md shadow-blue-950/40'
-                    : 'text-blue-100/75 hover:bg-white/10 hover:text-white'
+                    ? 'bg-[#235347] text-[#DAF1DE] font-semibold border border-[#8EB69B]/45 shadow-md shadow-black/30'
+                    : 'text-[#8EB69B] hover:bg-[#163832]/80 hover:text-[#DAF1DE]'
                 }`}
               >
-                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-blue-300/75'}`} />
+                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#DAF1DE]' : 'text-[#8EB69B]'}`} />
                 <span>{item.label}</span>
                 {item.href === '/student/notifications' && user.unread_notifications > 0 && (
-                  <span className="ml-auto px-1.5 py-0.5 text-[10px] font-mono rounded-full bg-amber-400 text-zinc-950 font-bold">
+                  <span className="ml-auto px-1.5 py-0.5 text-[10px] font-mono rounded-full bg-[#DAF1DE] text-[#051F20] font-bold">
                     {user.unread_notifications}
                   </span>
                 )}
@@ -468,9 +470,9 @@ export function RoleAppShell({
           })}
         </nav>
 
-        <div className="hidden lg:block p-3.5 border-t border-white/10 space-y-2.5">
+        <div className="hidden lg:block p-3.5 border-t border-[#235347]/70 space-y-2.5">
           <div className="flex items-center gap-2.5 px-1.5">
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#3b82f6] to-[#1d4ed8] flex items-center justify-center text-white text-xs font-bold shrink-0 border border-white/20">
+            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#8EB69B] to-[#235347] flex items-center justify-center text-[#051F20] text-xs font-bold shrink-0 border border-[#DAF1DE]/40">
               {user.full_name
                 ?.split(' ')
                 .map((n: string) => n[0])
@@ -478,8 +480,8 @@ export function RoleAppShell({
                 .join('') || 'CS'}
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-white truncate">{user.full_name}</div>
-              <div className="text-[11px] font-mono text-blue-200/70 truncate">
+              <div className="text-xs font-semibold text-[#DAF1DE] truncate">{user.full_name}</div>
+              <div className="text-[11px] font-mono text-[#8EB69B] truncate">
                 {user.student_profile?.student_code || user.email}
               </div>
             </div>
@@ -487,7 +489,7 @@ export function RoleAppShell({
           {user.role === 'admin' && role !== 'admin' && (
             <Link
               href="/admin"
-              className="block w-full text-center px-3 py-1.5 rounded-lg bg-blue-500/20 text-xs text-blue-100 hover:bg-blue-500/30 border border-blue-400/30"
+              className="block w-full text-center px-3 py-1.5 rounded-lg bg-[#235347]/60 text-xs text-[#DAF1DE] hover:bg-[#235347] border border-[#8EB69B]/35"
             >
               Return to Admin Dashboard
             </Link>
@@ -498,7 +500,7 @@ export function RoleAppShell({
               await logout();
               router.push('/login');
             }}
-            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-white/15 bg-white/5 text-xs text-blue-100/85 hover:bg-white/15 hover:text-white transition-colors"
+            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-[#235347] bg-[#163832]/50 text-xs text-[#DAF1DE] hover:bg-[#235347] transition-colors"
           >
             <LogOut className="w-3.5 h-3.5" /> Logout
           </button>

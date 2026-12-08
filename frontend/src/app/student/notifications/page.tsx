@@ -55,7 +55,7 @@ export default function NotificationsPage() {
               key={n.id}
               className={`rounded-lg border p-4 flex items-start justify-between gap-4 ${
                 n.is_read
-                  ? 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026]'
+                  ? 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26]'
                   : 'border-emerald-500/40 bg-emerald-500/5'
               }`}
             >

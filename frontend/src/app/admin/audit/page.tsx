@@ -20,7 +20,7 @@ export default function AdminAuditAndSecurityPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-5 space-y-3">
+        <div className="lg:col-span-7 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-5 space-y-3">
           <h2 className="font-bold text-sm">Privileged Administrative Operations</h2>
           <div className="divide-y divide-zinc-800 text-xs max-h-[540px] overflow-y-auto">
             {data.audit_logs.map((a: any) => (
@@ -42,7 +42,7 @@ export default function AdminAuditAndSecurityPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-5 space-y-3">
+        <div className="lg:col-span-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-5 space-y-3">
           <h2 className="font-bold text-sm">Login & Brute-Force Guard History</h2>
           <div className="divide-y divide-zinc-800 text-xs max-h-[540px] overflow-y-auto">
             {data.login_history.map((l: any) => (

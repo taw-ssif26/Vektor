@@ -22,7 +22,7 @@ export default function AdminAnnouncementsAndEmailsPage() {
   const [testEmail, setTestEmail] = useState('');
 
   const inputCls =
-    'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#22345e] bg-zinc-50 dark:bg-[#0f1833] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
+    'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
 
   const load = () => {
     apiFetch('/admin/announcements').then(setAnnouncements).catch(() => {});
@@ -165,7 +165,7 @@ export default function AdminAnnouncementsAndEmailsPage() {
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#22345e] bg-zinc-50 dark:bg-[#0f1833]"
+                className="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26]"
               >
                 <option value="normal">Normal</option>
                 <option value="important">Important</option>
@@ -201,7 +201,7 @@ export default function AdminAnnouncementsAndEmailsPage() {
               announcements.map((an) => (
                 <div
                   key={an.id}
-                  className="p-3.5 rounded-lg border border-zinc-200 dark:border-[#1c2c52] space-y-1.5 text-xs"
+                  className="p-3.5 rounded-lg border border-zinc-200 dark:border-[#235347] space-y-1.5 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold">{an.title}</span>
@@ -214,7 +214,7 @@ export default function AdminAnnouncementsAndEmailsPage() {
                           setBody(an.body);
                           setPriority(an.priority);
                         }}
-                        className="p-1 rounded border border-zinc-300 dark:border-[#243660]"
+                        className="p-1 rounded border border-zinc-300 dark:border-[#235347]"
                       >
                         <Edit3 className="w-3 h-3" />
                       </button>
@@ -265,7 +265,7 @@ export default function AdminAnnouncementsAndEmailsPage() {
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
                     selectedEmailTpl?.slug === t.slug
                       ? 'btn-royal text-white border-transparent'
-                      : 'border-zinc-200 dark:border-[#22345e] text-zinc-600 dark:text-zinc-300'
+                      : 'border-zinc-200 dark:border-[#235347] text-zinc-600 dark:text-zinc-300'
                   }`}
                 >
                   {t.name}
@@ -296,7 +296,7 @@ export default function AdminAnnouncementsAndEmailsPage() {
               </div>
             )}
 
-            <div className="flex gap-2 pt-2 border-t border-zinc-200 dark:border-[#1c2c52]">
+            <div className="flex gap-2 pt-2 border-t border-zinc-200 dark:border-[#235347]">
               <input
                 type="email"
                 value={testEmail}
@@ -307,7 +307,7 @@ export default function AdminAnnouncementsAndEmailsPage() {
               <button
                 type="button"
                 onClick={handleSendTest}
-                className="px-4 py-2 rounded-lg border border-zinc-300 dark:border-[#243660] text-xs font-semibold shrink-0"
+                className="px-4 py-2 rounded-lg border border-zinc-300 dark:border-[#235347] text-xs font-semibold shrink-0"
               >
                 Send Test
               </button>
@@ -322,7 +322,7 @@ export default function AdminAnnouncementsAndEmailsPage() {
               (emailData.logs || []).slice(0, 8).map((lg: any) => (
                 <div
                   key={lg.id}
-                  className="flex items-center justify-between text-xs py-2 border-b border-zinc-200/70 dark:border-[#1c2c52] last:border-b-0"
+                  className="flex items-center justify-between text-xs py-2 border-b border-zinc-200/70 dark:border-[#235347] last:border-b-0"
                 >
                   <div className="min-w-0">
                     <div className="font-medium truncate">{lg.subject}</div>

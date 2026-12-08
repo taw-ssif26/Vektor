@@ -94,7 +94,7 @@ export default function AdminCsvImportsPage() {
       </div>
 
       {/* Upload & Conflict Policy */}
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-6 space-y-5">
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-6 space-y-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
           <div>
             <label className="block text-xs font-mono text-zinc-500 mb-1">
@@ -122,7 +122,7 @@ export default function AdminCsvImportsPage() {
           </label>
         </div>
 
-        <label className="flex flex-col items-center justify-center p-9 border-2 border-dashed border-zinc-300 dark:border-[#243660] bg-zinc-50/70 dark:bg-[#0f1833]/70 rounded-xl cursor-pointer hover:border-emerald-500 transition-colors text-center">
+        <label className="flex flex-col items-center justify-center p-9 border-2 border-dashed border-zinc-300 dark:border-[#235347] bg-zinc-50/70 dark:bg-[#0B2B26]/70 rounded-xl cursor-pointer hover:border-emerald-500 transition-colors text-center">
           <UploadCloud className="w-9 h-9 text-zinc-400 dark:text-blue-300 mb-2.5" />
           <span className="text-sm font-semibold text-zinc-800 dark:text-white">
             Drag &amp; drop a CSV file or click to upload
@@ -139,7 +139,7 @@ export default function AdminCsvImportsPage() {
 
       {/* Step 2: Validation Preview */}
       {preview && (
-        <div className="rounded-xl border border-emerald-500/40 bg-white dark:bg-[#131026] p-6 space-y-5">
+        <div className="rounded-xl border border-emerald-500/40 bg-white dark:bg-[#0B2B26] p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-bold text-base">
@@ -228,7 +228,7 @@ export default function AdminCsvImportsPage() {
       )}
 
       {/* Historical Import Jobs */}
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-5 space-y-3">
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-5 space-y-3">
         <h3 className="font-bold text-sm flex items-center gap-2">
           <FileSpreadsheet className="w-4 h-4 text-emerald-500" /> Import Job History
         </h3>

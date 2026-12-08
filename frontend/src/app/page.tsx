@@ -28,9 +28,10 @@ import { apiFetch, formatDateTime } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
 
 /**
- * Dual-Theme Hero Artwork matching `cdbt.png`:
- * - Dark Mode: Glowing Earth Horizon from orbit with night city lights and sunlit blue atmospheric arc.
- * - Light Mode: Clean Isometric Blue Laptop with `</>` screen emblem and floating UI code cards.
+ * Dual-Theme Hero Artwork crafted in the Botanical Obsidian-Pine & Sage Palette
+ * (`#051F20`, `#0B2B26`, `#163832`, `#235347`, `#8EB69B`, `#DAF1DE`):
+ * - Dark Mode: Glowing Emerald-Sage Horizon from orbit with sunlit `#DAF1DE` atmospheric arc.
+ * - Light Mode: Clean Isometric Pine & Mint Laptop with `</>` emblem and floating code cards.
  */
 function HeroRightArtwork({ theme }: { theme: 'dark' | 'light' }) {
   if (theme === 'dark') {
@@ -38,32 +39,32 @@ function HeroRightArtwork({ theme }: { theme: 'dark' | 'light' }) {
       <div className="relative w-full max-w-lg mx-auto select-none">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-4 rounded-full bg-gradient-to-tr from-blue-600/35 via-cyan-400/20 to-transparent blur-3xl"
+          className="pointer-events-none absolute -inset-4 rounded-full bg-gradient-to-tr from-[#235347]/55 via-[#8EB69B]/20 to-transparent blur-3xl"
         />
         <svg
           viewBox="0 0 540 380"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="relative z-10 w-full h-auto drop-shadow-[0_24px_60px_rgba(37,99,235,0.45)]"
+          className="relative z-10 w-full h-auto drop-shadow-[0_24px_60px_rgba(35,83,71,0.55)]"
         >
           <defs>
             <radialGradient id="earthCore" cx="72%" cy="85%" r="72%">
-              <stop offset="0%" stopColor="#1e3a8a" />
-              <stop offset="45%" stopColor="#0f1f4b" />
-              <stop offset="85%" stopColor="#060c1f" />
-              <stop offset="100%" stopColor="#040814" />
+              <stop offset="0%" stopColor="#235347" />
+              <stop offset="48%" stopColor="#163832" />
+              <stop offset="82%" stopColor="#0B2B26" />
+              <stop offset="100%" stopColor="#051F20" />
             </radialGradient>
             <radialGradient id="sunBurst" cx="84%" cy="22%" r="36%">
-              <stop offset="0%" stopColor="#ffffff" />
-              <stop offset="22%" stopColor="#bae6fd" />
-              <stop offset="55%" stopColor="#3b82f6" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="#1d4ed8" stopOpacity="0" />
+              <stop offset="0%" stopColor="#FFFFFF" />
+              <stop offset="25%" stopColor="#DAF1DE" />
+              <stop offset="60%" stopColor="#8EB69B" stopOpacity="0.55" />
+              <stop offset="100%" stopColor="#235347" stopOpacity="0" />
             </radialGradient>
             <linearGradient id="atmoRim" x1="120" y1="360" x2="500" y2="50" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#1d4ed8" stopOpacity="0.3" />
-              <stop offset="50%" stopColor="#60a5fa" />
-              <stop offset="85%" stopColor="#e0f2fe" />
-              <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.4" />
+              <stop offset="0%" stopColor="#235347" stopOpacity="0.35" />
+              <stop offset="50%" stopColor="#8EB69B" />
+              <stop offset="85%" stopColor="#DAF1DE" />
+              <stop offset="100%" stopColor="#8EB69B" stopOpacity="0.45" />
             </linearGradient>
           </defs>
 
@@ -78,7 +79,7 @@ function HeroRightArtwork({ theme }: { theme: 'dark' | 'light' }) {
             [48, 224, 1.5],
             [475, 44, 1.4],
           ].map(([cx, cy, r], idx) => (
-            <circle key={idx} cx={cx} cy={cy} r={r} fill="#e2e8f0" fillOpacity="0.7" />
+            <circle key={idx} cx={cx} cy={cy} r={r} fill="#DAF1DE" fillOpacity="0.7" />
           ))}
 
           {/* Atmospheric Glow Halo */}
@@ -91,14 +92,14 @@ function HeroRightArtwork({ theme }: { theme: 'dark' | 'light' }) {
           />
           <path
             d="M106 365 A332 332 0 0 1 522 70"
-            stroke="#60a5fa"
-            strokeOpacity="0.35"
+            stroke="#8EB69B"
+            strokeOpacity="0.32"
             strokeWidth="16"
             strokeLinecap="round"
           />
 
-          {/* Orbital City Lights Network */}
-          <g stroke="#fbbf24" strokeOpacity="0.38" strokeWidth="1">
+          {/* Orbital Telemetry Network */}
+          <g stroke="#DAF1DE" strokeOpacity="0.32" strokeWidth="1">
             <path d="M235 315 Q295 285 355 245 T465 175" />
             <path d="M275 345 Q335 300 415 265" />
             <path d="M195 348 Q255 322 315 292" />
@@ -115,7 +116,7 @@ function HeroRightArtwork({ theme }: { theme: 'dark' | 'light' }) {
             [418, 262],
             [218, 338],
           ].map(([x, y], idx) => (
-            <circle key={idx} cx={x} cy={y} r="2.2" fill="#fde68a" fillOpacity="0.85" />
+            <circle key={idx} cx={x} cy={y} r="2.2" fill="#DAF1DE" fillOpacity="0.88" />
           ))}
 
           {/* Sunburst Flare on Upper Rim */}
@@ -125,73 +126,73 @@ function HeroRightArtwork({ theme }: { theme: 'dark' | 'light' }) {
     );
   }
 
-  // Light Mode Isometric Blue Laptop Illustration
+  // Light Mode Isometric Pine & Sage Laptop Illustration
   return (
     <div className="relative w-full max-w-lg mx-auto select-none">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-tr from-blue-200/70 via-sky-100/60 to-transparent blur-2xl"
+        className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-tr from-[#DAF1DE] via-[#8EB69B]/35 to-transparent blur-2xl"
       />
       <svg
         viewBox="0 0 520 360"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="relative z-10 w-full h-auto drop-shadow-[0_20px_40px_rgba(37,99,235,0.16)]"
+        className="relative z-10 w-full h-auto drop-shadow-[0_20px_40px_rgba(22,56,50,0.18)]"
       >
         <defs>
           <linearGradient id="lmScreen" x1="165" y1="60" x2="420" y2="245" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#1e3a8a" />
-            <stop offset="100%" stopColor="#0f172a" />
+            <stop offset="0%" stopColor="#163832" />
+            <stop offset="100%" stopColor="#051F20" />
           </linearGradient>
           <linearGradient id="lmDeck" x1="95" y1="235" x2="430" y2="315" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#dbeafe" />
-            <stop offset="55%" stopColor="#bfdbfe" />
-            <stop offset="100%" stopColor="#93c5fd" />
+            <stop offset="0%" stopColor="#DAF1DE" />
+            <stop offset="55%" stopColor="#B8DEC1" />
+            <stop offset="100%" stopColor="#8EB69B" />
           </linearGradient>
           <linearGradient id="lmCard" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#3b82f6" />
-            <stop offset="100%" stopColor="#2563eb" />
+            <stop offset="0%" stopColor="#235347" />
+            <stop offset="100%" stopColor="#163832" />
           </linearGradient>
         </defs>
 
         {/* Floating UI Window Cards */}
-        <rect x="74" y="96" width="84" height="58" rx="10" fill="#ffffff" stroke="#bfdbfe" strokeWidth="2" />
-        <rect x="86" y="110" width="44" height="6" rx="3" fill="#3b82f6" />
-        <rect x="86" y="122" width="60" height="5" rx="2.5" fill="#cbd5e1" />
-        <rect x="86" y="133" width="36" height="5" rx="2.5" fill="#cbd5e1" />
+        <rect x="74" y="96" width="84" height="58" rx="10" fill="#FFFFFF" stroke="#8EB69B" strokeWidth="2" />
+        <rect x="86" y="110" width="44" height="6" rx="3" fill="#235347" />
+        <rect x="86" y="122" width="60" height="5" rx="2.5" fill="#B5CEBE" />
+        <rect x="86" y="133" width="36" height="5" rx="2.5" fill="#B5CEBE" />
 
         <rect x="408" y="64" width="76" height="52" rx="10" fill="url(#lmCard)" />
-        <rect x="420" y="78" width="38" height="6" rx="3" fill="#ffffff" fillOpacity="0.9" />
-        <rect x="420" y="91" width="52" height="5" rx="2.5" fill="#bfdbfe" />
+        <rect x="420" y="78" width="38" height="6" rx="3" fill="#DAF1DE" />
+        <rect x="420" y="91" width="52" height="5" rx="2.5" fill="#8EB69B" />
 
-        <rect x="424" y="182" width="68" height="48" rx="10" fill="#ffffff" stroke="#bfdbfe" strokeWidth="2" />
-        <circle cx="442" cy="206" r="8" fill="#dbeafe" />
-        <path d="M439 206L441.5 208.5L446 203.5" stroke="#2563eb" strokeWidth="2" strokeLinecap="round" />
-        <rect x="456" y="202" width="24" height="6" rx="3" fill="#3b82f6" />
+        <rect x="424" y="182" width="68" height="48" rx="10" fill="#FFFFFF" stroke="#8EB69B" strokeWidth="2" />
+        <circle cx="442" cy="206" r="8" fill="#DAF1DE" />
+        <path d="M439 206L441.5 208.5L446 203.5" stroke="#163832" strokeWidth="2" strokeLinecap="round" />
+        <rect x="456" y="202" width="24" height="6" rx="3" fill="#235347" />
 
         {/* Laptop Lid */}
         <path
           d="M180 62 C182 54 189 49 197 50 L405 72 C413 73 418 80 416 88 L392 232 C391 238 385 242 378 241 L164 214 C157 213 153 207 155 200 Z"
-          fill="#334155"
+          fill="#0B2B26"
         />
         <path d="M189 72 L401 94 L380 225 L168 199 Z" fill="url(#lmScreen)" />
 
         {/* </> Code Emblem on Laptop Screen */}
         <path
           d="M266 130 L242 148 L263 169"
-          stroke="#60a5fa"
+          stroke="#8EB69B"
           strokeWidth="6.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <path
           d="M316 136 L339 157 L314 175"
-          stroke="#3b82f6"
+          stroke="#8EB69B"
           strokeWidth="6.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <path d="M299 123 L280 181" stroke="#93c5fd" strokeWidth="6" strokeLinecap="round" />
+        <path d="M299 123 L280 181" stroke="#DAF1DE" strokeWidth="6" strokeLinecap="round" />
 
         {/* Isometric Keyboard Base */}
         <path
@@ -200,8 +201,8 @@ function HeroRightArtwork({ theme }: { theme: 'dark' | 'light' }) {
         />
         <path
           d="M162 222 L370 247 L396 271 L136 240 Z"
-          fill="#64748b"
-          fillOpacity="0.35"
+          fill="#235347"
+          fillOpacity="0.25"
         />
       </svg>
     </div>
@@ -242,7 +243,7 @@ export default function LandingPage() {
   const segments = data?.segments || [];
   const grandContest = data?.grand_contest || null;
   const leaderboard = data?.leaderboard_preview || [];
-  const certificates = data?.certificate_samples || [];
+  const certificates = data?.certificate_showcase || data?.certificate_samples || [];
   const dev = settings?.developer_profile || {};
 
   const countdown = useCountdown(grandContest?.start_at);
@@ -281,8 +282,8 @@ export default function LandingPage() {
       <PublicNavbar settingsOverride={settings} />
 
       <main className="flex-1">
-        {/* HERO SECTION — Dual-Mode CodeSphere Banner matching `cdbt.png` */}
-        <section className="relative overflow-hidden border-b border-zinc-200/80 dark:border-[#1c294a] bg-gradient-to-b from-white via-[#f4f8ff] to-[#eef4fd] dark:from-[#060b1d] dark:via-[#08112b] dark:to-[#070b19]">
+        {/* HERO SECTION — Botanical Obsidian-Pine & Sage Dual-Mode Banner */}
+        <section className="relative overflow-hidden border-b border-zinc-200/80 dark:border-[#235347]/75 bg-gradient-to-b from-white via-[#F4FAF6] to-[#EBF5EE] dark:from-[#051F20] dark:via-[#0B2B26] dark:to-[#051F20]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-12 pb-12 lg:pt-16 lg:pb-14 space-y-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <motion.div
@@ -291,17 +292,22 @@ export default function LandingPage() {
                 transition={{ duration: 0.45 }}
                 className="lg:col-span-7 space-y-5"
               >
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-zinc-950 dark:text-white">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#8EB69B]/60 dark:border-[#8EB69B]/35 bg-[#DAF1DE]/70 dark:bg-[#163832]/85 text-[#163832] dark:text-[#DAF1DE] font-mono text-[11px] uppercase tracking-[0.14em] font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#235347] dark:bg-[#8EB69B]" />
+                  <span>{settings.platform_subline || 'Learn • Practice • Compete'}</span>
+                </div>
+
+                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05] text-[#051F20] dark:text-[#DAF1DE]">
                   {settings.hero_title_line_1 || 'Learn. Build. Solve.'}
                   <br />
-                  <span className="text-[#2563eb] dark:text-[#60a5fa]">
+                  <span className="editorial-serif italic font-normal text-5xl sm:text-6xl lg:text-[4.35rem] text-[#235347] dark:text-[#8EB69B]">
                     {settings.hero_title_highlight || 'Compete.'}
                   </span>
                 </h1>
 
-                <p className="text-sm sm:text-base lg:text-lg text-zinc-600 dark:text-zinc-300 max-w-xl leading-relaxed">
+                <p className="text-sm sm:text-base lg:text-lg text-[#235347] dark:text-[#8EB69B] max-w-xl leading-relaxed">
                   {settings.hero_subtitle ||
-                    'A premium learning platform for HTML, CSS & JavaScript with exciting challenges and a grand contest.'}
+                    'A premium learning platform for HTML, CSS & JavaScript with interactive challenges, verifiable certificates, and a grand contest.'}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3.5 pt-2">
@@ -314,9 +320,9 @@ export default function LandingPage() {
                   </a>
                   <a
                     href="#contest"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-zinc-300 dark:border-[#2a3f73] bg-white/90 dark:bg-[#0f1a38]/85 hover:border-emerald-500 font-semibold text-sm text-zinc-800 dark:text-white transition-colors"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#8EB69B]/70 dark:border-[#235347] bg-white/90 dark:bg-[#0B2B26]/90 hover:border-[#235347] dark:hover:border-[#8EB69B] font-semibold text-sm text-[#051F20] dark:text-[#DAF1DE] transition-colors"
                   >
-                    <Play className="w-3.5 h-3.5 fill-current text-emerald-600 dark:text-emerald-400" />
+                    <Play className="w-3.5 h-3.5 fill-current text-[#235347] dark:text-[#8EB69B]" />
                     <span>{settings.hero_secondary_cta || 'View Contest'}</span>
                   </a>
                 </div>
@@ -332,23 +338,23 @@ export default function LandingPage() {
               </motion.div>
             </div>
 
-            {/* 4 Horizontal Stat Cards matching `cdbt.png` (`10+ Tutorials | 1 Grand Contest | Participants | Certificates`) */}
+            {/* 4 Horizontal Stat Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               {statItems.map((stat, idx) => {
                 const Icon = stat.icon;
                 return (
                   <div
                     key={idx}
-                    className="rounded-xl border border-zinc-200/90 dark:border-[#1f315c] bg-white/95 dark:bg-[#0d1630]/90 px-5 py-4 flex items-center gap-4 shadow-sm"
+                    className="rounded-xl border border-[#D4E6DA] dark:border-[#235347] bg-white/95 dark:bg-[#0B2B26]/90 px-5 py-4 flex items-center gap-4 shadow-sm"
                   >
-                    <div className="w-10 h-10 rounded-lg bg-emerald-50 dark:bg-blue-500/15 border border-emerald-200/70 dark:border-blue-400/25 flex items-center justify-center text-emerald-600 dark:text-blue-300 shrink-0">
+                    <div className="w-10 h-10 rounded-lg bg-[#DAF1DE]/80 dark:bg-[#163832] border border-[#8EB69B]/55 dark:border-[#8EB69B]/30 flex items-center justify-center text-[#163832] dark:text-[#DAF1DE] shrink-0">
                       <Icon className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-lg sm:text-xl font-extrabold text-zinc-950 dark:text-white leading-tight">
+                      <div className="font-display text-lg sm:text-xl font-bold text-[#051F20] dark:text-[#DAF1DE] leading-tight">
                         {stat.value}
                       </div>
-                      <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-[#8EB69B]">
                         {stat.label}
                       </div>
                     </div>
@@ -363,22 +369,24 @@ export default function LandingPage() {
         <section id="segments" className="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-blue-500/15 border border-emerald-200 dark:border-blue-400/30 text-emerald-700 dark:text-blue-300 text-xs font-semibold">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DAF1DE]/75 dark:bg-[#163832] border border-[#8EB69B]/55 dark:border-[#235347] text-[#163832] dark:text-[#DAF1DE] font-mono text-[11px] uppercase tracking-wider font-semibold">
                 <Layers className="w-3.5 h-3.5" /> Structured Learning Tracks
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold mt-2">Learning Segments &amp; Tutorials</h2>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold mt-2 text-[#051F20] dark:text-[#DAF1DE]">
+                Learning Segments &amp; Tutorials
+              </h2>
             </div>
-            <Link href="/login" className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+            <Link href="/login" className="text-xs font-semibold text-[#235347] dark:text-[#8EB69B] hover:underline">
               Sign in to access assigned segments →
             </Link>
           </div>
 
           {segments.length === 0 ? (
             <div className="monolith-card p-8 text-center space-y-2">
-              <div className="text-base font-bold text-zinc-900 dark:text-white">
+              <div className="font-display text-base font-bold text-[#051F20] dark:text-[#DAF1DE]">
                 Curriculum Segments Coming Soon
               </div>
-              <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 max-w-lg mx-auto">
+              <p className="text-xs sm:text-sm text-zinc-600 dark:text-[#8EB69B] max-w-lg mx-auto">
                 Administrators can create and publish HTML, CSS, and JavaScript learning segments anytime from the Admin Dashboard.
               </p>
             </div>
@@ -387,26 +395,26 @@ export default function LandingPage() {
               {segments.map((seg: any, index: number) => (
                 <div
                   key={seg.id}
-                  className="monolith-card p-6 flex flex-col justify-between space-y-5 hover:border-emerald-500/60 transition-all"
+                  className="monolith-card p-6 flex flex-col justify-between space-y-5 hover:border-[#8EB69B] transition-all"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-blue-500/15 border border-emerald-200 dark:border-blue-400/30 text-emerald-700 dark:text-blue-300 text-[11px] font-semibold">
+                      <span className="px-2.5 py-1 rounded-md bg-[#DAF1DE]/80 dark:bg-[#163832] border border-[#8EB69B]/50 dark:border-[#235347] text-[#163832] dark:text-[#DAF1DE] font-mono text-[11px] font-semibold">
                         Segment {index + 1}
                       </span>
-                      <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                      <span className="font-mono text-xs text-zinc-500 dark:text-[#8EB69B]">
                         {seg.published_tutorials_count} Tutorials
                       </span>
                     </div>
-                    <h3 className="text-xl font-bold">{seg.name}</h3>
-                    <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                    <h3 className="font-display text-xl font-bold text-[#051F20] dark:text-[#DAF1DE]">{seg.name}</h3>
+                    <p className="text-xs text-zinc-600 dark:text-[#8EB69B] leading-relaxed">
                       {seg.description}
                     </p>
                     {seg.objectives?.length > 0 && (
                       <ul className="space-y-1.5 pt-2">
                         {seg.objectives.map((obj: string, idx: number) => (
-                          <li key={idx} className="flex items-start gap-2 text-xs text-zinc-600 dark:text-zinc-300">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#16a34a] shrink-0 mt-0.5" />
+                          <li key={idx} className="flex items-start gap-2 text-xs text-zinc-700 dark:text-[#DAF1DE]/90">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#235347] dark:text-[#8EB69B] shrink-0 mt-0.5" />
                             <span>{obj}</span>
                           </li>
                         ))}
@@ -414,8 +422,8 @@ export default function LandingPage() {
                     )}
                   </div>
 
-                  <div className="pt-4 border-t border-zinc-200/80 dark:border-[#1c294a] flex items-center justify-between text-xs">
-                    <span className="text-zinc-500 dark:text-zinc-400 truncate">
+                  <div className="pt-4 border-t border-zinc-200/80 dark:border-[#235347] flex items-center justify-between text-xs">
+                    <span className="text-zinc-500 dark:text-[#8EB69B] truncate">
                       {seg.instructors?.map((i: any) => i.name).join(', ') || settings.organization_name || 'CodeSphere'}
                     </span>
                     <Link
@@ -433,13 +441,13 @@ export default function LandingPage() {
           {/* Completion Badges Banner */}
           <div className="monolith-card p-6 sm:p-7 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wide">
+              <div className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-amber-600 dark:text-amber-300 uppercase tracking-[0.14em]">
                 <Crown className="w-4 h-4" /> Automatic Completion Badges
               </div>
-              <h3 className="text-lg sm:text-xl font-bold">
+              <h3 className="font-display text-lg sm:text-xl font-bold text-[#051F20] dark:text-[#DAF1DE]">
                 Complete Everything. Unlock Official Completion Badges &amp; Bonus Points.
               </h3>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 max-w-2xl leading-relaxed">
+              <p className="text-xs text-zinc-600 dark:text-[#8EB69B] max-w-2xl leading-relaxed">
                 Participants automatically earn the <strong>Segment Specialist Badge</strong> for completing an assigned segment, the <strong>Curriculum Master Badge</strong> for completing all tutorials, and the <strong>Grand Champion Completion Badge</strong> upon finishing everything including the Grand Contest.
               </p>
             </div>
@@ -451,12 +459,12 @@ export default function LandingPage() {
               ].map(([title, pts, Icon]: any) => (
                 <div
                   key={title}
-                  className="px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-blue-400/25 bg-zinc-50 dark:bg-[#101b3b] text-xs flex items-center gap-2.5"
+                  className="px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-[#235347] bg-[#F4FAF6] dark:bg-[#163832]/85 text-xs flex items-center gap-2.5"
                 >
-                  <Icon className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+                  <Icon className="w-4 h-4 text-amber-500 dark:text-amber-300" />
                   <div>
-                    <div className="font-semibold text-zinc-900 dark:text-white">{title}</div>
-                    <div className="font-mono text-[10px] text-emerald-600 dark:text-blue-300">{pts}</div>
+                    <div className="font-semibold text-[#051F20] dark:text-[#DAF1DE]">{title}</div>
+                    <div className="font-mono text-[10px] text-[#235347] dark:text-[#8EB69B]">{pts}</div>
                   </div>
                 </div>
               ))}
@@ -474,47 +482,47 @@ export default function LandingPage() {
               [ShieldCheck, 'Server-Authoritative Fairness', 'Strict RBAC, question timers, submission locks, and verifiable PDF certificates.'],
             ].map(([Icon, title, desc]: any) => (
               <div key={title} className="monolith-card p-5 space-y-2.5">
-                <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-blue-500/15 border border-emerald-200 dark:border-blue-400/30 flex items-center justify-center">
-                  <Icon className="w-4 h-4 text-emerald-600 dark:text-blue-300" />
+                <div className="w-9 h-9 rounded-lg bg-[#DAF1DE]/80 dark:bg-[#163832] border border-[#8EB69B]/50 dark:border-[#235347] flex items-center justify-center">
+                  <Icon className="w-4 h-4 text-[#163832] dark:text-[#DAF1DE]" />
                 </div>
-                <h3 className="font-bold text-sm">{title}</h3>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{desc}</p>
+                <h3 className="font-display font-bold text-sm text-[#051F20] dark:text-[#DAF1DE]">{title}</h3>
+                <p className="text-xs text-zinc-600 dark:text-[#8EB69B] leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* SHOWCASE ROW MATCHING `cdbt.png`: GRAND CONTEST | LEADERBOARD | CERTIFICATES | MEET THE DEVELOPER */}
+        {/* SHOWCASE ROW: GRAND CONTEST | LEADERBOARD | CERTIFICATES | MEET THE DEVELOPER */}
         <section id="contest" className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-8">
-          {/* Grand Contest Dark Gold Trophy Card */}
-          <div className="relative rounded-2xl overflow-hidden border border-[#243660] bg-gradient-to-r from-[#0b1021] via-[#12192e] to-[#1a1829] text-white p-7 sm:p-10 shadow-xl">
+          {/* Grand Contest Deep Obsidian-Pine & Gold Trophy Card */}
+          <div className="relative rounded-2xl overflow-hidden border border-[#235347] bg-gradient-to-r from-[#051F20] via-[#0B2B26] to-[#163832] text-[#DAF1DE] p-7 sm:p-10 shadow-xl">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 w-72 h-72 rounded-full bg-amber-500/15 blur-3xl"
+              className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 w-72 h-72 rounded-full bg-amber-400/15 blur-3xl"
             />
             <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-8 space-y-5">
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-semibold">
-                  Final Event
+                <span className="inline-flex items-center px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 font-mono text-[11px] uppercase tracking-wider font-semibold">
+                  Final Championship Event
                 </span>
                 <div className="space-y-1.5">
-                  <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+                  <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#DAF1DE]">
                     {grandContest?.title || 'Grand Contest'}
                   </h2>
-                  <p className="text-sm sm:text-base text-zinc-300">
-                    {grandContest?.subtitle || 'Show your skills. Win the top rank.'}
+                  <p className="editorial-serif italic text-lg sm:text-xl text-[#8EB69B]">
+                    {grandContest?.subtitle || 'Show your skills. Claim the top rank.'}
                   </p>
                 </div>
 
                 {grandContest ? (
                   <>
-                    <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-zinc-300">
+                    <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-[#DAF1DE]/90">
                       <span className="inline-flex items-center gap-1.5">
                         <Calendar className="w-4 h-4 text-amber-400" />
                         {formatDateTime(grandContest.start_at)}
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <Clock className="w-4 h-4 text-blue-400" />
+                        <Clock className="w-4 h-4 text-[#8EB69B]" />
                         {grandContest.duration_minutes} Minutes
                       </span>
                     </div>
@@ -529,16 +537,16 @@ export default function LandingPage() {
                       ].map(([val, unit]) => (
                         <div
                           key={unit}
-                          className="rounded-xl bg-white/5 border border-white/10 py-3 px-2 text-center backdrop-blur-sm"
+                          className="rounded-xl bg-[#051F20]/65 border border-[#8EB69B]/30 py-3 px-2 text-center backdrop-blur-sm"
                         >
-                          <div className="text-xl sm:text-2xl font-extrabold font-mono text-white">{val}</div>
-                          <div className="text-[11px] text-zinc-400">{unit}</div>
+                          <div className="text-xl sm:text-2xl font-bold font-mono text-[#DAF1DE]">{val}</div>
+                          <div className="font-mono text-[10px] uppercase tracking-wider text-[#8EB69B]">{unit}</div>
                         </div>
                       ))}
                     </div>
                   </>
                 ) : (
-                  <p className="text-xs sm:text-sm text-zinc-400 max-w-lg">
+                  <p className="text-xs sm:text-sm text-[#8EB69B] max-w-lg">
                     The Grand Contest schedule will appear here automatically as soon as Event Administration publishes the arena window.
                   </p>
                 )}
@@ -546,14 +554,14 @@ export default function LandingPage() {
                 <div className="pt-1 flex flex-wrap items-center gap-3">
                   <Link
                     href="/login"
-                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg btn-royal text-sm font-semibold transition-all"
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#DAF1DE] hover:bg-[#8EB69B] text-[#051F20] text-sm font-semibold transition-all shadow-md"
                   >
                     <span>Participate Now</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                   <Link
                     href="/rules"
-                    className="px-5 py-2.5 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-xs sm:text-sm font-medium text-zinc-200 transition-colors"
+                    className="px-5 py-2.5 rounded-lg border border-[#8EB69B]/35 bg-[#163832]/50 hover:bg-[#235347]/70 text-xs sm:text-sm font-medium text-[#DAF1DE] transition-colors"
                   >
                     Contest Rules
                   </Link>
@@ -562,7 +570,7 @@ export default function LandingPage() {
 
               {/* Golden Pedestal Trophy Artwork */}
               <div className="lg:col-span-4 flex flex-col items-center justify-center">
-                <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-gradient-to-b from-amber-400/25 via-amber-500/10 to-transparent border border-amber-400/35 flex items-center justify-center shadow-ember">
+                <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-gradient-to-b from-amber-400/25 via-[#235347]/30 to-transparent border border-amber-400/35 flex items-center justify-center shadow-ember">
                   <Trophy className="w-20 h-20 sm:w-24 sm:h-24 text-amber-400 drop-shadow-[0_10px_24px_rgba(251,191,36,0.55)]" />
                 </div>
               </div>
@@ -575,14 +583,16 @@ export default function LandingPage() {
             <div className="lg:col-span-5 monolith-card p-6 flex flex-col justify-between space-y-4">
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-base sm:text-lg">Leaderboard</h3>
-                  <Link href="/leaderboard" className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                  <h3 className="font-display font-bold text-base sm:text-lg text-[#051F20] dark:text-[#DAF1DE]">
+                    Leaderboard
+                  </h3>
+                  <Link href="/leaderboard" className="text-xs font-semibold text-[#235347] dark:text-[#8EB69B] hover:underline">
                     Full Standings →
                   </Link>
                 </div>
 
                 {leaderboard.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-zinc-200 dark:border-[#22345e] p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                  <div className="rounded-xl border border-dashed border-zinc-200 dark:border-[#235347] p-6 text-center text-xs text-zinc-500 dark:text-[#8EB69B]">
                     Live rankings will populate automatically as participants solve tutorial assessments and contest challenges.
                   </div>
                 ) : (
@@ -592,15 +602,15 @@ export default function LandingPage() {
                         key={row.student_id}
                         className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg border text-xs ${
                           i === 0
-                            ? 'bg-emerald-50/90 dark:bg-blue-500/15 border-emerald-200 dark:border-blue-400/40'
-                            : 'bg-zinc-50/70 dark:bg-[#101a36]/75 border-zinc-200/70 dark:border-[#1c2c52]'
+                            ? 'bg-[#DAF1DE]/75 dark:bg-[#235347]/55 border-[#8EB69B] dark:border-[#8EB69B]/55'
+                            : 'bg-[#F4FAF6] dark:bg-[#0B2B26]/85 border-zinc-200/70 dark:border-[#163832]'
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className="w-5 text-center font-mono font-bold text-zinc-700 dark:text-zinc-200">
+                          <span className="w-5 text-center font-mono font-bold text-[#051F20] dark:text-[#DAF1DE]">
                             {row.rank}
                           </span>
-                          <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white text-[11px] font-bold flex items-center justify-center">
+                          <div className="w-7 h-7 rounded-full bg-gradient-to-br from-[#235347] to-[#163832] text-[#DAF1DE] text-[11px] font-bold flex items-center justify-center">
                             {row.full_name
                               ?.split(' ')
                               .map((n: string) => n[0])
@@ -608,17 +618,17 @@ export default function LandingPage() {
                               .join('')}
                           </div>
                           <div>
-                            <div className="font-semibold text-zinc-900 dark:text-white">{row.full_name}</div>
-                            <div className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
+                            <div className="font-semibold text-[#051F20] dark:text-[#DAF1DE]">{row.full_name}</div>
+                            <div className="text-[10px] font-mono text-zinc-500 dark:text-[#8EB69B]">
                               {row.student_code}
                             </div>
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="font-mono font-bold text-zinc-900 dark:text-white">
+                          <span className="font-mono font-bold text-[#051F20] dark:text-[#DAF1DE]">
                             {row.total_score}
                           </span>
-                          <span className="text-[10px] font-semibold text-[#16a34a]">▲ Verified</span>
+                          <span className="text-[10px] font-semibold text-[#235347] dark:text-[#8EB69B]">▲ Verified</span>
                         </div>
                       </div>
                     ))}
@@ -628,35 +638,37 @@ export default function LandingPage() {
 
               <Link
                 href="/leaderboard"
-                className="block text-center py-2 rounded-lg border border-zinc-200 dark:border-[#233660] hover:border-emerald-500 text-xs font-semibold text-zinc-700 dark:text-zinc-200 transition-colors"
+                className="block text-center py-2 rounded-lg border border-zinc-200 dark:border-[#235347] hover:border-[#8EB69B] text-xs font-semibold text-[#163832] dark:text-[#DAF1DE] transition-colors"
               >
                 Explore Overall, Segment &amp; Contest Rankings
               </Link>
             </div>
 
-            {/* Ornate Certificate Card matching `cdbt.png` */}
+            {/* Ornate Botanical Certificate Preview Card */}
             <div className="lg:col-span-4 monolith-card p-6 flex flex-col justify-between space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-bold text-base sm:text-lg">Certificates</h3>
-                <Link href="/verify" className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+                <h3 className="font-display font-bold text-base sm:text-lg text-[#051F20] dark:text-[#DAF1DE]">
+                  Certificates
+                </h3>
+                <Link href="/verify" className="text-xs font-semibold text-[#235347] dark:text-[#8EB69B] hover:underline">
                   Verify ID →
                 </Link>
               </div>
 
-              <div className="rounded-xl p-5 bg-gradient-to-b from-[#ffffff] to-[#f4f7ff] text-zinc-900 border-2 border-[#bfdbfe] shadow-inner text-center space-y-1.5 relative">
-                <div className="flex items-center justify-center gap-1.5 text-xs font-bold text-[#1e3a8a]">
+              <div className="rounded-xl p-5 bg-gradient-to-b from-[#FFFFFF] to-[#F4FAF6] text-[#051F20] border-2 border-[#8EB69B]/65 shadow-inner text-center space-y-1.5 relative">
+                <div className="flex items-center justify-center gap-1.5 text-xs font-display font-bold text-[#163832]">
                   <MonolithMark size={18} />
                   <span>{settings.platform_name || 'CodeSphere'}</span>
                 </div>
-                <div className="text-base font-serif font-bold text-zinc-900">
+                <div className="editorial-serif text-xl text-[#051F20]">
                   {certificates[0]?.title_text || 'Certificate of Completion'}
                 </div>
-                <div className="text-[10px] text-zinc-500">Awarded to</div>
-                <div className="text-sm font-bold text-[#1d4ed8]">Verified Participant</div>
-                <div className="text-[10px] text-zinc-600 leading-snug">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-[#5C7E6D]">Awarded to</div>
+                <div className="font-display text-sm font-bold text-[#235347]">Verified Participant</div>
+                <div className="text-[10px] text-[#3B5C4E] leading-snug">
                   for successfully completing the assigned {settings.platform_name || 'CodeSphere'} curriculum
                 </div>
-                <div className="pt-2 flex items-center justify-between text-[9px] text-zinc-400 border-t border-blue-100 mt-2">
+                <div className="pt-2 flex items-center justify-between text-[9px] text-[#5C7E6D] border-t border-[#D4E6DA] mt-2">
                   <span>Event Director</span>
                   <span className="w-5 h-5 rounded-full bg-amber-400/90 text-amber-950 font-bold inline-flex items-center justify-center">
                     ★
@@ -674,16 +686,16 @@ export default function LandingPage() {
               </Link>
             </div>
 
-            {/* Meet the Developer Dark Neon Card matching `cdbt.png` */}
-            <div className="lg:col-span-3 rounded-2xl overflow-hidden border border-[#1f3463] bg-gradient-to-br from-[#070d1f] via-[#0d1938] to-[#0a1329] text-white p-6 flex flex-col justify-between relative shadow-lg">
-              {/* Vertical Neon Light Bars on Right */}
-              <div aria-hidden="true" className="pointer-events-none absolute right-5 top-6 bottom-6 flex gap-2 opacity-65">
-                <span className="w-0.5 h-full bg-gradient-to-b from-blue-400 via-cyan-300 to-transparent rounded-full" />
-                <span className="w-0.5 h-3/4 bg-gradient-to-b from-indigo-400 via-blue-500 to-transparent rounded-full mt-6" />
+            {/* Meet the Developer Obsidian-Pine & Sage Card */}
+            <div className="lg:col-span-3 rounded-2xl overflow-hidden border border-[#235347] bg-gradient-to-br from-[#051F20] via-[#0B2B26] to-[#163832] text-[#DAF1DE] p-6 flex flex-col justify-between relative shadow-lg">
+              {/* Vertical Sage Light Bars on Right */}
+              <div aria-hidden="true" className="pointer-events-none absolute right-5 top-6 bottom-6 flex gap-2 opacity-70">
+                <span className="w-0.5 h-full bg-gradient-to-b from-[#DAF1DE] via-[#8EB69B] to-transparent rounded-full" />
+                <span className="w-0.5 h-3/4 bg-gradient-to-b from-[#8EB69B] via-[#235347] to-transparent rounded-full mt-6" />
               </div>
 
               <div className="relative z-10 space-y-3.5">
-                <span className="inline-block text-[10px] font-mono uppercase tracking-wider text-blue-300">
+                <span className="inline-block text-[10px] font-mono uppercase tracking-[0.15em] text-[#8EB69B]">
                   {dev?.brand ? `${dev.brand} · Creator` : 'Creator Spotlight'}
                 </span>
 
@@ -691,19 +703,19 @@ export default function LandingPage() {
                   <img
                     src={dev?.avatar_url || '/developer/md-abu-tawsif.jpg'}
                     alt={dev?.name || 'Md Abu Tawsif'}
-                    className="w-12 h-12 rounded-xl object-cover border border-blue-400/40 shadow-md shrink-0"
+                    className="w-12 h-12 rounded-xl object-cover border border-[#8EB69B]/55 shadow-md shrink-0"
                   />
                   <div>
-                    <h3 className="text-lg font-extrabold leading-tight">
+                    <h3 className="font-display text-lg font-bold leading-tight text-[#DAF1DE]">
                       {dev?.name || 'Md Abu Tawsif'}
                     </h3>
-                    <div className="text-[11px] text-blue-200/85 font-medium line-clamp-1">
+                    <div className="text-[11px] text-[#8EB69B] font-medium line-clamp-1">
                       {dev?.role || 'AI Automation & Python'}
                     </div>
                   </div>
                 </div>
 
-                <p className="text-xs text-blue-100/80 leading-relaxed line-clamp-4">
+                <p className="text-xs text-[#DAF1DE]/85 leading-relaxed line-clamp-4">
                   {dev?.headline ||
                     `Hi! I'm the creator of ${settings.platform_name || 'CodeSphere'}. Let's build something amazing together.`}
                 </p>
@@ -712,7 +724,7 @@ export default function LandingPage() {
               <div className="relative z-10 pt-5 flex items-center gap-2">
                 <Link
                   href="/developer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg btn-royal text-xs font-semibold transition-all"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#DAF1DE] hover:bg-[#8EB69B] text-[#051F20] text-xs font-semibold transition-all"
                 >
                   <span>Meet the Developer</span>
                   <ArrowRight className="w-3.5 h-3.5" />

@@ -140,51 +140,53 @@ export default function LoginPage() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 star-arc-overlay" />
 
         <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden monolith-card shadow-2xl">
-          {/* Left CodeSphere Showcase */}
-          <div className="lg:col-span-6 relative min-h-[260px] lg:min-h-[520px] bg-gradient-to-br from-[#0b1838] via-[#0e214c] to-[#081026] flex flex-col justify-between p-6 sm:p-10 overflow-hidden border-b lg:border-b-0 lg:border-r border-zinc-200 dark:border-[#1c294a]">
+          {/* Left Botanical Pine & Sage Showcase */}
+          <div className="lg:col-span-6 relative min-h-[260px] lg:min-h-[520px] bg-gradient-to-br from-[#051F20] via-[#0B2B26] to-[#163832] flex flex-col justify-between p-6 sm:p-10 overflow-hidden border-b lg:border-b-0 lg:border-r border-zinc-200 dark:border-[#235347]">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-12 -right-12 w-72 h-72 rounded-full bg-blue-500/25 blur-3xl"
+              className="pointer-events-none absolute -top-12 -right-12 w-72 h-72 rounded-full bg-[#8EB69B]/20 blur-3xl"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-0 left-0 w-64 h-64 rounded-full bg-cyan-500/15 blur-3xl"
+              className="pointer-events-none absolute bottom-0 left-0 w-64 h-64 rounded-full bg-[#235347]/45 blur-3xl"
             />
 
             <div className="relative z-10 flex items-center justify-between">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-500/15 border border-blue-400/35 text-blue-200 font-mono text-[11px]">
-                <Sparkles className="w-3.5 h-3.5 text-blue-300" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#163832]/85 border border-[#8EB69B]/40 text-[#DAF1DE] font-mono text-[11px] tracking-[0.12em]">
+                <Sparkles className="w-3.5 h-3.5 text-[#8EB69B]" />
                 <span>LEARN • PRACTICE • COMPETE</span>
               </div>
             </div>
 
             <div className="relative z-10 my-auto py-8 flex flex-col items-center text-center space-y-4">
-              <div className="w-24 h-24 rounded-2xl bg-[#112454] border border-blue-400/40 shadow-portal flex items-center justify-center">
+              <div className="w-24 h-24 rounded-2xl bg-[#163832] border border-[#8EB69B]/45 shadow-portal flex items-center justify-center">
                 <MonolithMark size={60} />
               </div>
               <div className="space-y-2 max-w-sm">
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#DAF1DE] leading-tight">
                   Welcome to {brandName}
                 </h2>
-                <p className="text-xs sm:text-sm text-blue-100/80 leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#8EB69B] leading-relaxed">
                   Sign in with your administrator-provisioned account to access interactive tutorials, the multi-file coding playground, certificates, and the Grand Contest.
                 </p>
               </div>
             </div>
 
-            <div className="relative z-10 text-center text-[11px] font-mono text-blue-200/80">
+            <div className="relative z-10 text-center editorial-serif italic text-base text-[#8EB69B]">
               Built for Learners. Designed for Champions.
             </div>
           </div>
 
           {/* Right Sign-In Form */}
-          <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-center space-y-6 bg-white dark:bg-[#0c1328]">
+          <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-center space-y-6 bg-white dark:bg-[#0B2B26]">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-1">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider font-semibold text-[#235347] dark:text-[#8EB69B] mb-1">
                 <ShieldCheck className="w-4 h-4" /> Secure Authentication
               </span>
-              <h1 className="text-2xl font-bold text-zinc-900 dark:text-white">Sign in to your account</h1>
-              <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+              <h1 className="font-display text-2xl font-bold text-[#051F20] dark:text-[#DAF1DE]">
+                Sign in to your account
+              </h1>
+              <p className="text-xs sm:text-sm text-zinc-600 dark:text-[#8EB69B] mt-1">
                 Public registration is disabled. Use your Student ID or registered email address.
               </p>
             </div>
@@ -197,7 +199,7 @@ export default function LoginPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
+                <label className="block text-xs font-semibold text-[#163832] dark:text-[#DAF1DE] mb-1.5">
                   Email or Student ID
                 </label>
                 <input
@@ -206,16 +208,16 @@ export default function LoginPage() {
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder="name@institution.edu or CS-2026-001"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#111b36] border border-zinc-200 dark:border-[#22335e] text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#F4FAF6] dark:bg-[#051F20] border border-zinc-200 dark:border-[#235347] text-sm text-[#051F20] dark:text-[#DAF1DE] focus:outline-none focus:border-[#8EB69B]"
                 />
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Password</label>
+                  <label className="text-xs font-semibold text-[#163832] dark:text-[#DAF1DE]">Password</label>
                   <Link
                     href="/forgot-password"
-                    className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline"
+                    className="text-xs text-[#235347] dark:text-[#8EB69B] hover:underline"
                   >
                     Forgot password?
                   </Link>
@@ -226,7 +228,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-zinc-50 dark:bg-[#111b36] border border-zinc-200 dark:border-[#22335e] text-sm text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#F4FAF6] dark:bg-[#051F20] border border-zinc-200 dark:border-[#235347] text-sm text-[#051F20] dark:text-[#DAF1DE] focus:outline-none focus:border-[#8EB69B]"
                 />
               </div>
 
@@ -246,9 +248,9 @@ export default function LoginPage() {
               </button>
             </form>
 
-            <div className="pt-4 border-t border-zinc-200/80 dark:border-[#1c294a] flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="pt-4 border-t border-zinc-200/80 dark:border-[#235347] flex items-center justify-between text-xs text-zinc-500 dark:text-[#8EB69B]">
               <span>Need account access?</span>
-              <Link href="/contact" className="text-emerald-600 dark:text-emerald-400 font-medium hover:underline">
+              <Link href="/contact" className="text-[#235347] dark:text-[#DAF1DE] font-semibold hover:underline">
                 Contact Platform Administration →
               </Link>
             </div>

@@ -137,7 +137,7 @@ export default function TutorialLearningPage() {
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                       activeVideoIdx === idx
                         ? 'btn-violet-glow text-white'
-                        : 'border border-zinc-300 dark:border-zinc-700 bg-white/60 dark:bg-[#141129]'
+                        : 'border border-zinc-300 dark:border-zinc-700 bg-white/60 dark:bg-[#0B2B26]'
                     }`}
                   >
                     Lesson {idx + 1} {v.progress?.is_completed ? '✓' : ''}
@@ -159,7 +159,7 @@ export default function TutorialLearningPage() {
                 onProgressReport={handleVideoProgress}
               />
             ) : (
-              <div className="aspect-video rounded-xl border border-zinc-800 bg-[#0d0b1e] flex items-center justify-center text-xs text-zinc-400">
+              <div className="aspect-video rounded-xl border border-zinc-800 bg-[#051F20] flex items-center justify-center text-xs text-zinc-400">
                 Reading &amp; Assessment Module
               </div>
             )}
@@ -169,7 +169,7 @@ export default function TutorialLearningPage() {
           <div className="lg:col-span-5 flex flex-col justify-between space-y-5 h-full">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-xs font-semibold">
+                <span className="px-3 py-1 rounded-full bg-[#235347]/40 border border-[#8EB69B]/45 text-[#DAF1DE] text-xs font-semibold">
                   {tutorial.segment_name}
                 </span>
                 <span className="font-mono text-xs text-zinc-400">
@@ -224,7 +224,7 @@ export default function TutorialLearningPage() {
                   key={r.id}
                   type="button"
                   onClick={() => handleResourceOpen(r)}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#171333] hover:border-emerald-400 text-xs font-medium transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#163832] hover:border-emerald-400 text-xs font-medium transition-colors"
                 >
                   {r.resource_type === 'external_link' ? (
                     <ExternalLink className="w-3.5 h-3.5 text-emerald-400" />
@@ -261,7 +261,7 @@ export default function TutorialLearningPage() {
             {['MCQ', 'Fill in the Blank', 'Code Answer', 'Text Box', 'Descriptive', 'File Upload'].map((t) => (
               <span
                 key={t}
-                className="px-2.5 py-1 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-[#141129] text-zinc-500 dark:text-zinc-400"
+                className="px-2.5 py-1 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-[#0B2B26] text-zinc-500 dark:text-zinc-400"
               >
                 {t}
               </span>

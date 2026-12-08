@@ -51,7 +51,7 @@ export default function InstructorAwardCertificatePage() {
 
       <form
         onSubmit={handleAward}
-        className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-6 space-y-4"
+        className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-6 space-y-4"
       >
         <div>
           <label className="block text-xs font-mono text-zinc-500 mb-1">Certificate Template</label>

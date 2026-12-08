@@ -37,7 +37,7 @@ export default function StudentContestsOverviewPage() {
       {contests.map((c) => (
         <div
           key={c.id}
-          className="relative overflow-hidden rounded-3xl border border-emerald-500/40 bg-gradient-to-b from-[#171236] via-[#110e26] to-[#0b0919] text-zinc-100 p-8 sm:p-12 shadow-portal"
+          className="relative overflow-hidden rounded-3xl border border-emerald-500/40 bg-gradient-to-b from-[#163832] via-[#0B2B26] to-[#051F20] text-zinc-100 p-8 sm:p-12 shadow-portal"
         >
           <div
             aria-hidden="true"
@@ -59,19 +59,19 @@ export default function StudentContestsOverviewPage() {
 
             {/* 3 Stat Cards matching Panel 7: Starts | Duration | Total Marks */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div className="rounded-xl border border-zinc-800 bg-[#14112b]/90 p-4">
+              <div className="rounded-xl border border-zinc-800 bg-[#0B2B26]/90 p-4">
                 <div className="text-xs text-zinc-400">Starts</div>
                 <div className="text-sm sm:text-base font-bold text-white mt-1">
                   {formatDateTime(c.start_at)}
                 </div>
               </div>
-              <div className="rounded-xl border border-zinc-800 bg-[#14112b]/90 p-4">
+              <div className="rounded-xl border border-zinc-800 bg-[#0B2B26]/90 p-4">
                 <div className="text-xs text-zinc-400">Duration</div>
                 <div className="text-sm sm:text-base font-bold text-white mt-1">
                   {Math.round((c.duration_minutes || 180) / 60)} hours ({c.duration_minutes} min)
                 </div>
               </div>
-              <div className="rounded-xl border border-zinc-800 bg-[#14112b]/90 p-4">
+              <div className="rounded-xl border border-zinc-800 bg-[#0B2B26]/90 p-4">
                 <div className="text-xs text-zinc-400">Total Marks</div>
                 <div className="text-sm sm:text-base font-bold text-amber-300 mt-1">
                   {c.total_marks} ({c.questions_count} Problems)
@@ -80,7 +80,7 @@ export default function StudentContestsOverviewPage() {
             </div>
 
             {c.rules?.length > 0 && (
-              <ul className="space-y-1.5 text-xs text-zinc-300 text-left max-w-xl mx-auto bg-[#14112b]/70 border border-zinc-800 rounded-xl p-4">
+              <ul className="space-y-1.5 text-xs text-zinc-300 text-left max-w-xl mx-auto bg-[#0B2B26]/70 border border-zinc-800 rounded-xl p-4">
                 {c.rules.map((r: string, idx: number) => (
                   <li key={idx} className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#22c55e] shrink-0" />

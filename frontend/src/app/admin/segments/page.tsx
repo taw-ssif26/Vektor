@@ -16,14 +16,14 @@ export default function AdminSegmentsAndPreviewPage() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [objectivesText, setObjectivesText] = useState('');
-  const [accent, setAccent] = useState('#2563eb');
+  const [accent, setAccent] = useState('#235347');
   const [status, setStatus] = useState('active');
   const [visibility, setVisibility] = useState('public');
   const [displayOrder, setDisplayOrder] = useState(0);
   const [instIds, setInstIds] = useState<number[]>([]);
 
   const inputCls =
-    'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#22345e] bg-zinc-50 dark:bg-[#0f1833] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
+    'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
 
   const load = () => {
     apiFetch('/admin/segments').then(setSegments).catch(() => {});
@@ -42,7 +42,7 @@ export default function AdminSegmentsAndPreviewPage() {
     setName('');
     setDescription('');
     setObjectivesText('');
-    setAccent('#2563eb');
+    setAccent('#235347');
     setStatus('active');
     setVisibility('public');
     setDisplayOrder(0);
@@ -55,7 +55,7 @@ export default function AdminSegmentsAndPreviewPage() {
     setName(seg.name || '');
     setDescription(seg.description || '');
     setObjectivesText((seg.objectives || []).join('\n'));
-    setAccent(seg.accent_color || '#2563eb');
+    setAccent(seg.accent_color || '#235347');
     setStatus(seg.status || 'active');
     setVisibility(seg.visibility || 'public');
     setDisplayOrder(seg.display_order || 0);
@@ -165,7 +165,7 @@ export default function AdminSegmentsAndPreviewPage() {
               type="text"
               value={accent}
               onChange={(e) => setAccent(e.target.value)}
-              placeholder="#2563eb"
+              placeholder="#235347"
               className={`${inputCls} font-mono`}
             />
           </div>
@@ -217,7 +217,7 @@ export default function AdminSegmentsAndPreviewPage() {
                       className={`px-3 py-1.5 rounded-lg border text-xs cursor-pointer ${
                         checked
                           ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-blue-300 font-semibold'
-                          : 'border-zinc-200 dark:border-[#22345e] text-zinc-500'
+                          : 'border-zinc-200 dark:border-[#235347] text-zinc-500'
                       }`}
                     >
                       <input
@@ -270,11 +270,11 @@ export default function AdminSegmentsAndPreviewPage() {
                 <p className="text-xs text-zinc-600 dark:text-zinc-400">{s.description}</p>
               </div>
 
-              <div className="pt-3 border-t border-zinc-200 dark:border-[#1c2c52] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="pt-3 border-t border-zinc-200 dark:border-[#235347] flex flex-wrap items-center justify-between gap-2 text-xs">
                 <button
                   type="button"
                   onClick={() => openStudentPreview(s.id)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-[#243660] hover:border-emerald-500"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-[#235347] hover:border-emerald-500"
                 >
                   <Eye className="w-3.5 h-3.5" /> Student Preview
                 </button>
@@ -282,7 +282,7 @@ export default function AdminSegmentsAndPreviewPage() {
                   <button
                     type="button"
                     onClick={() => startEdit(s)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-[#243660] hover:border-emerald-500"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-[#235347] hover:border-emerald-500"
                   >
                     <Edit3 className="w-3.5 h-3.5" /> Edit
                   </button>

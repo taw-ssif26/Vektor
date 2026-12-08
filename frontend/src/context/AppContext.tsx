@@ -132,7 +132,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 ? 'bg-red-50 dark:bg-red-950/95 border-red-200 dark:border-red-800 text-red-900 dark:text-red-100'
                 : t.type === 'success'
                 ? 'bg-[#effbf3] dark:bg-[#0d281a]/95 border-[#bbf7d0] dark:border-green-700/60 text-zinc-900 dark:text-green-100'
-                : 'bg-[#eff6ff] dark:bg-[#0f1d3d]/95 border-[#bfdbfe] dark:border-blue-700/60 text-zinc-900 dark:text-blue-100'
+                : 'bg-[#eff6ff] dark:bg-[#0f1d3d]/95 border-[#8EB69B] dark:border-blue-700/60 text-zinc-900 dark:text-blue-100'
             }`}
           >
             <span
@@ -141,7 +141,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                   ? 'bg-red-600'
                   : t.type === 'success'
                   ? 'bg-[#16a34a]'
-                  : 'bg-[#2563eb]'
+                  : 'bg-[#235347]'
               }`}
             >
               {t.type === 'error' ? '!' : t.type === 'success' ? '✓' : 'i'}

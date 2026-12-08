@@ -29,7 +29,7 @@ export default function StaticPolicyView({
           <div className="text-xs font-mono uppercase text-emerald-500">{eyebrow}</div>
           <h1 className="text-3xl font-bold mt-1">{title}</h1>
         </div>
-        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-6 sm:p-8 text-sm text-zinc-700 dark:text-zinc-300 whitespace-pre-line leading-relaxed">
+        <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-6 sm:p-8 text-sm text-zinc-700 dark:text-zinc-300 whitespace-pre-line leading-relaxed">
           {settings?.[settingKey] || 'Loading platform documentation...'}
           {settingKey === 'contact_email' && settings && (
             <div className="space-y-2">

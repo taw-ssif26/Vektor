@@ -33,7 +33,7 @@ function ResetPasswordInner() {
   };
 
   return (
-    <div className="w-full max-w-md rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-8 space-y-5">
+    <div className="w-full max-w-md rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-8 space-y-5">
       <h1 className="text-xl font-bold">{mode}</h1>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>

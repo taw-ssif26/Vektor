@@ -25,7 +25,7 @@ export default function StudentSegmentsListPage() {
         {segments.map((seg) => (
           <div
             key={seg.id}
-            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-6 flex flex-col justify-between space-y-5"
+            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-6 flex flex-col justify-between space-y-5"
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs font-mono">

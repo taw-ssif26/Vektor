@@ -35,7 +35,7 @@ export default function SegmentDetailPage() {
         <ArrowLeft className="w-3.5 h-3.5" /> Back to Segments
       </Link>
 
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-6 space-y-3">
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-6 space-y-3">
         <h1 className="text-2xl font-bold">{segment.name}</h1>
         <p className="text-sm text-zinc-500 max-w-3xl">{segment.description}</p>
         <div className="text-xs font-mono text-zinc-500 pt-1">
@@ -48,7 +48,7 @@ export default function SegmentDetailPage() {
         {segment.tutorials?.map((t: any) => (
           <div
             key={t.id}
-            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-5 flex flex-wrap items-center justify-between gap-4"
+            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-5 flex flex-wrap items-center justify-between gap-4"
           >
             <div className="space-y-1.5 max-w-2xl">
               <div className="flex items-center gap-2 text-xs font-mono">

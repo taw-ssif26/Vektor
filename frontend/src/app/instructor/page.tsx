@@ -43,7 +43,7 @@ export default function InstructorDashboardPage() {
         ].map(([lbl, val]) => (
           <div
             key={String(lbl)}
-            className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026]"
+            className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26]"
           >
             <div className="text-[11px] font-mono uppercase text-zinc-500">{lbl}</div>
             <div className="text-2xl font-bold font-mono mt-1">{val}</div>
@@ -52,7 +52,7 @@ export default function InstructorDashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-5 space-y-4">
+        <div className="lg:col-span-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-5 space-y-4">
           <h2 className="font-bold text-base flex items-center gap-2">
             <Layers className="w-4 h-4 text-emerald-500" /> Authorized Segments
           </h2>
@@ -79,7 +79,7 @@ export default function InstructorDashboardPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-7 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#131026] p-5 space-y-4">
+        <div className="lg:col-span-7 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-bold text-base flex items-center gap-2">
               <UserCheck className="w-4 h-4 text-amber-500" /> Manual & Hybrid Evaluation Queue
