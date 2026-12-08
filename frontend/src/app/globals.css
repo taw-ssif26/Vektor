@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #f5f4ff;
+  --bg-surface: #ffffff;
+  --bg-elevated: #edeafd;
+  --border-subtle: #d7d3f8;
+  --text-primary: #0d0b1e;
+  --text-secondary: #534d84;
+  --accent-violet: #7c3aed;
+  --accent-indigo: #6366f1;
+  --accent-green: #10b981;
+}
+
+.dark {
+  --bg-canvas: #090814;
+  --bg-surface: #121024;
+  --bg-elevated: #191632;
+  --border-subtle: #27224a;
+  --text-primary: #f5f4ff;
+  --text-secondary: #9892c7;
+  --accent-violet: #8b5cf6;
+  --accent-indigo: #6366f1;
+  --accent-green: #22c55e;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Deep Cosmic Violet-Indigo Nebula & Starlight Grid Backdrop */
+.tech-grid-bg {
+  position: relative;
+  background-color: var(--bg-canvas);
+  background-image:
+    radial-gradient(ellipse 65% 45% at 76% 14%, rgba(139, 92, 246, 0.18), transparent 68%),
+    radial-gradient(ellipse 50% 40% at 18% 82%, rgba(99, 102, 241, 0.13), transparent 68%),
+    radial-gradient(ellipse 35% 28% at 50% 45%, rgba(217, 70, 239, 0.07), transparent 70%),
+    radial-gradient(circle at 22% 28%, rgba(255, 255, 255, 0.12) 1px, transparent 1.5px),
+    radial-gradient(circle at 82% 36%, rgba(196, 181, 253, 0.16) 1px, transparent 1.5px),
+    radial-gradient(circle at 64% 74%, rgba(255, 255, 255, 0.1) 1px, transparent 1.5px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 180px 180px, 220px 220px, 260px 260px;
+}
+
+/* Luminous Neon-Bordered Cosmic Card Surface */
+.monolith-card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(22, 19, 44, 0.94) 0%, rgba(14, 12, 30, 0.97) 100%);
+  border: 1px solid rgba(139, 92, 246, 0.24);
+  box-shadow:
+    0 0 0 1px rgba(139, 92, 246, 0.06) inset,
+    0 18px 44px -16px rgba(4, 3, 12, 0.92);
+}
+
+html:not(.dark) .monolith-card {
+  background: linear-gradient(180deg, #ffffff 0%, #f7f6ff 100%);
+  border: 1px solid #d7d3f8;
+  box-shadow: 0 12px 30px -14px rgba(76, 29, 149, 0.12);
+}
+
+/* Primary Electric Violet Pill/Button */
+.btn-violet-glow {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 55%, #6366f1 100%);
+  color: #ffffff;
+  box-shadow: 0 0 22px -4px rgba(139, 92, 246, 0.65);
+}
+
+.btn-violet-glow:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 28px -2px rgba(139, 92, 246, 0.82);
+}
+
+/* Subtle Neon Violet Divider Line */
+.fissure-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(99, 102, 241, 0.45) 25%,
+    rgba(168, 85, 247, 0.75) 50%,
+    rgba(56, 189, 248, 0.45) 75%,
+    transparent 100%
+  );
+}
+
+/* Subtle cosmic particle & wave aura */
+.star-arc-overlay {
+  background-image:
+    radial-gradient(ellipse 60% 35% at 72% 30%, rgba(139, 92, 246, 0.16), transparent 70%),
+    radial-gradient(ellipse 45% 30% at 28% 70%, rgba(56, 189, 248, 0.08), transparent 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

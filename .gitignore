@@ -1,0 +1,22 @@
+# Dependencies & Build outputs
+node_modules/
+.next/
+out/
+dist/
+build/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Local Environment & Secrets
+.env
+.env.local
+.env.production
+
+# Local SQLite DB & Temporary Uploads
+backend/*.db
+backend/*.db-shm
+backend/*.db-wal
+storage/
