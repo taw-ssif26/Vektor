@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -669,14 +669,17 @@ def delete_question(
 # SUBMISSIONS REVIEW & MANUAL / HYBRID EVALUATION
 # =============================================================================
 
-@router.get("/submissions")
+@router.get("/submissions", response_model=None)
 def list_submissions_for_review(
     status_filter: str | None = None,
     segment_id: int | None = None,
     contest_id: int | None = None,
+    search: str | None = None,
+    page: int | None = Query(None, ge=1),
+    page_size: int = Query(20, ge=1, le=200),
     user: User = Depends(require_staff),
     db: Session = Depends(get_db),
-) -> list[dict[str, Any]]:
+) -> Any:
     seg_ids = _authorized_segment_ids(db, user)
     if segment_id is not None:
         assert_instructor_segment_scope(db, user, segment_id)
@@ -700,8 +703,23 @@ def list_submissions_for_review(
     if status_filter:
         query = query.filter(Submission.evaluation_status == status_filter)
 
-    rows = query.order_by(Submission.submitted_at.desc()).limit(200).all()
-    return [
+    if search and search.strip():
+        term = f"%{search.strip()}%"
+        query = query.filter(
+            (User.full_name.ilike(term))
+            | (StudentProfile.student_code.ilike(term))
+            | (Question.title.ilike(term))
+        )
+
+    total = query.count()
+    ordered = query.order_by(Submission.submitted_at.desc())
+    rows = (
+        ordered.offset((page - 1) * page_size).limit(page_size).all()
+        if page is not None
+        else ordered.limit(200).all()
+    )
+
+    items = [
         {
             "id": s.id,
             "version": s.version,
@@ -726,6 +744,9 @@ def list_submissions_for_review(
         }
         for s, q, u, sp in rows
     ]
+    if page is not None:
+        return {"total": total, "page": page, "page_size": page_size, "items": items}
+    return items
 
 
 @router.get("/submissions/{submission_id}")

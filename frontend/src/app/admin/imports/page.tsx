@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Download, FileSpreadsheet, UploadCloud } from 'lucide-react';
 import { apiFetch, formatDateTime } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { PaginationBar, Skeleton } from '@/components/DataStates';
 
 export default function AdminCsvImportsPage() {
   const { toast } = useApp();
@@ -12,11 +13,16 @@ export default function AdminCsvImportsPage() {
   const [preview, setPreview] = useState<any>(null);
   const [summary, setSummary] = useState<any>(null);
   const [jobs, setJobs] = useState<any[]>([]);
+  const [loadingJobs, setLoadingJobs] = useState(true);
+  const [jobPage, setJobPage] = useState(1);
+  const [jobPageSize, setJobPageSize] = useState(10);
 
   const loadJobs = () => {
+    setLoadingJobs(true);
     apiFetch('/admin/imports')
       .then(setJobs)
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoadingJobs(false));
   };
 
   useEffect(() => {
@@ -228,36 +234,61 @@ export default function AdminCsvImportsPage() {
       )}
 
       {/* Historical Import Jobs */}
-      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-5 space-y-3">
-        <h3 className="font-bold text-sm flex items-center gap-2">
-          <FileSpreadsheet className="w-4 h-4 text-emerald-500" /> Import Job History
-        </h3>
-        <div className="divide-y divide-zinc-200 dark:divide-zinc-800 text-xs">
-          {jobs.map((j) => (
-            <div key={j.id} className="py-2.5 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <span className="font-semibold">{j.filename}</span>{' '}
-                <span className="font-mono text-zinc-500">
-                  ({j.status} · {j.conflict_mode})
-                </span>
-              </div>
-              <div className="flex items-center gap-3 font-mono text-zinc-500">
-                <span>
-                  +{j.imported_count} / ~{j.updated_count} / !{j.failed_count}
-                </span>
-                {j.failed_count > 0 && (
-                  <a
-                    href={`/api/v1/admin/imports/${j.id}/errors.csv`}
-                    className="text-emerald-500 hover:underline"
-                  >
-                    Errors CSV
-                  </a>
-                )}
-                <span>{formatDateTime(j.created_at)}</span>
-              </div>
-            </div>
-          ))}
+      <div className="monolith-card overflow-hidden">
+        <div className="px-5 py-4 border-b border-zinc-200 dark:border-[#235347] flex items-center gap-2">
+          <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
+          <h3 className="font-display font-bold text-sm">Import Job History ({jobs.length})</h3>
         </div>
+        <div className="divide-y divide-zinc-200 dark:divide-[#235347]/70 px-5 text-xs">
+          {loadingJobs ? (
+            Array.from({ length: 4 }).map((_, idx) => (
+              <div key={idx} className="py-3 flex items-center justify-between">
+                <Skeleton className="h-4 w-48" />
+                <Skeleton className="h-4 w-36" />
+              </div>
+            ))
+          ) : jobs.length === 0 ? (
+            <div className="py-8 text-center text-zinc-500">No CSV import jobs run yet.</div>
+          ) : (
+            jobs
+              .slice((jobPage - 1) * jobPageSize, jobPage * jobPageSize)
+              .map((j) => (
+                <div key={j.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <span className="font-semibold">{j.filename}</span>{' '}
+                    <span className="font-mono text-zinc-500">
+                      ({j.status} · {j.conflict_mode})
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 font-mono text-zinc-500">
+                    <span>
+                      +{j.imported_count} / ~{j.updated_count} / !{j.failed_count}
+                    </span>
+                    {j.failed_count > 0 && (
+                      <a
+                        href={`/api/v1/admin/imports/${j.id}/errors.csv`}
+                        className="text-emerald-500 hover:underline"
+                      >
+                        Errors CSV
+                      </a>
+                    )}
+                    <span>{formatDateTime(j.created_at)}</span>
+                  </div>
+                </div>
+              ))
+          )}
+        </div>
+        {!loadingJobs && jobs.length > 0 && (
+          <PaginationBar
+            page={jobPage}
+            pageSize={jobPageSize}
+            total={jobs.length}
+            onPageChange={setJobPage}
+            onPageSizeChange={setJobPageSize}
+            pageSizeOptions={[5, 10, 25, 50]}
+            itemLabel="import jobs"
+          />
+        )}
       </div>
     </div>
   );

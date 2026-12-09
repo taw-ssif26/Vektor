@@ -2052,12 +2052,48 @@ async def upload_developer_avatar(
 
 @router.get("/audit-logs")
 def get_audit_And_security_logs(
+    search: str | None = None,
+    audit_page: int = Query(1, ge=1),
+    audit_page_size: int = Query(15, ge=1, le=200),
+    login_page: int = Query(1, ge=1),
+    login_page_size: int = Query(15, ge=1, le=200),
     admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    audits = db.query(AuditLog).order_by(AuditLog.created_at.desc()).limit(150).all()
-    logins = db.query(LoginHistory).order_by(LoginHistory.created_at.desc()).limit(100).all()
+    aq = db.query(AuditLog)
+    lq = db.query(LoginHistory)
+    if search and search.strip():
+        term = f"%{search.strip()}%"
+        aq = aq.filter(
+            (AuditLog.action.ilike(term))
+            | (AuditLog.actor_email.ilike(term))
+            | (AuditLog.entity_type.ilike(term))
+        )
+        lq = lq.filter(
+            (LoginHistory.email_attempted.ilike(term))
+            | (LoginHistory.failure_reason.ilike(term))
+            | (LoginHistory.ip_address.ilike(term))
+        )
+
+    audit_total = aq.count()
+    audits = (
+        aq.order_by(AuditLog.created_at.desc())
+        .offset((audit_page - 1) * audit_page_size)
+        .limit(audit_page_size)
+        .all()
+    )
+
+    login_total = lq.count()
+    logins = (
+        lq.order_by(LoginHistory.created_at.desc())
+        .offset((login_page - 1) * login_page_size)
+        .limit(login_page_size)
+        .all()
+    )
     return {
+        "audit_total": audit_total,
+        "audit_page": audit_page,
+        "audit_page_size": audit_page_size,
         "audit_logs": [
             {
                 "id": a.id,
@@ -2071,6 +2107,9 @@ def get_audit_And_security_logs(
             }
             for a in audits
         ],
+        "login_total": login_total,
+        "login_page": login_page,
+        "login_page_size": login_page_size,
         "login_history": [
             {
                 "id": l.id,

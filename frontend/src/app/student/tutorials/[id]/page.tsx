@@ -12,6 +12,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { apiFetch, formatDateTime } from '@/lib/api';
+import { DetailWorkspaceSkeleton } from '@/components/DataStates';
 import YouTubeLessonPlayer from '@/components/YouTubeLessonPlayer';
 import QuestionSolverCard from '@/components/QuestionSolverCard';
 
@@ -42,7 +43,7 @@ export default function TutorialLearningPage() {
     );
   }
   if (!tutorial) {
-    return <div className="font-mono text-xs text-zinc-500">Loading tutorial environment...</div>;
+    return <DetailWorkspaceSkeleton />;
   }
 
   const activeVideo = tutorial.videos?.[activeVideoIdx] || null;

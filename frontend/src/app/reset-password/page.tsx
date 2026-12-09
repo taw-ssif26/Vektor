@@ -76,7 +76,15 @@ export default function ResetPasswordPage() {
     <div className="min-h-screen flex flex-col tech-grid-bg">
       <PublicNavbar />
       <div className="flex-1 flex items-center justify-center p-4">
-        <Suspense fallback={<div className="text-xs font-mono">Loading...</div>}>
+        <Suspense
+          fallback={
+            <div className="w-full max-w-md monolith-card p-7 space-y-4">
+              <div className="h-6 w-48 rounded skeleton-shimmer" />
+              <div className="h-10 w-full rounded-lg skeleton-shimmer" />
+              <div className="h-10 w-full rounded-lg skeleton-shimmer" />
+            </div>
+          }
+        >
           <ResetPasswordInner />
         </Suspense>
       </div>

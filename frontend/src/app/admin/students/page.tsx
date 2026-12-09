@@ -4,10 +4,17 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Edit3, Plus, Save, Search, Trash2, X } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { PaginationBar, TableRowsSkeleton } from '@/components/DataStates';
 
 export default function AdminStudentsManagementPage() {
   const { toast } = useApp();
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [segmentFilter, setSegmentFilter] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [students, setStudents] = useState<any[]>([]);
   const [segments, setSegments] = useState<any[]>([]);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -31,17 +38,30 @@ export default function AdminStudentsManagementPage() {
     'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
 
   const load = useCallback(() => {
-    const q = search ? `?search=${encodeURIComponent(search)}` : '';
-    apiFetch(`/admin/students${q}`)
-      .then((res) => setStudents(res.items || []))
-      .catch(() => {});
+    setLoading(true);
+    const params = new URLSearchParams({
+      page: String(page),
+      page_size: String(pageSize),
+    });
+    if (search.trim()) params.set('search', search.trim());
+    if (statusFilter) params.set('status_filter', statusFilter);
+    if (segmentFilter) params.set('segment_id', segmentFilter);
+
+    apiFetch(`/admin/students?${params.toString()}`)
+      .then((res) => {
+        setStudents(res.items || []);
+        setTotal(typeof res.total === 'number' ? res.total : (res.items || []).length);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+
     apiFetch('/admin/segments')
       .then((segs) => {
         setSegments(segs || []);
         if (!bulkSegmentId && segs?.[0]) setBulkSegmentId(String(segs[0].id));
       })
       .catch(() => {});
-  }, [search, bulkSegmentId]);
+  }, [search, statusFilter, segmentFilter, page, pageSize, bulkSegmentId]);
 
   useEffect(() => {
     load();
@@ -401,17 +421,55 @@ export default function AdminStudentsManagementPage() {
         </form>
       )}
 
-      {/* Search & Bulk Bar */}
+      {/* Search, Filters & Bulk Bar */}
       <div className="monolith-card p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="relative flex-1 min-w-[220px]">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by Student ID, name, email, or institution..."
-            className="w-full pl-9 pr-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] text-xs"
-          />
+        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search Student ID, name, email, or institution..."
+              className="w-full pl-9 pr-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] text-xs"
+            />
+          </div>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            className="px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] text-xs"
+          >
+            <option value="">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="invited">Invited</option>
+            <option value="suspended">Suspended</option>
+            <option value="deactivated">Deactivated</option>
+          </select>
+
+          {segments.length > 0 && (
+            <select
+              value={segmentFilter}
+              onChange={(e) => {
+                setSegmentFilter(e.target.value);
+                setPage(1);
+              }}
+              className="px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] text-xs"
+            >
+              <option value="">All Segments</option>
+              {segments.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -456,34 +514,40 @@ export default function AdminStudentsManagementPage() {
 
       {/* Students Table */}
       <div className="monolith-card overflow-hidden">
-        {students.length === 0 ? (
-          <div className="p-8 text-center text-xs text-zinc-500">
-            No student accounts yet. Click <strong>Provision Student</strong> or use <strong>CSV Import</strong> to onboard participants.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-zinc-50 dark:bg-[#0B2B26] text-zinc-500 font-mono uppercase text-[11px]">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-zinc-50 dark:bg-[#0B2B26] text-zinc-500 font-mono uppercase text-[11px]">
+              <tr>
+                <th className="px-4 py-3 w-8">
+                  <input
+                    type="checkbox"
+                    checked={students.length > 0 && selectedIds.length === students.length}
+                    onChange={(e) =>
+                      setSelectedIds(e.target.checked ? students.map((s) => s.id) : [])
+                    }
+                  />
+                </th>
+                <th className="px-4 py-3">Student</th>
+                <th className="px-4 py-3">Institution</th>
+                <th className="px-4 py-3">Segments</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-200/70 dark:divide-[#235347]">
+              {loading ? (
+                <TableRowsSkeleton rows={6} cols={6} />
+              ) : students.length === 0 ? (
                 <tr>
-                  <th className="px-4 py-3 w-8">
-                    <input
-                      type="checkbox"
-                      checked={students.length > 0 && selectedIds.length === students.length}
-                      onChange={(e) =>
-                        setSelectedIds(e.target.checked ? students.map((s) => s.id) : [])
-                      }
-                    />
-                  </th>
-                  <th className="px-4 py-3">Student</th>
-                  <th className="px-4 py-3">Institution</th>
-                  <th className="px-4 py-3">Segments</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <td colSpan={6} className="p-8 text-center text-xs text-zinc-500">
+                    {search || statusFilter || segmentFilter
+                      ? 'No student records match the active search or filters.'
+                      : 'No student accounts yet. Click Provision Student or use CSV Import to onboard participants.'}
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-200/70 dark:divide-[#235347]">
-                {students.map((stu) => (
-                  <tr key={stu.id}>
+              ) : (
+                students.map((stu) => (
+                  <tr key={stu.id} className="hover:bg-[#F4FAF6]/70 dark:hover:bg-[#163832]/40 transition-colors">
                     <td className="px-4 py-3">
                       <input
                         type="checkbox"
@@ -511,9 +575,9 @@ export default function AdminStudentsManagementPage() {
                       <span
                         className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                           stu.status === 'active'
-                            ? 'bg-green-500/15 text-green-600 dark:text-green-300'
+                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-[#DAF1DE]'
                             : stu.status === 'invited'
-                            ? 'bg-blue-500/15 text-blue-600 dark:text-blue-300'
+                            ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300'
                             : 'bg-red-500/15 text-red-500'
                         }`}
                       >
@@ -542,10 +606,22 @@ export default function AdminStudentsManagementPage() {
                       </button>
                     </td>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {!loading && total > 0 && (
+          <PaginationBar
+            page={page}
+            pageSize={pageSize}
+            total={total}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            pageSizeOptions={[10, 20, 50, 100]}
+            itemLabel="students"
+          />
         )}
       </div>
     </div>

@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -1079,18 +1079,33 @@ def submit_question_answer(
     }
 
 
-@router.get("/submissions")
+@router.get("/submissions", response_model=None)
 def list_my_submissions(
+    search: str | None = None,
+    page: int | None = Query(None, ge=1),
+    page_size: int = Query(15, ge=1, le=200),
     user: User = Depends(require_student),
     db: Session = Depends(get_db),
-) -> list[dict[str, Any]]:
-    rows = (
+) -> Any:
+    query = (
         db.query(Submission, Question)
         .join(Question, Submission.question_id == Question.id)
         .filter(Submission.student_id == user.id)
-        .order_by(Submission.submitted_at.desc())
-        .all()
     )
+    if search and search.strip():
+        term = f"%{search.strip()}%"
+        query = query.filter(
+            (Question.title.ilike(term)) | (Question.question_type.ilike(term))
+        )
+
+    total = query.count()
+    ordered = query.order_by(Submission.submitted_at.desc())
+    rows = (
+        ordered.offset((page - 1) * page_size).limit(page_size).all()
+        if page is not None
+        else ordered.all()
+    )
+
     out: list[dict[str, Any]] = []
     for s, q in rows:
         visible = bool(s.results_published and q.results_published)
@@ -1113,6 +1128,8 @@ def list_my_submissions(
                 "evaluated_at": s.evaluated_at.isoformat() if s.evaluated_at else None,
             }
         )
+    if page is not None:
+        return {"total": total, "page": page, "page_size": page_size, "items": out}
     return out
 
 
@@ -1484,19 +1501,26 @@ def claim_easter_egg(
     }
 
 
-@router.get("/notifications")
+@router.get("/notifications", response_model=None)
 def list_notifications(
+    unread_only: bool = False,
+    page: int | None = Query(None, ge=1),
+    page_size: int = Query(15, ge=1, le=200),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-) -> list[dict[str, Any]]:
+) -> Any:
+    q = db.query(Notification).filter(Notification.user_id == user.id)
+    if unread_only:
+        q = q.filter(Notification.is_read == False)  # noqa: E712
+
+    total = q.count()
+    ordered = q.order_by(Notification.created_at.desc())
     rows = (
-        db.query(Notification)
-        .filter(Notification.user_id == user.id)
-        .order_by(Notification.created_at.desc())
-        .limit(50)
-        .all()
+        ordered.offset((page - 1) * page_size).limit(page_size).all()
+        if page is not None
+        else ordered.limit(50).all()
     )
-    return [
+    items = [
         {
             "id": n.id,
             "title": n.title,
@@ -1508,6 +1532,9 @@ def list_notifications(
         }
         for n in rows
     ]
+    if page is not None:
+        return {"total": total, "page": page, "page_size": page_size, "items": items}
+    return items
 
 
 @router.post("/notifications/read-all")

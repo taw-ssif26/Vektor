@@ -6,15 +6,19 @@ import { Award, Download, ExternalLink, GraduationCap } from 'lucide-react';
 import { MonolithMark } from '@/components/Shells';
 import { apiFetch, formatDateTime } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { CardGridSkeleton } from '@/components/DataStates';
 
 export default function StudentCertificatesGalleryPage() {
   const { user } = useApp();
   const [certs, setCerts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
     apiFetch('/student/certificates')
       .then(setCerts)
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -24,7 +28,9 @@ export default function StudentCertificatesGalleryPage() {
         <h1 className="text-2xl font-bold mt-1">Certificates</h1>
       </div>
 
-      {certs.length === 0 ? (
+      {loading ? (
+        <CardGridSkeleton count={2} />
+      ) : certs.length === 0 ? (
         <div className="monolith-card rounded-2xl p-10 text-center space-y-3">
           <GraduationCap className="w-10 h-10 text-emerald-400 mx-auto" />
           <div className="font-bold text-base">No certificates issued yet</div>

@@ -4,16 +4,20 @@ import React, { useEffect, useState } from 'react';
 import { Award, CheckCircle2, Crown, GraduationCap, Lock, Sparkles, Terminal } from 'lucide-react';
 import { apiFetch, formatDateTime } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { CardGridSkeleton } from '@/components/DataStates';
 
 export default function StudentAchievementsPage() {
   const { toast, refreshUser } = useApp();
   const [items, setItems] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
   const [secretInput, setSecretInput] = useState('');
 
   const load = () => {
+    setLoading(true);
     apiFetch('/student/achievements')
       .then((res) => setItems(res.achievements || []))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoading(false));
   };
 
   useEffect(() => {
@@ -77,6 +81,9 @@ export default function StudentAchievementsPage() {
           <h2 className="text-lg font-bold">Official Completion Badges</h2>
         </div>
 
+        {loading ? (
+          <CardGridSkeleton count={3} />
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {completionBadges.map((a, idx) => {
             const Icon =
@@ -134,6 +141,7 @@ export default function StudentAchievementsPage() {
             );
           })}
         </div>
+        )}
       </div>
 
       {/* Milestones & Hidden Signals */}
@@ -143,6 +151,9 @@ export default function StudentAchievementsPage() {
           <h2 className="text-lg font-bold">Milestones &amp; Hidden Signals</h2>
         </div>
 
+        {loading ? (
+          <CardGridSkeleton count={3} />
+        ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {milestonesAndEggs.map((a) => (
             <div
@@ -180,6 +191,7 @@ export default function StudentAchievementsPage() {
             </div>
           ))}
         </div>
+        )}
       </div>
     </div>
   );

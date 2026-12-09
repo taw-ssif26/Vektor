@@ -17,20 +17,21 @@ import {
 } from 'lucide-react';
 import { apiFetch, formatDateTime } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { CardGridSkeleton, StatCardsSkeleton } from '@/components/DataStates';
 
 export default function StudentDashboardPage() {
   const { user } = useApp();
   const [data, setData] = useState<any>(null);
   const [certs, setCerts] = useState<any[]>([]);
+  const [loadingDash, setLoadingDash] = useState<boolean>(true);
 
   useEffect(() => {
     if (user?.role === 'student') {
-      apiFetch('/student/dashboard')
-        .then(setData)
-        .catch(() => {});
-      apiFetch('/student/certificates')
-        .then(setCerts)
-        .catch(() => {});
+      setLoadingDash(true);
+      Promise.all([
+        apiFetch('/student/dashboard').then(setData).catch(() => {}),
+        apiFetch('/student/certificates').then(setCerts).catch(() => {}),
+      ]).finally(() => setLoadingDash(false));
     }
   }, [user]);
 
@@ -117,25 +118,29 @@ export default function StudentDashboardPage() {
           </div>
         </div>
 
-        {/* 4 Clean Stat Cards matching `cdbt.png`: Segments | Tutorials | Total Marks | Certificates */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {[
-            [m.enrolled_segments ?? 0, 'Segments'],
-            [m.total_tutorials ?? 0, 'Tutorials'],
-            [m.total_score ?? 0, 'Total Marks'],
-            [certs.length ?? 0, 'Certificates'],
-          ].map(([val, label]) => (
-            <div
-              key={String(label)}
-              className="rounded-xl border border-zinc-200 dark:border-[#235347] bg-zinc-50/90 dark:bg-[#0B2B26] p-4 text-center space-y-0.5"
-            >
-              <div className="text-2xl sm:text-3xl font-extrabold text-zinc-950 dark:text-white">
-                {val}
+        {/* 4 Clean Stat Cards: Segments | Tutorials | Total Marks | Certificates */}
+        {loadingDash ? (
+          <StatCardsSkeleton count={4} />
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {[
+              [m.enrolled_segments ?? 0, 'Segments'],
+              [m.total_tutorials ?? 0, 'Tutorials'],
+              [m.total_score ?? 0, 'Total Marks'],
+              [certs.length ?? 0, 'Certificates'],
+            ].map(([val, label]) => (
+              <div
+                key={String(label)}
+                className="rounded-xl border border-zinc-200 dark:border-[#235347] bg-zinc-50/90 dark:bg-[#0B2B26] p-4 text-center space-y-0.5"
+              >
+                <div className="text-2xl sm:text-3xl font-extrabold text-zinc-950 dark:text-white">
+                  {val}
+                </div>
+                <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">{label}</div>
               </div>
-              <div className="text-xs text-zinc-500 dark:text-zinc-400 font-medium">{label}</div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* COMPLETION BADGES SHOWCASE */}

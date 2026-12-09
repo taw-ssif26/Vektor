@@ -156,6 +156,38 @@ body {
     radial-gradient(ellipse 48% 34% at 74% 72%, rgba(35, 83, 71, 0.22), transparent 70%);
 }
 
+/* Botanical Shimmer Skeleton Surface (`#DAF1DE` / `#163832` -> `#235347`) */
+@keyframes botanicalShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(212, 230, 218, 0.55) 0%,
+    rgba(218, 241, 222, 0.95) 50%,
+    rgba(212, 230, 218, 0.55) 100%
+  );
+  background-size: 200% 100%;
+  animation: botanicalShimmer 1.65s ease-in-out infinite;
+}
+
+.dark .skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(22, 56, 50, 0.55) 0%,
+    rgba(35, 83, 71, 0.92) 50%,
+    rgba(22, 56, 50, 0.55) 100%
+  );
+  background-size: 200% 100%;
+  animation: botanicalShimmer 1.65s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;

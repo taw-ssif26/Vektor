@@ -4,14 +4,18 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, Clock, Layers, UserCheck } from 'lucide-react';
 import { apiFetch, formatDateTime } from '@/lib/api';
+import { StatCardsSkeleton } from '@/components/DataStates';
 
 export default function InstructorDashboardPage() {
   const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
     apiFetch('/instructor/dashboard')
       .then(setData)
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   const m = data?.metrics || {};
@@ -33,23 +37,27 @@ export default function InstructorDashboardPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        {[
-          ['Assigned Segments', m.assigned_segments ?? 0],
-          ['Tutorials Total', m.tutorials_total ?? 0],
-          ['Published Modules', m.tutorials_published ?? 0],
-          ['Segment Enrollments', m.enrolled_registrations ?? 0],
-          ['Pending Evaluations', m.pending_evaluations ?? 0],
-        ].map(([lbl, val]) => (
-          <div
-            key={String(lbl)}
-            className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26]"
-          >
-            <div className="text-[11px] font-mono uppercase text-zinc-500">{lbl}</div>
-            <div className="text-2xl font-bold font-mono mt-1">{val}</div>
-          </div>
-        ))}
-      </div>
+      {loading ? (
+        <StatCardsSkeleton count={4} />
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          {[
+            ['Assigned Segments', m.assigned_segments ?? 0],
+            ['Tutorials Total', m.tutorials_total ?? 0],
+            ['Published Modules', m.tutorials_published ?? 0],
+            ['Segment Enrollments', m.enrolled_registrations ?? 0],
+            ['Pending Evaluations', m.pending_evaluations ?? 0],
+          ].map(([lbl, val]) => (
+            <div
+              key={String(lbl)}
+              className="p-4 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26]"
+            >
+              <div className="text-[11px] font-mono uppercase text-zinc-500">{lbl}</div>
+              <div className="text-2xl font-bold font-mono mt-1">{val}</div>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-5 space-y-4">

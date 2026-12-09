@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { apiFetch, formatDateTime } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { PaginationBar, TableRowsSkeleton } from '@/components/DataStates';
 
 const DEFAULT_LAYOUT = {
   text_color_hex: '#051F20',
@@ -66,10 +67,15 @@ export default function AdminCertificatesPage() {
   const [issueContext, setIssueContext] = useState('HTML & CSS Tutorial Series');
   const [issueNote, setIssueNote] = useState('');
 
-  // Award inline edit
+  // Award inline edit + registry pagination
   const [editingAward, setEditingAward] = useState<any>(null);
+  const [loadingRegistry, setLoadingRegistry] = useState<boolean>(true);
+  const [awardSearch, setAwardSearch] = useState<string>('');
+  const [awardPage, setAwardPage] = useState<number>(1);
+  const [awardPageSize, setAwardPageSize] = useState<number>(15);
 
   const load = () => {
+    setLoadingRegistry(true);
     apiFetch('/admin/certificates')
       .then((res) => {
         setData(res);
@@ -83,7 +89,8 @@ export default function AdminCertificatesPage() {
           setSelectedTpl(null);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoadingRegistry(false));
 
     apiFetch('/admin/students')
       .then((res) => {
@@ -862,96 +869,147 @@ export default function AdminCertificatesPage() {
       )}
 
       {/* Issued Certificates Registry Table */}
-      <div className="monolith-card overflow-hidden">
-        <div className="px-5 py-4 border-b border-zinc-200 dark:border-[#235347] flex items-center justify-between">
-          <h2 className="font-bold text-sm">Issued Certificates Registry ({data.awards?.length || 0})</h2>
-        </div>
+      {(() => {
+        const allAwards = data.awards || [];
+        const filteredAwards = awardSearch.trim()
+          ? allAwards.filter((aw: any) => {
+              const q = awardSearch.trim().toLowerCase();
+              return (
+                String(aw.verification_code || '').toLowerCase().includes(q) ||
+                String(aw.student_name || '').toLowerCase().includes(q) ||
+                String(aw.student_code || '').toLowerCase().includes(q) ||
+                String(aw.context_name || '').toLowerCase().includes(q)
+              );
+            })
+          : allAwards;
+        const pagedAwards = filteredAwards.slice(
+          (awardPage - 1) * awardPageSize,
+          awardPage * awardPageSize
+        );
 
-        {data.awards?.length === 0 ? (
-          <div className="p-8 text-center text-xs text-zinc-500">
-            No certificates issued yet. Certificates will appear here automatically upon segment completion or manual issuance.
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-zinc-50 dark:bg-[#0B2B26] text-zinc-500 font-mono uppercase text-[11px]">
-                <tr>
-                  <th className="px-4 py-3">Verify Code</th>
-                  <th className="px-4 py-3">Recipient</th>
-                  <th className="px-4 py-3">Context &amp; Template</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Issued</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-200/70 dark:divide-[#235347]">
-                {data.awards.map((aw: any) => (
-                  <tr key={aw.id}>
-                    <td className="px-4 py-3 font-mono font-semibold">{aw.verification_code}</td>
-                    <td className="px-4 py-3">
-                      <div className="font-semibold">{aw.student_name}</div>
-                      <div className="text-[11px] font-mono text-zinc-500">{aw.student_code}</div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="font-medium">{aw.context_name}</div>
-                      <div className="text-[11px] text-zinc-500">{aw.template_name}</div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                          aw.status === 'issued'
-                            ? 'bg-green-500/15 text-green-600 dark:text-green-300'
-                            : 'bg-red-500/15 text-red-600 dark:text-red-300'
-                        }`}
-                      >
-                        <CheckCircle2 className="w-3 h-3" /> {aw.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 font-mono text-[11px] text-zinc-500">
-                      {formatDateTime(aw.issued_at)}
-                    </td>
-                    <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
-                      {aw.download_url && (
-                        <a
-                          href={aw.download_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#235347] hover:border-emerald-500"
-                        >
-                          <Download className="w-3 h-3" /> PDF
-                        </a>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setEditingAward(aw)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#235347] hover:border-emerald-500"
-                      >
-                        <Edit3 className="w-3 h-3" /> Edit
-                      </button>
-                      {aw.status === 'issued' && (
-                        <button
-                          type="button"
-                          onClick={() => revokeAward(aw.id)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-amber-500/40 text-amber-500 hover:bg-amber-500/10"
-                        >
-                          <ShieldOff className="w-3 h-3" /> Revoke
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => deleteAward(aw.id)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded border border-red-500/30 text-red-500 hover:bg-red-500/10"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </td>
+        return (
+          <div className="monolith-card overflow-hidden">
+            <div className="px-5 py-4 border-b border-zinc-200 dark:border-[#235347] flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display font-bold text-sm">
+                Issued Certificates Registry ({filteredAwards.length})
+              </h2>
+              <input
+                type="text"
+                value={awardSearch}
+                onChange={(e) => {
+                  setAwardSearch(e.target.value);
+                  setAwardPage(1);
+                }}
+                placeholder="Filter verification ID, student, context..."
+                className="w-64 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#235347] bg-white dark:bg-[#0B2B26] text-xs focus:outline-none focus:border-[#8EB69B]"
+              />
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-zinc-50 dark:bg-[#0B2B26] text-zinc-500 font-mono uppercase text-[11px]">
+                  <tr>
+                    <th className="px-4 py-3">Verify Code</th>
+                    <th className="px-4 py-3">Recipient</th>
+                    <th className="px-4 py-3">Context &amp; Template</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Issued</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-zinc-200/70 dark:divide-[#235347]">
+                  {loadingRegistry ? (
+                    <TableRowsSkeleton rows={5} cols={6} />
+                  ) : pagedAwards.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="p-8 text-center text-xs text-zinc-500">
+                        {awardSearch
+                          ? 'No issued certificates match your search.'
+                          : 'No certificates issued yet. Certificates will appear here automatically upon segment completion or manual issuance.'}
+                      </td>
+                    </tr>
+                  ) : (
+                    pagedAwards.map((aw: any) => (
+                      <tr key={aw.id} className="hover:bg-[#F4FAF6]/70 dark:hover:bg-[#163832]/40 transition-colors">
+                        <td className="px-4 py-3 font-mono font-semibold">{aw.verification_code}</td>
+                        <td className="px-4 py-3">
+                          <div className="font-semibold">{aw.student_name}</div>
+                          <div className="text-[11px] font-mono text-zinc-500">{aw.student_code}</div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="font-medium">{aw.context_name}</div>
+                          <div className="text-[11px] text-zinc-500">{aw.template_name}</div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                              aw.status === 'issued'
+                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-[#DAF1DE]'
+                                : 'bg-red-500/15 text-red-600 dark:text-red-300'
+                            }`}
+                          >
+                            <CheckCircle2 className="w-3 h-3" /> {aw.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-[11px] text-zinc-500">
+                          {formatDateTime(aw.issued_at)}
+                        </td>
+                        <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
+                          {aw.download_url && (
+                            <a
+                              href={aw.download_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#235347] hover:border-emerald-500"
+                            >
+                              <Download className="w-3 h-3" /> PDF
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setEditingAward(aw)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#235347] hover:border-emerald-500"
+                          >
+                            <Edit3 className="w-3 h-3" /> Edit
+                          </button>
+                          {aw.status === 'issued' && (
+                            <button
+                              type="button"
+                              onClick={() => revokeAward(aw.id)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-amber-500/40 text-amber-500 hover:bg-amber-500/10"
+                            >
+                              <ShieldOff className="w-3 h-3" /> Revoke
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => deleteAward(aw.id)}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded border border-red-500/30 text-red-500 hover:bg-red-500/10"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {!loadingRegistry && filteredAwards.length > 0 && (
+              <PaginationBar
+                page={awardPage}
+                pageSize={awardPageSize}
+                total={filteredAwards.length}
+                onPageChange={setAwardPage}
+                onPageSizeChange={setAwardPageSize}
+                pageSizeOptions={[10, 15, 30, 50]}
+                itemLabel="certificates"
+              />
+            )}
           </div>
-        )}
-      </div>
+        );
+      })()}
     </div>
   );
 }

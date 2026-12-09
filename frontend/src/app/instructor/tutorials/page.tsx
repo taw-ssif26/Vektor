@@ -2,14 +2,19 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { BookOpen, Edit3, Eye, Plus, Trash2 } from 'lucide-react';
+import { BookOpen, Edit3, Eye, Plus, Search, Trash2 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { CardGridSkeleton, PaginationBar } from '@/components/DataStates';
 
 export default function InstructorTutorialsListPage() {
   const { toast } = useApp();
   const [segments, setSegments] = useState<any[]>([]);
   const [tutorials, setTutorials] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const [showNew, setShowNew] = useState(false);
 
   const [segId, setSegId] = useState<number>(0);
@@ -19,6 +24,7 @@ export default function InstructorTutorialsListPage() {
   const [minutes, setMinutes] = useState(35);
 
   const load = () => {
+    setLoading(true);
     apiFetch('/instructor/dashboard')
       .then((res) => {
         setSegments(res.segments || []);
@@ -27,7 +33,8 @@ export default function InstructorTutorialsListPage() {
       .catch(() => {});
     apiFetch('/instructor/tutorials')
       .then(setTutorials)
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoading(false));
   };
 
   useEffect(() => {
@@ -156,56 +163,115 @@ export default function InstructorTutorialsListPage() {
         </form>
       )}
 
-      <div className="space-y-3">
-        {tutorials.map((t) => (
-          <div
-            key={t.id}
-            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-5 flex flex-wrap items-center justify-between gap-4"
-          >
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 text-xs font-mono">
-                <span className="text-emerald-500">{t.segment_name}</span>
-                <span>·</span>
-                <span
-                  className={`px-2 py-0.5 rounded uppercase ${
-                    t.status === 'published'
-                      ? 'bg-emerald-500/15 text-emerald-400'
-                      : 'bg-zinc-800 text-zinc-400'
-                  }`}
-                >
-                  {t.status}
-                </span>
+      {(() => {
+        const filtered = search.trim()
+          ? tutorials.filter((t) => {
+              const q = search.trim().toLowerCase();
+              return (
+                String(t.title || '').toLowerCase().includes(q) ||
+                String(t.segment_name || '').toLowerCase().includes(q) ||
+                String(t.status || '').toLowerCase().includes(q)
+              );
+            })
+          : tutorials;
+        const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
+
+        return (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="relative w-full sm:w-72">
+                <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Filter tutorials or segments..."
+                  className="w-full pl-8 pr-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-white dark:bg-[#0B2B26] text-xs focus:outline-none focus:border-[#8EB69B]"
+                />
               </div>
-              <h3 className="font-bold text-base">{t.title}</h3>
-              <div className="text-xs font-mono text-zinc-500">
-                {t.videos_count} Videos · {t.resources_count} Resources · {t.questions_count} Questions
-              </div>
+              <span className="text-xs font-mono text-zinc-500">
+                {filtered.length} tutorial module{filtered.length === 1 ? '' : 's'}
+              </span>
             </div>
 
-            <div className="flex items-center gap-2">
-              <Link
-                href={`/student/tutorials/${t.id}`}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-zinc-300 dark:border-zinc-700 text-xs"
-              >
-                <Eye className="w-3.5 h-3.5" /> Student View
-              </Link>
-              <Link
-                href={`/instructor/tutorials/${t.id}`}
-                className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
-              >
-                <Edit3 className="w-3.5 h-3.5" /> Studio Editor
-              </Link>
-              <button
-                type="button"
-                onClick={() => handleDelete(t.id)}
-                className="p-1.5 rounded border border-zinc-300 dark:border-zinc-700 text-zinc-500 hover:text-red-500"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-              </button>
-            </div>
+            {loading ? (
+              <CardGridSkeleton count={3} />
+            ) : paged.length === 0 ? (
+              <div className="monolith-card p-10 text-center text-xs text-zinc-500">
+                {search ? 'No tutorials match your search.' : 'No tutorial modules created yet.'}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {paged.map((t) => (
+                  <div
+                    key={t.id}
+                    className="monolith-card p-5 flex flex-wrap items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 text-xs font-mono">
+                        <span className="text-emerald-600 dark:text-[#8EB69B]">{t.segment_name}</span>
+                        <span>·</span>
+                        <span
+                          className={`px-2 py-0.5 rounded uppercase ${
+                            t.status === 'published'
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-[#DAF1DE]'
+                              : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
+                          }`}
+                        >
+                          {t.status}
+                        </span>
+                      </div>
+                      <h3 className="font-display font-bold text-base">{t.title}</h3>
+                      <div className="text-xs font-mono text-zinc-500">
+                        {t.videos_count} Videos · {t.resources_count} Resources · {t.questions_count} Questions
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={`/student/tutorials/${t.id}`}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-zinc-300 dark:border-[#235347] text-xs"
+                      >
+                        <Eye className="w-3.5 h-3.5" /> Student View
+                      </Link>
+                      <Link
+                        href={`/instructor/tutorials/${t.id}`}
+                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded btn-violet-glow text-white text-xs font-semibold"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" /> Studio Editor
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(t.id)}
+                        className="p-1.5 rounded border border-zinc-300 dark:border-[#235347] text-zinc-500 hover:text-red-500"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {!loading && filtered.length > pageSize && (
+              <div className="monolith-card overflow-hidden">
+                <PaginationBar
+                  page={page}
+                  pageSize={pageSize}
+                  total={filtered.length}
+                  onPageChange={setPage}
+                  onPageSizeChange={setPageSize}
+                  pageSizeOptions={[5, 10, 20, 50]}
+                  itemLabel="tutorials"
+                />
+              </div>
+            )}
           </div>
-        ))}
-      </div>
+        );
+      })()}
     </div>
   );
 }

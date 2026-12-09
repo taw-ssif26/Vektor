@@ -1,14 +1,19 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Edit3, Plus, Save, Trash2, X } from 'lucide-react';
+import { Edit3, Plus, Save, Search, Trash2, X } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { PaginationBar, TableRowsSkeleton } from '@/components/DataStates';
 
 export default function AdminStaffManagementPage() {
   const { toast } = useApp();
   const [staff, setStaff] = useState<any[]>([]);
   const [segments, setSegments] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
   const [showCreate, setShowCreate] = useState(false);
   const [editingStaff, setEditingStaff] = useState<any>(null);
   const [resetPw, setResetPw] = useState('');
@@ -26,7 +31,11 @@ export default function AdminStaffManagementPage() {
     'w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] text-xs text-zinc-900 dark:text-white focus:outline-none focus:border-emerald-500';
 
   const load = () => {
-    apiFetch('/admin/staff').then(setStaff).catch(() => {});
+    setLoading(true);
+    apiFetch('/admin/staff')
+      .then(setStaff)
+      .catch(() => {})
+      .finally(() => setLoading(false));
     apiFetch('/admin/segments').then(setSegments).catch(() => {});
   };
 
@@ -312,66 +321,122 @@ export default function AdminStaffManagementPage() {
         </form>
       )}
 
-      <div className="monolith-card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-zinc-50 dark:bg-[#0B2B26] text-zinc-500 font-mono uppercase text-[11px]">
-              <tr>
-                <th className="px-4 py-3">Name &amp; Email</th>
-                <th className="px-4 py-3">Role</th>
-                <th className="px-4 py-3">Title &amp; Segments</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-200/70 dark:divide-[#235347]">
-              {staff.map((u) => (
-                <tr key={u.id}>
-                  <td className="px-4 py-3">
-                    <div className="font-semibold">{u.full_name}</div>
-                    <div className="text-[11px] font-mono text-zinc-500">{u.email}</div>
-                  </td>
-                  <td className="px-4 py-3 uppercase font-mono text-[11px] font-bold">{u.role}</td>
-                  <td className="px-4 py-3 text-zinc-500">
-                    {u.title || '—'}
-                    {u.assigned_segments?.length > 0 && (
-                      <div className="text-[11px] font-mono">
-                        Segments: {u.assigned_segments.map((sg: any) => sg.name).join(', ')}
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="px-2 py-0.5 rounded-full bg-green-500/15 text-green-600 dark:text-green-300 text-[11px] font-semibold">
-                      {u.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-right space-x-1.5">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setEditingStaff({
-                          ...u,
-                          segment_ids: (u.assigned_segments || []).map((sg: any) => sg.id),
-                        })
-                      }
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#235347]"
-                    >
-                      <Edit3 className="w-3 h-3" /> Edit
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(u)}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded border border-red-500/30 text-red-500"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      {(() => {
+        const filtered = search.trim()
+          ? staff.filter((u) => {
+              const q = search.trim().toLowerCase();
+              return (
+                String(u.full_name || '').toLowerCase().includes(q) ||
+                String(u.email || '').toLowerCase().includes(q) ||
+                String(u.role || '').toLowerCase().includes(q) ||
+                String(u.title || '').toLowerCase().includes(q)
+              );
+            })
+          : staff;
+        const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
+
+        return (
+          <div className="monolith-card overflow-hidden">
+            <div className="px-4 py-3 border-b border-zinc-200 dark:border-[#235347] flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-semibold">Staff Directory ({filtered.length})</span>
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Filter name, email, role..."
+                  className="pl-8 pr-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#235347] bg-white dark:bg-[#0B2B26] text-xs focus:outline-none focus:border-[#8EB69B]"
+                />
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-zinc-50 dark:bg-[#0B2B26] text-zinc-500 font-mono uppercase text-[11px]">
+                  <tr>
+                    <th className="px-4 py-3">Name &amp; Email</th>
+                    <th className="px-4 py-3">Role</th>
+                    <th className="px-4 py-3">Title &amp; Segments</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-200/70 dark:divide-[#235347]">
+                  {loading ? (
+                    <TableRowsSkeleton rows={5} cols={5} />
+                  ) : paged.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="p-8 text-center text-zinc-500">
+                        No staff members match your search.
+                      </td>
+                    </tr>
+                  ) : (
+                    paged.map((u) => (
+                      <tr key={u.id} className="hover:bg-[#F4FAF6]/70 dark:hover:bg-[#163832]/40 transition-colors">
+                        <td className="px-4 py-3">
+                          <div className="font-semibold">{u.full_name}</div>
+                          <div className="text-[11px] font-mono text-zinc-500">{u.email}</div>
+                        </td>
+                        <td className="px-4 py-3 uppercase font-mono text-[11px] font-bold">{u.role}</td>
+                        <td className="px-4 py-3 text-zinc-500">
+                          {u.title || '—'}
+                          {u.assigned_segments?.length > 0 && (
+                            <div className="text-[11px] font-mono">
+                              Segments: {u.assigned_segments.map((sg: any) => sg.name).join(', ')}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-[#DAF1DE] text-[11px] font-semibold">
+                            {u.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right space-x-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditingStaff({
+                                ...u,
+                                segment_ids: (u.assigned_segments || []).map((sg: any) => sg.id),
+                              })
+                            }
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 dark:border-[#235347]"
+                          >
+                            <Edit3 className="w-3 h-3" /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(u)}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded border border-red-500/30 text-red-500"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {!loading && filtered.length > 0 && (
+              <PaginationBar
+                page={page}
+                pageSize={pageSize}
+                total={filtered.length}
+                onPageChange={setPage}
+                onPageSizeChange={setPageSize}
+                pageSizeOptions={[10, 15, 30, 50]}
+                itemLabel="staff"
+              />
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 }

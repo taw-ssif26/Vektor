@@ -6,6 +6,7 @@ import { useParams } from 'next/navigation';
 import { ArrowLeft, Download, History } from 'lucide-react';
 import { apiFetch, formatDateTime } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { DetailWorkspaceSkeleton } from '@/components/DataStates';
 import MultiFilePlayground from '@/components/MultiFilePlayground';
 
 export default function SubmissionEvaluationDetailPage() {
@@ -30,7 +31,7 @@ export default function SubmissionEvaluationDetailPage() {
     load();
   }, [load]);
 
-  if (!sub) return <div className="font-mono text-xs text-zinc-500">Loading submission...</div>;
+  if (!sub) return <DetailWorkspaceSkeleton />;
 
   const handleEvaluate = async (e: React.FormEvent) => {
     e.preventDefault();

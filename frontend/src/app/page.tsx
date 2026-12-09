@@ -24,6 +24,7 @@ import {
   Users,
 } from 'lucide-react';
 import { MonolithMark, PublicFooter, PublicNavbar } from '@/components/Shells';
+import { CardGridSkeleton, StatCardsSkeleton } from '@/components/DataStates';
 import { apiFetch, formatDateTime } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
 
@@ -232,11 +233,14 @@ function useCountdown(targetIso?: string | null) {
 export default function LandingPage() {
   const { theme } = useApp();
   const [data, setData] = useState<any>(null);
+  const [loadingLanding, setLoadingLanding] = useState<boolean>(true);
 
   useEffect(() => {
+    setLoadingLanding(true);
     apiFetch('/public/landing')
       .then(setData)
-      .catch(() => setData(null));
+      .catch(() => setData(null))
+      .finally(() => setLoadingLanding(false));
   }, []);
 
   const settings = data?.settings || {};
@@ -339,29 +343,33 @@ export default function LandingPage() {
             </div>
 
             {/* 4 Horizontal Stat Cards */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              {statItems.map((stat, idx) => {
-                const Icon = stat.icon;
-                return (
-                  <div
-                    key={idx}
-                    className="rounded-xl border border-[#D4E6DA] dark:border-[#235347] bg-white/95 dark:bg-[#0B2B26]/90 px-5 py-4 flex items-center gap-4 shadow-sm"
-                  >
-                    <div className="w-10 h-10 rounded-lg bg-[#DAF1DE]/80 dark:bg-[#163832] border border-[#8EB69B]/55 dark:border-[#8EB69B]/30 flex items-center justify-center text-[#163832] dark:text-[#DAF1DE] shrink-0">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="font-display text-lg sm:text-xl font-bold text-[#051F20] dark:text-[#DAF1DE] leading-tight">
-                        {stat.value}
+            {loadingLanding ? (
+              <StatCardsSkeleton count={4} />
+            ) : (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {statItems.map((stat, idx) => {
+                  const Icon = stat.icon;
+                  return (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-[#D4E6DA] dark:border-[#235347] bg-white/95 dark:bg-[#0B2B26]/90 px-5 py-4 flex items-center gap-4 shadow-sm"
+                    >
+                      <div className="w-10 h-10 rounded-lg bg-[#DAF1DE]/80 dark:bg-[#163832] border border-[#8EB69B]/55 dark:border-[#8EB69B]/30 flex items-center justify-center text-[#163832] dark:text-[#DAF1DE] shrink-0">
+                        <Icon className="w-5 h-5" />
                       </div>
-                      <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-[#8EB69B]">
-                        {stat.label}
+                      <div>
+                        <div className="font-display text-lg sm:text-xl font-bold text-[#051F20] dark:text-[#DAF1DE] leading-tight">
+                          {stat.value}
+                        </div>
+                        <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-500 dark:text-[#8EB69B]">
+                          {stat.label}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
 
@@ -381,7 +389,9 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          {segments.length === 0 ? (
+          {loadingLanding ? (
+            <CardGridSkeleton count={3} cols="grid-cols-1 md:grid-cols-3" />
+          ) : segments.length === 0 ? (
             <div className="monolith-card p-8 text-center space-y-2">
               <div className="font-display text-base font-bold text-[#051F20] dark:text-[#DAF1DE]">
                 Curriculum Segments Coming Soon

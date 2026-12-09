@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -336,6 +336,9 @@ def public_leaderboard(
     scope: str = "overall",
     segment_id: int | None = None,
     contest_id: int | None = None,
+    search: str | None = None,
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=200),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     settings_map = get_merged_platform_settings(db)
@@ -347,13 +350,27 @@ def public_leaderboard(
         if not contest or not contest.leaderboard_visible:
             raise HTTPException(status_code=403, detail="Contest leaderboard is not yet published.")
 
-    rows = compute_leaderboard(
+    all_rows = compute_leaderboard(
         db,
         scope=scope,
         segment_id=segment_id,
         contest_id=contest_id,
         include_unpublished=False,
     )
+    if search and search.strip():
+        term = search.strip().lower()
+        all_rows = [
+            r
+            for r in all_rows
+            if term in str(r.get("full_name", "")).lower()
+            or term in str(r.get("student_code", "")).lower()
+            or term in str(r.get("institution", "")).lower()
+        ]
+
+    total = len(all_rows)
+    start = (page - 1) * page_size
+    paged_rows = all_rows[start : start + page_size]
+
     segments = [
         {"id": s.id, "name": s.name}
         for s in db.query(Segment).filter(Segment.status == "active").order_by(Segment.display_order).all()
@@ -364,7 +381,10 @@ def public_leaderboard(
     ]
     return {
         "scope": scope,
-        "entries": rows,
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "entries": paged_rows,
         "segments": segments,
         "contests": contests,
     }

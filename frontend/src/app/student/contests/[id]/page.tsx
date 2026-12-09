@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import { AlertTriangle, CheckCircle2, Lock, Timer, Trophy } from 'lucide-react';
 import { apiFetch, formatDuration } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { DetailWorkspaceSkeleton } from '@/components/DataStates';
 import QuestionSolverCard from '@/components/QuestionSolverCard';
 
 export default function GrandContestArenaPage() {
@@ -38,7 +39,7 @@ export default function GrandContestArenaPage() {
   }, [arena?.participation?.personal_deadline_at]);
 
   if (!arena) {
-    return <div className="font-mono text-xs text-zinc-500">Synchronizing contest clock...</div>;
+    return <DetailWorkspaceSkeleton />;
   }
 
   const questions = arena.questions || [];

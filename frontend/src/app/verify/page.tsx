@@ -136,7 +136,15 @@ export default function VerifyPage() {
     <div className="min-h-screen flex flex-col tech-grid-bg">
       <PublicNavbar />
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-14">
-        <Suspense fallback={<div className="text-xs font-mono">Loading verifier...</div>}>
+        <Suspense
+          fallback={
+            <div className="max-w-xl mx-auto monolith-card p-8 space-y-4">
+              <div className="h-6 w-56 rounded skeleton-shimmer" />
+              <div className="h-11 w-full rounded-lg skeleton-shimmer" />
+              <div className="h-32 w-full rounded-xl skeleton-shimmer" />
+            </div>
+          }
+        >
           <VerifyCertificateInner />
         </Suspense>
       </main>

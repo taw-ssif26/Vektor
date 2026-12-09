@@ -18,14 +18,18 @@ import {
   Users,
 } from 'lucide-react';
 import { apiFetch, formatDateTime } from '@/lib/api';
+import { CardGridSkeleton, StatCardsSkeleton } from '@/components/DataStates';
 
 export default function AdminCommandCenterPage() {
   const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
     apiFetch('/admin/overview')
       .then(setData)
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   const k = data?.kpis || {};
@@ -134,22 +138,26 @@ export default function AdminCommandCenterPage() {
       </div>
 
       {/* KPI Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          ['Total Students', k.total_students ?? 0, `${k.active_students ?? 0} active · ${k.invited_students ?? 0} invited`],
-          ['Published Tutorials', k.published_tutorials ?? 0, `${k.active_segments ?? 0} segments · ${k.total_questions ?? 0} questions`],
-          ['Submissions & Evals', k.total_submissions ?? 0, `${k.pending_evaluations ?? 0} awaiting manual review`],
-          ['Issued Certificates', k.certificates_issued ?? 0, `${k.active_contests ?? 0} active contests`],
-        ].map(([label, val, sub]) => (
-          <div key={String(label)} className="monolith-card p-5 space-y-1">
-            <div className="text-2xl sm:text-3xl font-extrabold font-mono text-zinc-950 dark:text-white">
-              {val}
+      {loading ? (
+        <StatCardsSkeleton count={4} />
+      ) : (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            ['Total Students', k.total_students ?? 0, `${k.active_students ?? 0} active · ${k.invited_students ?? 0} invited`],
+            ['Published Tutorials', k.published_tutorials ?? 0, `${k.active_segments ?? 0} segments · ${k.total_questions ?? 0} questions`],
+            ['Submissions & Evals', k.total_submissions ?? 0, `${k.pending_evaluations ?? 0} awaiting manual review`],
+            ['Issued Certificates', k.certificates_issued ?? 0, `${k.active_contests ?? 0} active contests`],
+          ].map(([label, val, sub]) => (
+            <div key={String(label)} className="monolith-card p-5 space-y-1">
+              <div className="text-2xl sm:text-3xl font-extrabold font-mono text-zinc-950 dark:text-white">
+                {val}
+              </div>
+              <div className="text-xs font-bold text-zinc-700 dark:text-zinc-200">{label}</div>
+              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">{sub}</div>
             </div>
-            <div className="text-xs font-bold text-zinc-700 dark:text-zinc-200">{label}</div>
-            <div className="text-[11px] text-zinc-500 dark:text-zinc-400">{sub}</div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Universal Content Management Grid */}
       <div className="space-y-3">

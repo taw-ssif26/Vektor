@@ -4,14 +4,18 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
+import { CardGridSkeleton } from '@/components/DataStates';
 
 export default function StudentSegmentsListPage() {
   const [segments, setSegments] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
     apiFetch('/student/segments')
       .then(setSegments)
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -21,8 +25,15 @@ export default function StudentSegmentsListPage() {
         <h1 className="text-2xl font-bold mt-1">My Assigned Segments</h1>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        {segments.map((seg) => (
+      {loading ? (
+        <CardGridSkeleton count={2} />
+      ) : segments.length === 0 ? (
+        <div className="monolith-card p-10 text-center text-xs text-zinc-500">
+          No segments assigned to your account yet.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {segments.map((seg) => (
           <div
             key={seg.id}
             className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B2B26] p-6 flex flex-col justify-between space-y-5"
@@ -68,8 +79,9 @@ export default function StudentSegmentsListPage() {
               </div>
             </div>
           </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

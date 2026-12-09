@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Globe, ImagePlus, LayoutTemplate, Plus, Save, Scale, Trash2, UserCircle2 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { DetailWorkspaceSkeleton } from '@/components/DataStates';
 
 type TabKey = 'hero' | 'footer' | 'pages' | 'developer';
 
@@ -57,7 +58,7 @@ export default function AdminPlatformSettingsPage() {
   }, []);
 
   if (!settings) {
-    return <div className="font-mono text-xs text-zinc-500">Loading platform CMS settings...</div>;
+    return <DetailWorkspaceSkeleton />;
   }
 
   const handleSave = async (e: React.FormEvent) => {

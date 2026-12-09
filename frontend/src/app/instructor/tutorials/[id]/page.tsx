@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
+import { DetailWorkspaceSkeleton } from '@/components/DataStates';
 
 export default function InstructorTutorialStudioPage() {
   const params = useParams();
@@ -58,7 +59,7 @@ export default function InstructorTutorialStudioPage() {
     load();
   }, [load]);
 
-  if (!tut) return <div className="font-mono text-xs text-zinc-500">Loading studio...</div>;
+  if (!tut) return <DetailWorkspaceSkeleton />;
 
   const handleSaveMetadata = async (e: React.FormEvent) => {
     e.preventDefault();

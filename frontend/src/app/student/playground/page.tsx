@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import MultiFilePlayground, { ProjectFile } from '@/components/MultiFilePlayground';
 import { apiFetch } from '@/lib/api';
+import { Skeleton } from '@/components/DataStates';
 
 export default function StandalonePlaygroundPage() {
   const [files, setFiles] = useState<ProjectFile[] | null>(null);
@@ -41,7 +42,13 @@ export default function StandalonePlaygroundPage() {
           }}
         />
       ) : (
-        <div className="font-mono text-xs text-zinc-500">Loading workspace...</div>
+        <div className="monolith-card p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-8 w-28 rounded-lg" />
+          </div>
+          <Skeleton className="h-[580px] w-full rounded-xl" />
+        </div>
       )}
     </div>
   );

@@ -450,4 +450,61 @@ def test_turnstile_graceful_fallback_without_site_key(client, monkeypatch):
     assert cfg_active.json()["turnstile_site_key"] == "1x00000000000000000000AA"
 
 
+def test_pagination_and_search_endpoints(client: TestClient):
+    # Public Leaderboard pagination & search
+    lb = client.get("/api/v1/public/leaderboard?page=1&page_size=2")
+    assert lb.status_code == 200
+    lb_json = lb.json()
+    assert lb_json["page"] == 1
+    assert lb_json["page_size"] == 2
+    assert "total" in lb_json
+    assert isinstance(lb_json["entries"], list)
+
+    lb_search = client.get("/api/v1/public/leaderboard?search=Farhan&page=1&page_size=5")
+    assert lb_search.status_code == 200
+    assert lb_search.json()["total"] >= 1
+
+    # Admin Audit Logs pagination & search
+    admin_headers = _login(client, "admin@vektor.academy", "Admin@Vektor2026!")
+    audit = client.get(
+        "/api/v1/admin/audit-logs?audit_page=1&audit_page_size=5&login_page=1&login_page_size=5",
+        headers=admin_headers,
+    )
+    assert audit.status_code == 200
+    audit_json = audit.json()
+    assert "audit_total" in audit_json
+    assert "login_total" in audit_json
+    assert audit_json["audit_page"] == 1
+
+    # Instructor Submissions pagination (and backward-compatible array when page omitted)
+    inst_headers = _login(client, "samira@vektor.academy", "Inst@Vektor2026!")
+    inst_raw = client.get("/api/v1/instructor/submissions", headers=inst_headers)
+    assert inst_raw.status_code == 200
+    assert isinstance(inst_raw.json(), list)
+
+    inst_paged = client.get(
+        "/api/v1/instructor/submissions?page=1&page_size=5", headers=inst_headers
+    )
+    assert inst_paged.status_code == 200
+    assert "total" in inst_paged.json()
+    assert isinstance(inst_paged.json()["items"], list)
+
+    # Student Submissions & Notifications pagination
+    stu_headers = _login(client, "student@vektor.academy", "Student@Vektor2026!")
+    stu_subs = client.get(
+        "/api/v1/student/submissions?page=1&page_size=5", headers=stu_headers
+    )
+    assert stu_subs.status_code == 200
+    assert "total" in stu_subs.json()
+    assert isinstance(stu_subs.json()["items"], list)
+
+    stu_notifs = client.get(
+        "/api/v1/student/notifications?page=1&page_size=5", headers=stu_headers
+    )
+    assert stu_notifs.status_code == 200
+    assert "total" in stu_notifs.json()
+    assert isinstance(stu_notifs.json()["items"], list)
+
+
+
 

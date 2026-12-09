@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { apiFetch } from '@/lib/api';
+import { RoleShellSkeleton } from '@/components/DataStates';
 
 /**
  * Botanical Pine & Sage `</>` Emblem (`#DAF1DE`, `#8EB69B`, `#235347`).
@@ -368,11 +369,7 @@ export function RoleAppShell({
   }, [loadingUser, user, role, router]);
 
   if (loadingUser || !user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center font-mono text-xs text-[#8EB69B] bg-[#051F20]">
-        Synchronizing workspace session &amp; permissions...
-      </div>
-    );
+    return <RoleShellSkeleton />;
   }
 
   const studentNav = [

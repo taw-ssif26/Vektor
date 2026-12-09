@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Clock, PlayCircle } from 'lucide-react';
 import { apiFetch, formatDateTime } from '@/lib/api';
+import { CardGridSkeleton, Skeleton } from '@/components/DataStates';
 
 export default function SegmentDetailPage() {
   const params = useParams();
@@ -24,7 +25,19 @@ export default function SegmentDetailPage() {
       </div>
     );
   }
-  if (!segment) return <div className="font-mono text-xs text-zinc-500">Loading segment...</div>;
+  if (!segment) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-4 w-32" />
+        <div className="monolith-card p-6 space-y-3">
+          <Skeleton className="h-8 w-64" />
+          <Skeleton className="h-4 w-full max-w-2xl" />
+          <Skeleton className="h-3 w-48" />
+        </div>
+        <CardGridSkeleton count={3} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
