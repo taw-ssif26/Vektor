@@ -91,8 +91,9 @@ export function MonolithMark({ size = 34, className = '' }: { size?: number; cla
 }
 
 export function PublicNavbar({ settingsOverride }: { settingsOverride?: Record<string, any> }) {
-  const { user, theme, toggleTheme } = useApp();
+  const { user, loadingUser, logout, toast, theme, toggleTheme } = useApp();
   const pathname = usePathname();
+  const router = useRouter();
   const [cms, setCms] = useState<Record<string, any>>(settingsOverride || {});
 
   useEffect(() => {
@@ -181,13 +182,34 @@ export function PublicNavbar({ settingsOverride }: { settingsOverride?: Record<s
             )}
           </button>
 
-          {user ? (
-            <Link
-              href={dashboardHref}
-              className="px-4 py-2 rounded-lg btn-royal text-xs sm:text-sm font-semibold transition-all"
-            >
-              {user.role === 'admin' ? 'Admin Panel' : user.role === 'instructor' ? 'Instructor Hub' : 'Dashboard'}
-            </Link>
+          {loadingUser ? (
+            <div className="h-9 w-24 rounded-lg skeleton-shimmer" />
+          ) : user ? (
+            <div className="flex items-center gap-2">
+              <Link
+                href={dashboardHref}
+                className="px-4 py-2 rounded-lg btn-royal text-xs sm:text-sm font-semibold transition-all"
+              >
+                {user.role === 'admin'
+                  ? 'Admin Panel'
+                  : user.role === 'instructor'
+                  ? 'Instructor Hub'
+                  : 'Dashboard'}
+              </Link>
+              <button
+                type="button"
+                onClick={async () => {
+                  await logout();
+                  toast('Signed out successfully.', 'info');
+                  router.push('/');
+                }}
+                title="Log out"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-white dark:bg-[#0B2B26] text-xs sm:text-sm font-medium text-[#051F20] dark:text-[#DAF1DE] hover:border-red-500/60 hover:text-red-600 dark:hover:text-red-300 transition-colors"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Logout</span>
+              </button>
+            </div>
           ) : (
             <Link
               href="/login"
@@ -203,6 +225,8 @@ export function PublicNavbar({ settingsOverride }: { settingsOverride?: Record<s
 }
 
 export function PublicFooter({ settingsOverride }: { settingsOverride?: Record<string, any> }) {
+  const { user, logout, toast } = useApp();
+  const router = useRouter();
   const [cms, setCms] = useState<Record<string, any>>(settingsOverride || {});
 
   useEffect(() => {
@@ -316,7 +340,39 @@ export function PublicFooter({ settingsOverride }: { settingsOverride?: Record<s
             <ul className="space-y-2 text-zinc-600 dark:text-[#8EB69B] text-xs">
               <li><Link href="/developer" className="hover:text-[#235347] dark:hover:text-[#DAF1DE]">Meet the Developer</Link></li>
               <li><Link href="/contact" className="hover:text-[#235347] dark:hover:text-[#DAF1DE]">Contact Operations</Link></li>
-              <li><Link href="/login" className="hover:text-[#235347] dark:hover:text-[#DAF1DE]">Participant Login</Link></li>
+              {user ? (
+                <>
+                  <li>
+                    <Link
+                      href={
+                        user.role === 'admin'
+                          ? '/admin'
+                          : user.role === 'instructor'
+                          ? '/instructor'
+                          : '/student'
+                      }
+                      className="hover:text-[#235347] dark:hover:text-[#DAF1DE]"
+                    >
+                      Go to Dashboard
+                    </Link>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await logout();
+                        toast('Signed out successfully.', 'info');
+                        router.push('/');
+                      }}
+                      className="hover:text-red-600 dark:hover:text-red-300 text-left"
+                    >
+                      Sign Out
+                    </button>
+                  </li>
+                </>
+              ) : (
+                <li><Link href="/login" className="hover:text-[#235347] dark:hover:text-[#DAF1DE]">Participant Login</Link></li>
+              )}
             </ul>
           </div>
 
@@ -343,7 +399,7 @@ export function RoleAppShell({
   role: 'student' | 'instructor' | 'admin';
   children: React.ReactNode;
 }) {
-  const { user, loadingUser, logout, theme, toggleTheme } = useApp();
+  const { user, loadingUser, logout, toast, theme, toggleTheme } = useApp();
   const pathname = usePathname();
   const router = useRouter();
   const [brandName, setBrandName] = useState('CodeSphere');
@@ -426,14 +482,34 @@ export function RoleAppShell({
             </span>
           </Link>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            title="Toggle Light / Dark Mode"
-            className="p-1.5 rounded-full border border-[#235347] bg-[#163832]/60 text-[#DAF1DE] hover:border-[#8EB69B] transition-colors"
-          >
-            {theme === 'dark' ? <Moon className="w-3.5 h-3.5 text-[#8EB69B]" /> : <Sun className="w-3.5 h-3.5 text-amber-300" />}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title="Toggle Light / Dark Mode"
+              className="p-1.5 rounded-full border border-[#235347] bg-[#163832]/60 text-[#DAF1DE] hover:border-[#8EB69B] transition-colors"
+            >
+              {theme === 'dark' ? (
+                <Moon className="w-3.5 h-3.5 text-[#8EB69B]" />
+              ) : (
+                <Sun className="w-3.5 h-3.5 text-amber-300" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={async () => {
+                await logout();
+                toast('Signed out successfully.', 'info');
+                router.push('/login');
+              }}
+              title="Log out"
+              className="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#235347] bg-[#163832]/70 text-xs font-medium text-[#DAF1DE] hover:border-red-400/70 hover:text-red-200 transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Logout</span>
+            </button>
+          </div>
         </div>
 
         <nav className="flex-1 p-3 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-y-auto">
@@ -506,6 +582,41 @@ export function RoleAppShell({
 
       {/* Main Content */}
       <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <div className="hidden lg:flex items-center justify-between pb-4 mb-5 border-b border-zinc-200/80 dark:border-[#235347]/65">
+          <div className="flex items-center gap-2.5 text-xs">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#DAF1DE]/75 dark:bg-[#163832] border border-[#8EB69B]/55 dark:border-[#235347] font-mono uppercase text-[10px] tracking-wider font-semibold text-[#163832] dark:text-[#DAF1DE]">
+              {user.role} workspace
+            </span>
+            <span className="text-zinc-500 dark:text-[#8EB69B] font-medium">
+              Signed in as <strong className="text-[#051F20] dark:text-[#DAF1DE]">{user.full_name}</strong>
+              {user.student_profile?.student_code ? ` (${user.student_profile.student_code})` : ''}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {user.role === 'admin' && role !== 'admin' && (
+              <Link
+                href="/admin"
+                className="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#235347] bg-white dark:bg-[#0B2B26] text-xs font-semibold text-[#051F20] dark:text-[#DAF1DE] hover:border-[#8EB69B] transition-colors"
+              >
+                Admin Panel
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={async () => {
+                await logout();
+                toast('Signed out successfully.', 'info');
+                router.push('/login');
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-zinc-200 dark:border-[#235347] bg-white dark:bg-[#0B2B26] text-xs font-semibold text-[#051F20] dark:text-[#DAF1DE] hover:border-red-500/60 hover:text-red-600 dark:hover:text-red-300 transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Logout</span>
+            </button>
+          </div>
+        </div>
+
         {children}
       </main>
     </div>

@@ -1,14 +1,35 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { PublicNavbar } from '@/components/Shells';
+import { RoleShellSkeleton } from '@/components/DataStates';
 import { apiFetch } from '@/lib/api';
+import { useApp } from '@/context/AppContext';
 
 export default function ForgotPasswordPage() {
+  const { user, loadingUser } = useApp();
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!loadingUser && user) {
+      router.replace(
+        user.role === 'admin'
+          ? '/admin'
+          : user.role === 'instructor'
+          ? '/instructor'
+          : '/student'
+      );
+    }
+  }, [loadingUser, user, router]);
+
+  if (loadingUser || user) {
+    return <RoleShellSkeleton />;
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

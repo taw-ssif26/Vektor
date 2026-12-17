@@ -231,9 +231,32 @@ function useCountdown(targetIso?: string | null) {
 }
 
 export default function LandingPage() {
-  const { theme } = useApp();
+  const { user, theme } = useApp();
   const [data, setData] = useState<any>(null);
   const [loadingLanding, setLoadingLanding] = useState<boolean>(true);
+
+  const roleHomeHref =
+    user?.role === 'admin'
+      ? '/admin'
+      : user?.role === 'instructor'
+      ? '/instructor'
+      : '/student';
+  const segmentsHref =
+    user?.role === 'admin'
+      ? '/admin/segments'
+      : user?.role === 'instructor'
+      ? '/instructor/tutorials'
+      : user?.role === 'student'
+      ? '/student/segments'
+      : '/login';
+  const contestHref =
+    user?.role === 'admin'
+      ? '/admin/contests'
+      : user?.role === 'instructor'
+      ? '/instructor'
+      : user?.role === 'student'
+      ? '/student/contests'
+      : '/login';
 
   useEffect(() => {
     setLoadingLanding(true);
@@ -384,8 +407,8 @@ export default function LandingPage() {
                 Learning Segments &amp; Tutorials
               </h2>
             </div>
-            <Link href="/login" className="text-xs font-semibold text-[#235347] dark:text-[#8EB69B] hover:underline">
-              Sign in to access assigned segments →
+            <Link href={segmentsHref} className="text-xs font-semibold text-[#235347] dark:text-[#8EB69B] hover:underline">
+              {user ? 'Open your assigned segments →' : 'Sign in to access assigned segments →'}
             </Link>
           </div>
 
@@ -437,7 +460,13 @@ export default function LandingPage() {
                       {seg.instructors?.map((i: any) => i.name).join(', ') || settings.organization_name || 'CodeSphere'}
                     </span>
                     <Link
-                      href="/login"
+                      href={
+                        user?.role === 'student'
+                          ? `/student/segments/${seg.id}`
+                          : user
+                          ? roleHomeHref
+                          : '/login'
+                      }
                       className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg btn-royal text-xs font-semibold shrink-0"
                     >
                       Open Track <ArrowRight className="w-3 h-3" />
@@ -563,10 +592,10 @@ export default function LandingPage() {
 
                 <div className="pt-1 flex flex-wrap items-center gap-3">
                   <Link
-                    href="/login"
+                    href={contestHref}
                     className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-[#DAF1DE] hover:bg-[#8EB69B] text-[#051F20] text-sm font-semibold transition-all shadow-md"
                   >
-                    <span>Participate Now</span>
+                    <span>{user ? 'Enter Contest Hub' : 'Participate Now'}</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                   <Link

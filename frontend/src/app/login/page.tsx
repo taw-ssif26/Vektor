@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Lock, ShieldCheck, Sparkles } from 'lucide-react';
 import { MonolithMark, PublicNavbar } from '@/components/Shells';
+import { RoleShellSkeleton } from '@/components/DataStates';
 import { apiFetch } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
 
@@ -19,7 +20,7 @@ declare global {
 }
 
 export default function LoginPage() {
-  const { refreshUser, toast, theme } = useApp();
+  const { user, loadingUser, refreshUser, toast, theme } = useApp();
   const router = useRouter();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -31,6 +32,19 @@ export default function LoginPage() {
   const [turnstileToken, setTurnstileToken] = useState<string>('');
   const widgetContainerRef = useRef<HTMLDivElement | null>(null);
   const widgetIdRef = useRef<string | null>(null);
+
+  // Redirect authenticated users immediately so they never see the sign-in screen
+  useEffect(() => {
+    if (!loadingUser && user) {
+      const target =
+        user.role === 'admin'
+          ? '/admin'
+          : user.role === 'instructor'
+          ? '/instructor'
+          : '/student';
+      router.replace(target);
+    }
+  }, [loadingUser, user, router]);
 
   useEffect(() => {
     apiFetch('/public/landing')
@@ -54,7 +68,7 @@ export default function LoginPage() {
 
   // Dynamically load & render Cloudflare Turnstile widget ONLY when backend enforces Turnstile with a valid site key
   useEffect(() => {
-    if (!turnstileSiteKey || typeof window === 'undefined') return;
+    if (loadingUser || user || !turnstileSiteKey || typeof window === 'undefined') return;
 
     const mountWidget = () => {
       if (!window.turnstile || !widgetContainerRef.current) return;
@@ -114,9 +128,9 @@ export default function LoginPage() {
       });
       await refreshUser();
       toast(`Welcome back, ${res.user.full_name}`, 'success');
-      if (res.user.role === 'admin') router.push('/admin');
-      else if (res.user.role === 'instructor') router.push('/instructor');
-      else router.push('/student');
+      if (res.user.role === 'admin') router.replace('/admin');
+      else if (res.user.role === 'instructor') router.replace('/instructor');
+      else router.replace('/student');
     } catch (err: any) {
       setError(err.message || 'Authentication failed');
       if (turnstileSiteKey && window.turnstile && widgetIdRef.current) {
@@ -131,6 +145,10 @@ export default function LoginPage() {
       setLoading(false);
     }
   };
+
+  if (loadingUser || user) {
+    return <RoleShellSkeleton />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col tech-grid-bg">

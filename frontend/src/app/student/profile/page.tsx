@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Shield, Smartphone } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { LogOut, Shield, Smartphone } from 'lucide-react';
 import { apiFetch, formatDateTime } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
 
 export default function StudentProfilePage() {
-  const { user, refreshUser, toast } = useApp();
+  const { user, refreshUser, logout, toast } = useApp();
+  const router = useRouter();
   const [fullName, setFullName] = useState(user?.full_name || '');
   const [phone, setPhone] = useState(user?.phone || '');
   const [institution, setInstitution] = useState(user?.institution || '');
@@ -64,9 +66,22 @@ export default function StudentProfilePage() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <div className="text-xs font-mono uppercase text-emerald-500">Account & Security</div>
-        <h1 className="text-2xl font-bold mt-1">Participant Profile & Sessions</h1>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="text-xs font-mono uppercase text-emerald-500">Account &amp; Security</div>
+          <h1 className="text-2xl font-bold mt-1">Participant Profile &amp; Sessions</h1>
+        </div>
+        <button
+          type="button"
+          onClick={async () => {
+            await logout();
+            toast('Signed out successfully.', 'info');
+            router.push('/login');
+          }}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-300 text-xs font-semibold transition-colors"
+        >
+          <LogOut className="w-3.5 h-3.5" /> Sign Out of This Device
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
