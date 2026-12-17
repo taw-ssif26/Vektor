@@ -17,13 +17,37 @@ from reportlab.pdfgen import canvas
 from app.models.entities import CertificateAward, CertificateTemplate, User
 from app.services.storage import storage_service
 
-# Register system DejaVu TrueType fonts when present so Unicode characters & crisp typography work out of the box
+# Register bundled calligraphic/semi-cursive TrueType fonts + system DejaVu TrueType fonts
+_BUNDLED_FONTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "fonts")
 _DEJAVU_DIR = "/usr/share/fonts/truetype/dejavu"
 _REGISTERED_TTF: set[str] = set()
 
 
 def _ensure_system_ttfonts() -> None:
-    candidates = [
+    bundled_candidates = [
+        ("GreatVibes", "GreatVibes-Regular.ttf"),
+        ("AlexBrush", "AlexBrush-Regular.ttf"),
+        ("Allura", "Allura-Regular.ttf"),
+        ("PinyonScript", "PinyonScript-Regular.ttf"),
+        ("Sacramento", "Sacramento-Regular.ttf"),
+        ("DancingScript", "DancingScript-Regular.ttf"),
+        ("Satisfy", "Satisfy-Regular.ttf"),
+        ("Caveat", "Caveat-Regular.ttf"),
+        ("CormorantItalic", "CormorantGaramond-Italic.ttf"),
+        ("PlayfairItalic", "PlayfairDisplay-Italic.ttf"),
+    ]
+    for font_name, filename in bundled_candidates:
+        if font_name in _REGISTERED_TTF:
+            continue
+        full_path = os.path.join(_BUNDLED_FONTS_DIR, filename)
+        if os.path.isfile(full_path):
+            try:
+                pdfmetrics.registerFont(TTFont(font_name, full_path))
+                _REGISTERED_TTF.add(font_name)
+            except Exception:
+                pass
+
+    dejavu_candidates = [
         ("DejaVuSans", "DejaVuSans.ttf"),
         ("DejaVuSans-Bold", "DejaVuSans-Bold.ttf"),
         ("DejaVuSerif", "DejaVuSerif.ttf"),
@@ -32,7 +56,7 @@ def _ensure_system_ttfonts() -> None:
         ("DejaVuSansMono-Bold", "DejaVuSansMono-Bold.ttf"),
         ("DejaVuSansMono-Oblique", "DejaVuSansMono-Oblique.ttf"),
     ]
-    for font_name, filename in candidates:
+    for font_name, filename in dejavu_candidates:
         if font_name in _REGISTERED_TTF:
             continue
         full_path = os.path.join(_DEJAVU_DIR, filename)
@@ -87,6 +111,68 @@ FONT_CATALOG: dict[str, dict[str, str]] = {
         "italic": "DejaVuSansMono-Oblique",
         "bold_italic": "DejaVuSansMono-Bold",
     },
+    # Cursive / Calligraphic Script Fonts
+    "great_vibes": {
+        "regular": "GreatVibes",
+        "bold": "GreatVibes",
+        "italic": "GreatVibes",
+        "bold_italic": "GreatVibes",
+    },
+    "alex_brush": {
+        "regular": "AlexBrush",
+        "bold": "AlexBrush",
+        "italic": "AlexBrush",
+        "bold_italic": "AlexBrush",
+    },
+    "allura": {
+        "regular": "Allura",
+        "bold": "Allura",
+        "italic": "Allura",
+        "bold_italic": "Allura",
+    },
+    "pinyon_script": {
+        "regular": "PinyonScript",
+        "bold": "PinyonScript",
+        "italic": "PinyonScript",
+        "bold_italic": "PinyonScript",
+    },
+    "sacramento": {
+        "regular": "Sacramento",
+        "bold": "Sacramento",
+        "italic": "Sacramento",
+        "bold_italic": "Sacramento",
+    },
+    # Semi-Cursive / Flowing Script & Chancery Italic Fonts
+    "dancing_script": {
+        "regular": "DancingScript",
+        "bold": "DancingScript",
+        "italic": "DancingScript",
+        "bold_italic": "DancingScript",
+    },
+    "satisfy": {
+        "regular": "Satisfy",
+        "bold": "Satisfy",
+        "italic": "Satisfy",
+        "bold_italic": "Satisfy",
+    },
+    "caveat": {
+        "regular": "Caveat",
+        "bold": "Caveat",
+        "italic": "Caveat",
+        "bold_italic": "Caveat",
+    },
+    "cormorant_italic": {
+        "regular": "CormorantItalic",
+        "bold": "CormorantItalic",
+        "italic": "CormorantItalic",
+        "bold_italic": "CormorantItalic",
+    },
+    "playfair_italic": {
+        "regular": "PlayfairItalic",
+        "bold": "PlayfairItalic",
+        "italic": "PlayfairItalic",
+        "bold_italic": "PlayfairItalic",
+    },
 }
 
 DEFAULT_LAYOUT_CONFIG: dict[str, Any] = {
@@ -99,7 +185,7 @@ DEFAULT_LAYOUT_CONFIG: dict[str, Any] = {
     "code_color_hex": "",          # Empty = inherit accent_hex
     "meta_color_hex": "",          # Empty = inherit muted_color_hex / accent_hex
     "primary_font": "helvetica",
-    "student_name_font": "times_italic",
+    "student_name_font": "great_vibes",
     "student_name_bold": True,
     "body_font": "helvetica",
     "mono_font": "courier",
@@ -113,7 +199,7 @@ DEFAULT_LAYOUT_CONFIG: dict[str, Any] = {
     "show_student_name": True,
     "student_name_x_pct": 50.0,
     "student_name_y_pct": 52.0,
-    "student_name_size": 30,
+    "student_name_size": 36,
     "show_student_code": True,
     "student_code_x_pct": 50.0,
     "student_code_y_pct": 46.5,
@@ -176,9 +262,33 @@ def _resolve_font(
     spec = FONT_CATALOG.get(key) or FONT_CATALOG["helvetica"]
     font_name = spec.get(variant) or spec["regular"]
 
-    # Graceful fallback if a DejaVu TTF wasn't present in a minimal container image
-    if font_name.startswith("DejaVu") and font_name not in _REGISTERED_TTF:
-        fallback_key = "times" if "Serif" in font_name else "courier" if "Mono" in font_name else "helvetica"
+    # Graceful fallback if a TrueType font wasn't present
+    if font_name not in {
+        "Helvetica",
+        "Helvetica-Bold",
+        "Helvetica-Oblique",
+        "Helvetica-BoldOblique",
+        "Times-Roman",
+        "Times-Bold",
+        "Times-Italic",
+        "Times-BoldItalic",
+        "Courier",
+        "Courier-Bold",
+        "Courier-Oblique",
+        "Courier-BoldOblique",
+    } and font_name not in _REGISTERED_TTF:
+        fallback_key = "times_italic" if key in {
+            "great_vibes",
+            "alex_brush",
+            "allura",
+            "pinyon_script",
+            "sacramento",
+            "dancing_script",
+            "satisfy",
+            "caveat",
+            "cormorant_italic",
+            "playfair_italic",
+        } else "times" if "Serif" in font_name else "courier" if "Mono" in font_name else "helvetica"
         return FONT_CATALOG[fallback_key].get(variant, "Helvetica")
     return font_name
 

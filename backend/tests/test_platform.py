@@ -533,12 +533,12 @@ def test_certificate_font_and_color_customization(client: TestClient):
                 "student_name_color_hex": "#163832",
                 "body_color_hex": "#235347",
                 "code_color_hex": "#235347",
-                "primary_font": "times",
-                "student_name_font": "times_italic",
+                "primary_font": "playfair_italic",
+                "student_name_font": "great_vibes",
                 "student_name_bold": True,
-                "body_font": "dejavu_serif",
+                "body_font": "cormorant_italic",
                 "mono_font": "dejavu_mono",
-                "student_name_size": 34,
+                "student_name_size": 38,
                 "body_size": 14,
             },
             "is_active": True,
@@ -546,6 +546,15 @@ def test_certificate_font_and_color_customization(client: TestClient):
     )
     assert tpl_res.status_code == 200
     tpl_id = tpl_res.json()["id"]
+
+    # Verify bundled cursive (Great Vibes) + semi-cursive (Cormorant / Playfair) render cleanly right away
+    sample_cursive = client.get(
+        f"/api/v1/admin/certificates/templates/{tpl_id}/sample.pdf?sample_name=Farhan%20Ahmed",
+        headers=admin_headers,
+    )
+    assert sample_cursive.status_code == 200
+    assert sample_cursive.content.startswith(b"%PDF-")
+    assert len(sample_cursive.content) > 5000  # Embedded cursive TrueType font streams present
 
     # Upload a real .ttf font if DejaVuSerif-Bold.ttf exists on the system
     ttf_path = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"

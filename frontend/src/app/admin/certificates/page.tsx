@@ -29,7 +29,7 @@ const DEFAULT_LAYOUT = {
   code_color_hex: '',
   meta_color_hex: '',
   primary_font: 'helvetica',
-  student_name_font: 'times_italic',
+  student_name_font: 'great_vibes',
   student_name_bold: true,
   body_font: 'helvetica',
   mono_font: 'courier',
@@ -42,7 +42,7 @@ const DEFAULT_LAYOUT = {
   show_student_name: true,
   student_name_x_pct: 50.0,
   student_name_y_pct: 52.0,
-  student_name_size: 30,
+  student_name_size: 36,
   show_student_code: true,
   student_code_x_pct: 50.0,
   student_code_y_pct: 46.5,
@@ -688,19 +688,37 @@ export default function AdminCertificatesPage() {
                         Recipient Name Font
                       </label>
                       <select
-                        value={lc.student_name_font || 'times_italic'}
+                        value={lc.student_name_font || 'great_vibes'}
                         onChange={(e) => updateLc({ student_name_font: e.target.value })}
                         className={inputCls}
                       >
-                        <option value="times_italic">Times Editorial Italic</option>
-                        <option value="times">Times Classic Serif</option>
-                        <option value="dejavu_serif">DejaVu Modern Serif</option>
-                        <option value="helvetica">Helvetica Geometric Sans</option>
-                        <option value="dejavu_sans">DejaVu Clean Sans</option>
-                        <option value="courier">Courier Technical Mono</option>
-                        <option value="dejavu_mono">DejaVu Code Mono</option>
+                        <optgroup label="Cursive & Calligraphic Scripts">
+                          <option value="great_vibes">Great Vibes (Formal Calligraphy)</option>
+                          <option value="alex_brush">Alex Brush (Classic Brush Script)</option>
+                          <option value="allura">Allura (Clean Flowing Cursive)</option>
+                          <option value="pinyon_script">Pinyon Script (Royal Copperplate)</option>
+                          <option value="sacramento">Sacramento (Monoline Cursive)</option>
+                        </optgroup>
+                        <optgroup label="Semi-Cursive & Chancery Italics">
+                          <option value="dancing_script">Dancing Script (Lively Semi-Cursive)</option>
+                          <option value="satisfy">Satisfy (Vintage Semi-Cursive)</option>
+                          <option value="caveat">Caveat (Natural Handwritten)</option>
+                          <option value="cormorant_italic">Cormorant Garamond Italic (Chancery)</option>
+                          <option value="playfair_italic">Playfair Display Italic (Editorial)</option>
+                          <option value="times_italic">Times Editorial Italic</option>
+                        </optgroup>
+                        <optgroup label="Serif, Sans & Mono">
+                          <option value="times">Times Classic Serif</option>
+                          <option value="dejavu_serif">DejaVu Modern Serif</option>
+                          <option value="helvetica">Helvetica Geometric Sans</option>
+                          <option value="dejavu_sans">DejaVu Clean Sans</option>
+                          <option value="courier">Courier Technical Mono</option>
+                          <option value="dejavu_mono">DejaVu Code Mono</option>
+                        </optgroup>
                         {lc.custom_font_asset_key && (
-                          <option value="custom">Custom Uploaded .TTF ({lc.custom_font_filename})</option>
+                          <optgroup label="Uploaded Custom Font">
+                            <option value="custom">Custom Uploaded .TTF ({lc.custom_font_filename})</option>
+                          </optgroup>
                         )}
                       </select>
                     </div>
@@ -714,13 +732,24 @@ export default function AdminCertificatesPage() {
                         onChange={(e) => updateLc({ primary_font: e.target.value })}
                         className={inputCls}
                       >
-                        <option value="helvetica">Helvetica Geometric Sans</option>
-                        <option value="dejavu_sans">DejaVu Clean Sans</option>
-                        <option value="times">Times Classic Serif</option>
-                        <option value="dejavu_serif">DejaVu Modern Serif</option>
-                        <option value="courier">Courier Technical Mono</option>
+                        <optgroup label="Serif & Sans">
+                          <option value="helvetica">Helvetica Geometric Sans</option>
+                          <option value="dejavu_sans">DejaVu Clean Sans</option>
+                          <option value="times">Times Classic Serif</option>
+                          <option value="dejavu_serif">DejaVu Modern Serif</option>
+                          <option value="courier">Courier Technical Mono</option>
+                        </optgroup>
+                        <optgroup label="Semi-Cursive & Editorial">
+                          <option value="playfair_italic">Playfair Display Italic</option>
+                          <option value="cormorant_italic">Cormorant Garamond Italic</option>
+                          <option value="dancing_script">Dancing Script</option>
+                          <option value="great_vibes">Great Vibes (Calligraphy)</option>
+                          <option value="pinyon_script">Pinyon Script (Copperplate)</option>
+                        </optgroup>
                         {lc.custom_font_asset_key && (
-                          <option value="custom">Custom Uploaded .TTF ({lc.custom_font_filename})</option>
+                          <optgroup label="Uploaded Custom Font">
+                            <option value="custom">Custom Uploaded .TTF ({lc.custom_font_filename})</option>
+                          </optgroup>
                         )}
                       </select>
                     </div>
@@ -734,13 +763,24 @@ export default function AdminCertificatesPage() {
                         onChange={(e) => updateLc({ body_font: e.target.value })}
                         className={inputCls}
                       >
-                        <option value="helvetica">Helvetica Geometric Sans</option>
-                        <option value="dejavu_sans">DejaVu Clean Sans</option>
-                        <option value="times">Times Classic Serif</option>
-                        <option value="times_italic">Times Editorial Italic</option>
-                        <option value="dejavu_serif">DejaVu Modern Serif</option>
+                        <optgroup label="Clean Sans & Serif">
+                          <option value="helvetica">Helvetica Geometric Sans</option>
+                          <option value="dejavu_sans">DejaVu Clean Sans</option>
+                          <option value="times">Times Classic Serif</option>
+                          <option value="dejavu_serif">DejaVu Modern Serif</option>
+                        </optgroup>
+                        <optgroup label="Semi-Cursive & Italic">
+                          <option value="cormorant_italic">Cormorant Garamond Italic</option>
+                          <option value="playfair_italic">Playfair Display Italic</option>
+                          <option value="times_italic">Times Editorial Italic</option>
+                          <option value="dancing_script">Dancing Script</option>
+                          <option value="satisfy">Satisfy Semi-Cursive</option>
+                          <option value="caveat">Caveat Handwritten</option>
+                        </optgroup>
                         {lc.custom_font_asset_key && (
-                          <option value="custom">Custom Uploaded .TTF ({lc.custom_font_filename})</option>
+                          <optgroup label="Uploaded Custom Font">
+                            <option value="custom">Custom Uploaded .TTF ({lc.custom_font_filename})</option>
+                          </optgroup>
                         )}
                       </select>
                     </div>
