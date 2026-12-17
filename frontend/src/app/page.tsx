@@ -29,120 +29,35 @@ import { apiFetch, formatDateTime } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
 
 /**
- * Dual-Theme Hero Artwork crafted in the Botanical Obsidian-Pine & Sage Palette
- * (`#051F20`, `#0B2B26`, `#163832`, `#235347`, `#8EB69B`, `#DAF1DE`):
- * - Dark Mode: Glowing Emerald-Sage Horizon from orbit with sunlit `#DAF1DE` atmospheric arc.
- * - Light Mode: Clean Isometric Pine & Mint Laptop with `</>` emblem and floating code cards.
+ * Isometric Pine & Sage Laptop Artwork (`#051F20`, `#0B2B26`, `#163832`, `#235347`, `#8EB69B`, `#DAF1DE`)
+ * shared across both Light and Dark screens, with subtle theme-tuned ambient glow and card contrast.
  */
 function HeroRightArtwork({ theme }: { theme: 'dark' | 'light' }) {
-  if (theme === 'dark') {
-    return (
-      <div className="relative w-full max-w-lg mx-auto select-none">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-4 rounded-full bg-gradient-to-tr from-[#235347]/55 via-[#8EB69B]/20 to-transparent blur-3xl"
-        />
-        <svg
-          viewBox="0 0 540 380"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="relative z-10 w-full h-auto drop-shadow-[0_24px_60px_rgba(35,83,71,0.55)]"
-        >
-          <defs>
-            <radialGradient id="earthCore" cx="72%" cy="85%" r="72%">
-              <stop offset="0%" stopColor="#235347" />
-              <stop offset="48%" stopColor="#163832" />
-              <stop offset="82%" stopColor="#0B2B26" />
-              <stop offset="100%" stopColor="#051F20" />
-            </radialGradient>
-            <radialGradient id="sunBurst" cx="84%" cy="22%" r="36%">
-              <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="25%" stopColor="#DAF1DE" />
-              <stop offset="60%" stopColor="#8EB69B" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="#235347" stopOpacity="0" />
-            </radialGradient>
-            <linearGradient id="atmoRim" x1="120" y1="360" x2="500" y2="50" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#235347" stopOpacity="0.35" />
-              <stop offset="50%" stopColor="#8EB69B" />
-              <stop offset="85%" stopColor="#DAF1DE" />
-              <stop offset="100%" stopColor="#8EB69B" stopOpacity="0.45" />
-            </linearGradient>
-          </defs>
+  const isDark = theme === 'dark';
 
-          {/* Starfield */}
-          {[
-            [68, 52, 1.4],
-            [142, 38, 1.1],
-            [218, 72, 1.6],
-            [312, 42, 1.2],
-            [95, 134, 1.1],
-            [184, 152, 1.3],
-            [48, 224, 1.5],
-            [475, 44, 1.4],
-          ].map(([cx, cy, r], idx) => (
-            <circle key={idx} cx={cx} cy={cy} r={r} fill="#DAF1DE" fillOpacity="0.7" />
-          ))}
-
-          {/* Atmospheric Glow Halo */}
-          <circle cx="430" cy="390" r="326" fill="url(#earthCore)" />
-          <path
-            d="M112 365 A326 326 0 0 1 518 76"
-            stroke="url(#atmoRim)"
-            strokeWidth="7"
-            strokeLinecap="round"
-          />
-          <path
-            d="M106 365 A332 332 0 0 1 522 70"
-            stroke="#8EB69B"
-            strokeOpacity="0.32"
-            strokeWidth="16"
-            strokeLinecap="round"
-          />
-
-          {/* Orbital Telemetry Network */}
-          <g stroke="#DAF1DE" strokeOpacity="0.32" strokeWidth="1">
-            <path d="M235 315 Q295 285 355 245 T465 175" />
-            <path d="M275 345 Q335 300 415 265" />
-            <path d="M195 348 Q255 322 315 292" />
-          </g>
-          {[
-            [240, 312],
-            [282, 294],
-            [328, 265],
-            [358, 244],
-            [396, 218],
-            [442, 188],
-            [312, 318],
-            [368, 286],
-            [418, 262],
-            [218, 338],
-          ].map(([x, y], idx) => (
-            <circle key={idx} cx={x} cy={y} r="2.2" fill="#DAF1DE" fillOpacity="0.88" />
-          ))}
-
-          {/* Sunburst Flare on Upper Rim */}
-          <circle cx="458" cy="96" r="105" fill="url(#sunBurst)" />
-        </svg>
-      </div>
-    );
-  }
-
-  // Light Mode Isometric Pine & Sage Laptop Illustration
   return (
     <div className="relative w-full max-w-lg mx-auto select-none">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-4 rounded-full bg-gradient-to-tr from-[#DAF1DE] via-[#8EB69B]/35 to-transparent blur-2xl"
+        className={`pointer-events-none absolute inset-4 rounded-full blur-2xl ${
+          isDark
+            ? 'bg-gradient-to-tr from-[#235347]/65 via-[#8EB69B]/25 to-transparent'
+            : 'bg-gradient-to-tr from-[#DAF1DE] via-[#8EB69B]/35 to-transparent'
+        }`}
       />
       <svg
         viewBox="0 0 520 360"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="relative z-10 w-full h-auto drop-shadow-[0_20px_40px_rgba(22,56,50,0.18)]"
+        className={`relative z-10 w-full h-auto ${
+          isDark
+            ? 'drop-shadow-[0_24px_55px_rgba(35,83,71,0.55)]'
+            : 'drop-shadow-[0_20px_40px_rgba(22,56,50,0.18)]'
+        }`}
       >
         <defs>
           <linearGradient id="lmScreen" x1="165" y1="60" x2="420" y2="245" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#163832" />
+            <stop offset="0%" stopColor={isDark ? '#235347' : '#163832'} />
             <stop offset="100%" stopColor="#051F20" />
           </linearGradient>
           <linearGradient id="lmDeck" x1="95" y1="235" x2="430" y2="315" gradientUnits="userSpaceOnUse">
@@ -157,24 +72,44 @@ function HeroRightArtwork({ theme }: { theme: 'dark' | 'light' }) {
         </defs>
 
         {/* Floating UI Window Cards */}
-        <rect x="74" y="96" width="84" height="58" rx="10" fill="#FFFFFF" stroke="#8EB69B" strokeWidth="2" />
-        <rect x="86" y="110" width="44" height="6" rx="3" fill="#235347" />
-        <rect x="86" y="122" width="60" height="5" rx="2.5" fill="#B5CEBE" />
-        <rect x="86" y="133" width="36" height="5" rx="2.5" fill="#B5CEBE" />
+        <rect
+          x="74"
+          y="96"
+          width="84"
+          height="58"
+          rx="10"
+          fill={isDark ? '#163832' : '#FFFFFF'}
+          stroke="#8EB69B"
+          strokeWidth="2"
+        />
+        <rect x="86" y="110" width="44" height="6" rx="3" fill={isDark ? '#DAF1DE' : '#235347'} />
+        <rect x="86" y="122" width="60" height="5" rx="2.5" fill={isDark ? '#8EB69B' : '#B5CEBE'} />
+        <rect x="86" y="133" width="36" height="5" rx="2.5" fill={isDark ? '#8EB69B' : '#B5CEBE'} />
 
-        <rect x="408" y="64" width="76" height="52" rx="10" fill="url(#lmCard)" />
+        <rect x="408" y="64" width="76" height="52" rx="10" fill="url(#lmCard)" stroke={isDark ? '#8EB69B' : 'none'} strokeWidth={isDark ? '1.5' : '0'} />
         <rect x="420" y="78" width="38" height="6" rx="3" fill="#DAF1DE" />
         <rect x="420" y="91" width="52" height="5" rx="2.5" fill="#8EB69B" />
 
-        <rect x="424" y="182" width="68" height="48" rx="10" fill="#FFFFFF" stroke="#8EB69B" strokeWidth="2" />
+        <rect
+          x="424"
+          y="182"
+          width="68"
+          height="48"
+          rx="10"
+          fill={isDark ? '#163832' : '#FFFFFF'}
+          stroke="#8EB69B"
+          strokeWidth="2"
+        />
         <circle cx="442" cy="206" r="8" fill="#DAF1DE" />
         <path d="M439 206L441.5 208.5L446 203.5" stroke="#163832" strokeWidth="2" strokeLinecap="round" />
-        <rect x="456" y="202" width="24" height="6" rx="3" fill="#235347" />
+        <rect x="456" y="202" width="24" height="6" rx="3" fill={isDark ? '#DAF1DE' : '#235347'} />
 
         {/* Laptop Lid */}
         <path
           d="M180 62 C182 54 189 49 197 50 L405 72 C413 73 418 80 416 88 L392 232 C391 238 385 242 378 241 L164 214 C157 213 153 207 155 200 Z"
           fill="#0B2B26"
+          stroke={isDark ? '#235347' : 'none'}
+          strokeWidth={isDark ? '1.5' : '0'}
         />
         <path d="M189 72 L401 94 L380 225 L168 199 Z" fill="url(#lmScreen)" />
 
