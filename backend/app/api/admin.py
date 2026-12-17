@@ -1247,6 +1247,13 @@ class CertificateTemplateRequest(BaseModel):
 
 
 def _serialize_cert_template(t: CertificateTemplate) -> dict[str, Any]:
+    lc = {**DEFAULT_LAYOUT_CONFIG, **(t.layout_config or {})}
+    custom_font_key = lc.get("custom_font_asset_key")
+    lc["custom_font_url"] = (
+        storage_service.build_signed_download_url(str(custom_font_key))
+        if custom_font_key
+        else None
+    )
     return {
         "id": t.id,
         "name": t.name,
@@ -1263,7 +1270,7 @@ def _serialize_cert_template(t: CertificateTemplate) -> dict[str, Any]:
         "background_asset_key": t.background_asset_key,
         "background_asset_mime": t.background_asset_mime,
         "background_asset_url": storage_service.build_signed_download_url(t.background_asset_key) if t.background_asset_key else None,
-        "layout_config": {**DEFAULT_LAYOUT_CONFIG, **(t.layout_config or {})},
+        "layout_config": lc,
         "is_active": t.is_active,
     }
 

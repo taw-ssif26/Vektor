@@ -188,6 +188,60 @@ body {
   animation: botanicalShimmer 1.65s ease-in-out infinite;
 }
 
+/* Certificate Studio Live Font Preview Faces (`/fonts/certificates/*.ttf`) */
+@font-face {
+  font-family: 'CertGreatVibes';
+  src: url('/fonts/certificates/GreatVibes-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'CertAlexBrush';
+  src: url('/fonts/certificates/AlexBrush-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'CertAllura';
+  src: url('/fonts/certificates/Allura-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'CertPinyonScript';
+  src: url('/fonts/certificates/PinyonScript-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'CertSacramento';
+  src: url('/fonts/certificates/Sacramento-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'CertDancingScript';
+  src: url('/fonts/certificates/DancingScript-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'CertSatisfy';
+  src: url('/fonts/certificates/Satisfy-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'CertCaveat';
+  src: url('/fonts/certificates/Caveat-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'CertCormorantItalic';
+  src: url('/fonts/certificates/CormorantGaramond-Italic.ttf') format('truetype');
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'CertPlayfairItalic';
+  src: url('/fonts/certificates/PlayfairDisplay-Italic.ttf') format('truetype');
+  font-style: italic;
+  font-display: swap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;

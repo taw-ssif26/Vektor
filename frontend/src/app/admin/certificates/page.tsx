@@ -1,8 +1,10 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Check,
   CheckCircle2,
+  ChevronDown,
   Download,
   Edit3,
   Eye,
@@ -19,6 +21,170 @@ import {
 import { apiFetch, formatDateTime } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
 import { PaginationBar, TableRowsSkeleton } from '@/components/DataStates';
+
+interface CertFontOption {
+  value: string;
+  label: string;
+  group: string;
+  cssFamily: string;
+  italic?: boolean;
+  sampleScale?: number;
+}
+
+const ALL_CERT_FONT_OPTIONS: CertFontOption[] = [
+  // Cursive & Calligraphic Scripts
+  { value: 'great_vibes', label: 'Great Vibes', group: 'Cursive & Calligraphic Scripts', cssFamily: "'CertGreatVibes', cursive", sampleScale: 1.32 },
+  { value: 'alex_brush', label: 'Alex Brush', group: 'Cursive & Calligraphic Scripts', cssFamily: "'CertAlexBrush', cursive", sampleScale: 1.34 },
+  { value: 'allura', label: 'Allura', group: 'Cursive & Calligraphic Scripts', cssFamily: "'CertAllura', cursive", sampleScale: 1.35 },
+  { value: 'pinyon_script', label: 'Pinyon Script', group: 'Cursive & Calligraphic Scripts', cssFamily: "'CertPinyonScript', cursive", sampleScale: 1.28 },
+  { value: 'sacramento', label: 'Sacramento', group: 'Cursive & Calligraphic Scripts', cssFamily: "'CertSacramento', cursive", sampleScale: 1.28 },
+  // Semi-Cursive & Chancery Italics
+  { value: 'dancing_script', label: 'Dancing Script', group: 'Semi-Cursive & Chancery Italics', cssFamily: "'CertDancingScript', cursive", sampleScale: 1.18 },
+  { value: 'satisfy', label: 'Satisfy', group: 'Semi-Cursive & Chancery Italics', cssFamily: "'CertSatisfy', cursive", sampleScale: 1.18 },
+  { value: 'caveat', label: 'Caveat', group: 'Semi-Cursive & Chancery Italics', cssFamily: "'CertCaveat', cursive", sampleScale: 1.24 },
+  { value: 'cormorant_italic', label: 'Cormorant Garamond Italic', group: 'Semi-Cursive & Chancery Italics', cssFamily: "'CertCormorantItalic', Georgia, serif", italic: true, sampleScale: 1.15 },
+  { value: 'playfair_italic', label: 'Playfair Display Italic', group: 'Semi-Cursive & Chancery Italics', cssFamily: "'CertPlayfairItalic', Georgia, serif", italic: true, sampleScale: 1.06 },
+  { value: 'times_italic', label: 'Times Editorial Italic', group: 'Semi-Cursive & Chancery Italics', cssFamily: "'Times New Roman', Times, serif", italic: true, sampleScale: 1.08 },
+  // Serif, Sans & Mono
+  { value: 'times', label: 'Times Classic Serif', group: 'Serif, Sans & Mono', cssFamily: "'Times New Roman', Times, serif", sampleScale: 1.05 },
+  { value: 'dejavu_serif', label: 'DejaVu Modern Serif', group: 'Serif, Sans & Mono', cssFamily: "Georgia, 'DejaVu Serif', serif", sampleScale: 1.0 },
+  { value: 'helvetica', label: 'Helvetica Geometric Sans', group: 'Serif, Sans & Mono', cssFamily: "Helvetica, Arial, sans-serif", sampleScale: 0.98 },
+  { value: 'dejavu_sans', label: 'DejaVu Clean Sans', group: 'Serif, Sans & Mono', cssFamily: "'Plus Jakarta Sans', system-ui, sans-serif", sampleScale: 0.98 },
+  { value: 'courier', label: 'Courier Technical Mono', group: 'Serif, Sans & Mono', cssFamily: "'Courier New', Courier, monospace", sampleScale: 0.92 },
+  { value: 'dejavu_mono', label: 'DejaVu Code Mono', group: 'Serif, Sans & Mono', cssFamily: "'JetBrains Mono', ui-monospace, monospace", sampleScale: 0.92 },
+];
+
+function VisualFontPicker({
+  label,
+  value,
+  onChange,
+  sampleText,
+  allowedValues,
+  customFontFilename,
+  customCssFamily,
+}: {
+  label: string;
+  value: string;
+  onChange: (nextVal: string) => void;
+  sampleText: string;
+  allowedValues?: string[];
+  customFontFilename?: string | null;
+  customCssFamily?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDocClick = (ev: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(ev.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [open]);
+
+  const baseList = allowedValues
+    ? ALL_CERT_FONT_OPTIONS.filter((o) => allowedValues.includes(o.value))
+    : ALL_CERT_FONT_OPTIONS;
+
+  const options: CertFontOption[] = customFontFilename
+    ? [
+        {
+          value: 'custom',
+          label: `Uploaded: ${customFontFilename}`,
+          group: 'Custom Uploaded .TTF',
+          cssFamily: customCssFamily || 'serif',
+          sampleScale: 1.15,
+        },
+        ...baseList,
+      ]
+    : baseList;
+
+  const selected = options.find((o) => o.value === value) || options[0];
+  const groups = Array.from(new Set(options.map((o) => o.group)));
+  const previewCopy = (sampleText || 'Alex Johnson').trim().slice(0, 28);
+
+  return (
+    <div ref={containerRef} className="relative">
+      <label className="block text-[10px] font-mono text-zinc-500 mb-1">{label}</label>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-[#235347] bg-zinc-50 dark:bg-[#0B2B26] hover:border-[#8EB69B] transition-colors flex items-center justify-between gap-2 text-left"
+      >
+        <div className="min-w-0 flex-1">
+          <div
+            className="truncate text-[#051F20] dark:text-[#DAF1DE] leading-snug"
+            style={{
+              fontFamily: selected?.cssFamily,
+              fontStyle: selected?.italic ? 'italic' : 'normal',
+              fontSize: `${Math.round(15 * (selected?.sampleScale || 1))}px`,
+            }}
+          >
+            {previewCopy}
+          </div>
+          <div className="text-[10px] font-mono text-zinc-500 dark:text-[#8EB69B] truncate mt-0.5">
+            {selected?.label}
+          </div>
+        </div>
+        <ChevronDown
+          className={`w-4 h-4 text-zinc-400 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 right-0 sm:w-80 mt-1.5 z-50 max-h-80 overflow-y-auto rounded-xl border border-zinc-200 dark:border-[#235347] bg-white dark:bg-[#0B2B26] shadow-2xl divide-y divide-zinc-100 dark:divide-[#163832]">
+          {groups.map((grp) => (
+            <div key={grp} className="p-1.5">
+              <div className="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-zinc-400 dark:text-[#8EB69B]">
+                {grp}
+              </div>
+              {options
+                .filter((o) => o.group === grp)
+                .map((opt) => {
+                  const isActive = opt.value === selected?.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        onChange(opt.value);
+                        setOpen(false);
+                      }}
+                      className={`w-full px-3 py-2 rounded-lg flex items-center justify-between gap-3 text-left transition-colors ${
+                        isActive
+                          ? 'bg-[#DAF1DE]/80 dark:bg-[#235347] text-[#051F20] dark:text-[#DAF1DE]'
+                          : 'hover:bg-[#F4FAF6] dark:hover:bg-[#163832]/80 text-[#051F20] dark:text-[#DAF1DE]'
+                      }`}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className="truncate leading-snug"
+                          style={{
+                            fontFamily: opt.cssFamily,
+                            fontStyle: opt.italic ? 'italic' : 'normal',
+                            fontSize: `${Math.round(17 * (opt.sampleScale || 1))}px`,
+                          }}
+                        >
+                          {previewCopy}
+                        </div>
+                        <div className="text-[10px] font-mono text-zinc-500 dark:text-[#8EB69B] mt-0.5">
+                          {opt.label}
+                        </div>
+                      </div>
+                      {isActive && <Check className="w-4 h-4 text-[#235347] dark:text-[#DAF1DE] shrink-0" />}
+                    </button>
+                  );
+                })}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 const DEFAULT_LAYOUT = {
   use_custom_colors: false,
@@ -158,6 +324,8 @@ export default function AdminCertificatesPage() {
     e.preventDefault();
     if (!selectedTpl) return;
     try {
+      const cleanedLc = { ...(selectedTpl.layout_config || DEFAULT_LAYOUT) };
+      delete cleanedLc.custom_font_url;
       const updated = await apiFetch(`/admin/certificates/templates/${selectedTpl.id}`, {
         method: 'PUT',
         body: JSON.stringify({
@@ -172,7 +340,7 @@ export default function AdminCertificatesPage() {
           accent_hex: selectedTpl.accent_hex,
           background_style: selectedTpl.background_style,
           dimensions: selectedTpl.dimensions || 'A4_LANDSCAPE',
-          layout_config: selectedTpl.layout_config || DEFAULT_LAYOUT,
+          layout_config: cleanedLc,
           is_active: Boolean(selectedTpl.is_active),
         }),
       });
@@ -350,6 +518,23 @@ export default function AdminCertificatesPage() {
   };
 
   const lc = { ...DEFAULT_LAYOUT, ...(selectedTpl?.layout_config || {}) };
+  const customUploadedFontFamily = lc.custom_font_asset_key
+    ? `CustomUploadedCertFont_${selectedTpl?.id || 0}`
+    : undefined;
+
+  useEffect(() => {
+    if (!lc.custom_font_url || !customUploadedFontFamily || typeof window === 'undefined' || !('FontFace' in window)) {
+      return;
+    }
+    const face = new FontFace(customUploadedFontFamily, `url(${lc.custom_font_url})`);
+    face
+      .load()
+      .then((loaded) => {
+        document.fonts.add(loaded);
+      })
+      .catch(() => {});
+  }, [lc.custom_font_url, customUploadedFontFamily]);
+
   const updateLc = (patch: Record<string, any>) => {
     setSelectedTpl({
       ...selectedTpl,
@@ -682,126 +867,67 @@ export default function AdminCertificatesPage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
-                        Recipient Name Font
-                      </label>
-                      <select
-                        value={lc.student_name_font || 'great_vibes'}
-                        onChange={(e) => updateLc({ student_name_font: e.target.value })}
-                        className={inputCls}
-                      >
-                        <optgroup label="Cursive & Calligraphic Scripts">
-                          <option value="great_vibes">Great Vibes (Formal Calligraphy)</option>
-                          <option value="alex_brush">Alex Brush (Classic Brush Script)</option>
-                          <option value="allura">Allura (Clean Flowing Cursive)</option>
-                          <option value="pinyon_script">Pinyon Script (Royal Copperplate)</option>
-                          <option value="sacramento">Sacramento (Monoline Cursive)</option>
-                        </optgroup>
-                        <optgroup label="Semi-Cursive & Chancery Italics">
-                          <option value="dancing_script">Dancing Script (Lively Semi-Cursive)</option>
-                          <option value="satisfy">Satisfy (Vintage Semi-Cursive)</option>
-                          <option value="caveat">Caveat (Natural Handwritten)</option>
-                          <option value="cormorant_italic">Cormorant Garamond Italic (Chancery)</option>
-                          <option value="playfair_italic">Playfair Display Italic (Editorial)</option>
-                          <option value="times_italic">Times Editorial Italic</option>
-                        </optgroup>
-                        <optgroup label="Serif, Sans & Mono">
-                          <option value="times">Times Classic Serif</option>
-                          <option value="dejavu_serif">DejaVu Modern Serif</option>
-                          <option value="helvetica">Helvetica Geometric Sans</option>
-                          <option value="dejavu_sans">DejaVu Clean Sans</option>
-                          <option value="courier">Courier Technical Mono</option>
-                          <option value="dejavu_mono">DejaVu Code Mono</option>
-                        </optgroup>
-                        {lc.custom_font_asset_key && (
-                          <optgroup label="Uploaded Custom Font">
-                            <option value="custom">Custom Uploaded .TTF ({lc.custom_font_filename})</option>
-                          </optgroup>
-                        )}
-                      </select>
-                    </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <VisualFontPicker
+                      label="Recipient Name Font (Live Preview)"
+                      value={lc.student_name_font || 'great_vibes'}
+                      onChange={(val) => updateLc({ student_name_font: val })}
+                      sampleText={sampleName || 'Alex Johnson'}
+                      customFontFilename={lc.custom_font_filename}
+                      customCssFamily={customUploadedFontFamily}
+                    />
 
-                    <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
-                        Title &amp; Header Font
-                      </label>
-                      <select
-                        value={lc.primary_font || 'helvetica'}
-                        onChange={(e) => updateLc({ primary_font: e.target.value })}
-                        className={inputCls}
-                      >
-                        <optgroup label="Serif & Sans">
-                          <option value="helvetica">Helvetica Geometric Sans</option>
-                          <option value="dejavu_sans">DejaVu Clean Sans</option>
-                          <option value="times">Times Classic Serif</option>
-                          <option value="dejavu_serif">DejaVu Modern Serif</option>
-                          <option value="courier">Courier Technical Mono</option>
-                        </optgroup>
-                        <optgroup label="Semi-Cursive & Editorial">
-                          <option value="playfair_italic">Playfair Display Italic</option>
-                          <option value="cormorant_italic">Cormorant Garamond Italic</option>
-                          <option value="dancing_script">Dancing Script</option>
-                          <option value="great_vibes">Great Vibes (Calligraphy)</option>
-                          <option value="pinyon_script">Pinyon Script (Copperplate)</option>
-                        </optgroup>
-                        {lc.custom_font_asset_key && (
-                          <optgroup label="Uploaded Custom Font">
-                            <option value="custom">Custom Uploaded .TTF ({lc.custom_font_filename})</option>
-                          </optgroup>
-                        )}
-                      </select>
-                    </div>
+                    <VisualFontPicker
+                      label="Title & Header Font (Live Preview)"
+                      value={lc.primary_font || 'helvetica'}
+                      onChange={(val) => updateLc({ primary_font: val })}
+                      sampleText={selectedTpl.title_text || 'Certificate of Completion'}
+                      allowedValues={[
+                        'helvetica',
+                        'dejavu_sans',
+                        'times',
+                        'dejavu_serif',
+                        'playfair_italic',
+                        'cormorant_italic',
+                        'great_vibes',
+                        'pinyon_script',
+                        'dancing_script',
+                        'courier',
+                      ]}
+                      customFontFilename={lc.custom_font_filename}
+                      customCssFamily={customUploadedFontFamily}
+                    />
 
-                    <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
-                        Body Copy Font
-                      </label>
-                      <select
-                        value={lc.body_font || 'helvetica'}
-                        onChange={(e) => updateLc({ body_font: e.target.value })}
-                        className={inputCls}
-                      >
-                        <optgroup label="Clean Sans & Serif">
-                          <option value="helvetica">Helvetica Geometric Sans</option>
-                          <option value="dejavu_sans">DejaVu Clean Sans</option>
-                          <option value="times">Times Classic Serif</option>
-                          <option value="dejavu_serif">DejaVu Modern Serif</option>
-                        </optgroup>
-                        <optgroup label="Semi-Cursive & Italic">
-                          <option value="cormorant_italic">Cormorant Garamond Italic</option>
-                          <option value="playfair_italic">Playfair Display Italic</option>
-                          <option value="times_italic">Times Editorial Italic</option>
-                          <option value="dancing_script">Dancing Script</option>
-                          <option value="satisfy">Satisfy Semi-Cursive</option>
-                          <option value="caveat">Caveat Handwritten</option>
-                        </optgroup>
-                        {lc.custom_font_asset_key && (
-                          <optgroup label="Uploaded Custom Font">
-                            <option value="custom">Custom Uploaded .TTF ({lc.custom_font_filename})</option>
-                          </optgroup>
-                        )}
-                      </select>
-                    </div>
+                    <VisualFontPicker
+                      label="Body Copy Font (Live Preview)"
+                      value={lc.body_font || 'helvetica'}
+                      onChange={(val) => updateLc({ body_font: val })}
+                      sampleText="for successfully completing Web Engineering"
+                      allowedValues={[
+                        'helvetica',
+                        'dejavu_sans',
+                        'times',
+                        'dejavu_serif',
+                        'cormorant_italic',
+                        'playfair_italic',
+                        'times_italic',
+                        'dancing_script',
+                        'satisfy',
+                        'caveat',
+                      ]}
+                      customFontFilename={lc.custom_font_filename}
+                      customCssFamily={customUploadedFontFamily}
+                    />
 
-                    <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
-                        ID &amp; Verify Code Font
-                      </label>
-                      <select
-                        value={lc.mono_font || 'courier'}
-                        onChange={(e) => updateLc({ mono_font: e.target.value })}
-                        className={inputCls}
-                      >
-                        <option value="courier">Courier Technical Mono</option>
-                        <option value="dejavu_mono">DejaVu Code Mono</option>
-                        <option value="helvetica">Helvetica Sans</option>
-                        {lc.custom_font_asset_key && (
-                          <option value="custom">Custom Uploaded .TTF ({lc.custom_font_filename})</option>
-                        )}
-                      </select>
-                    </div>
+                    <VisualFontPicker
+                      label="ID & Verify Code Font (Live Preview)"
+                      value={lc.mono_font || 'courier'}
+                      onChange={(val) => updateLc({ mono_font: val })}
+                      sampleText="VERIFY ID: VKTR-2026-001"
+                      allowedValues={['courier', 'dejavu_mono', 'helvetica']}
+                      customFontFilename={lc.custom_font_filename}
+                      customCssFamily={customUploadedFontFamily}
+                    />
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
