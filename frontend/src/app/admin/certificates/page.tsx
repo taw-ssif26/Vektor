@@ -13,14 +13,28 @@ import {
   ShieldOff,
   Sliders,
   Trash2,
+  Type,
+  Palette,
 } from 'lucide-react';
 import { apiFetch, formatDateTime } from '@/lib/api';
 import { useApp } from '@/context/AppContext';
 import { PaginationBar, TableRowsSkeleton } from '@/components/DataStates';
 
 const DEFAULT_LAYOUT = {
+  use_custom_colors: false,
   text_color_hex: '#051F20',
   muted_color_hex: '#475569',
+  student_name_color_hex: '',
+  body_color_hex: '',
+  code_color_hex: '',
+  meta_color_hex: '',
+  primary_font: 'helvetica',
+  student_name_font: 'times_italic',
+  student_name_bold: true,
+  body_font: 'helvetica',
+  mono_font: 'courier',
+  custom_font_asset_key: null as string | null,
+  custom_font_filename: null as string | null,
   show_header: false,
   show_title: false,
   show_subtitle: false,
@@ -54,6 +68,7 @@ export default function AdminCertificatesPage() {
   const [previewNonce, setPreviewNonce] = useState<number>(Date.now());
   const [sampleName, setSampleName] = useState('Alex Johnson');
   const [uploadingAsset, setUploadingAsset] = useState(false);
+  const [uploadingFont, setUploadingFont] = useState(false);
 
   // Create new template modal/panel
   const [showCreate, setShowCreate] = useState(false);
@@ -200,6 +215,42 @@ export default function AdminCertificatesPage() {
       setSelectedTpl(updated);
       setPreviewNonce(Date.now());
       toast('Removed custom background; reverted to built-in vector theme.', 'info');
+      load();
+    } catch (err: any) {
+      toast(err.message, 'error');
+    }
+  };
+
+  const handleUploadCustomFont = async (file: File) => {
+    if (!selectedTpl) return;
+    setUploadingFont(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const updated = await apiFetch(`/admin/certificates/templates/${selectedTpl.id}/font`, {
+        method: 'POST',
+        body: fd,
+      });
+      setSelectedTpl(updated);
+      setPreviewNonce(Date.now());
+      toast(`Uploaded custom TTF font (${file.name}) and applied to Recipient Name!`, 'success');
+      load();
+    } catch (err: any) {
+      toast(err.message, 'error');
+    } finally {
+      setUploadingFont(false);
+    }
+  };
+
+  const handleRemoveCustomFont = async () => {
+    if (!selectedTpl) return;
+    try {
+      const updated = await apiFetch(`/admin/certificates/templates/${selectedTpl.id}/font`, {
+        method: 'DELETE',
+      });
+      setSelectedTpl(updated);
+      setPreviewNonce(Date.now());
+      toast('Removed custom TTF font; reverted to built-in typography.', 'info');
       load();
     } catch (err: any) {
       toast(err.message, 'error');
@@ -564,28 +615,330 @@ export default function AdminCertificatesPage() {
                         onChange={(e) => setSelectedTpl({ ...selectedTpl, background_style: e.target.value })}
                         className={inputCls}
                       >
-                        <option value="codesphere_royal">CodeSphere Royal Blue</option>
+                        <option value="codesphere_royal">CodeSphere Botanical Mist</option>
+                        <option value="cyber_emerald">Obsidian Pine &amp; Sage Dark</option>
                         <option value="minimal_ivory">Classic Ivory</option>
                         <option value="obsidian_gold">Obsidian Gold</option>
                         <option value="cosmic_violet">Deep Midnight</option>
                       </select>
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-zinc-500 mb-1">Accent Color Hex</label>
-                      <input
-                        type="text"
-                        value={selectedTpl.accent_hex || '#235347'}
-                        onChange={(e) => setSelectedTpl({ ...selectedTpl, accent_hex: e.target.value })}
-                        className={`${inputCls} font-mono`}
-                      />
+                      <label className="block text-[11px] font-semibold text-zinc-500 mb-1">Border &amp; Accent Color</label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="color"
+                          value={selectedTpl.accent_hex || '#235347'}
+                          onChange={(e) => setSelectedTpl({ ...selectedTpl, accent_hex: e.target.value })}
+                          className="w-9 h-9 rounded-lg border border-zinc-200 dark:border-[#235347] bg-transparent cursor-pointer shrink-0 p-0.5"
+                        />
+                        <input
+                          type="text"
+                          value={selectedTpl.accent_hex || '#235347'}
+                          onChange={(e) => setSelectedTpl({ ...selectedTpl, accent_hex: e.target.value })}
+                          className={`${inputCls} font-mono`}
+                        />
+                      </div>
                     </div>
                   </div>
                 )}
 
+                {/* TYPOGRAPHY & FONT CUSTOMIZATION STUDIO */}
+                <div className="pt-3 border-t border-zinc-200 dark:border-[#235347] space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#235347] dark:text-[#DAF1DE]">
+                      <Type className="w-4 h-4 text-[#235347] dark:text-[#8EB69B]" />
+                      <span>PDF Typography &amp; Custom Font Studio</span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#8EB69B]/60 dark:border-[#235347] bg-[#DAF1DE]/50 dark:bg-[#163832] text-[#051F20] dark:text-[#DAF1DE] text-[11px] font-semibold hover:border-[#235347] dark:hover:border-[#8EB69B] transition-colors">
+                        <FileUp className="w-3.5 h-3.5" />
+                        <span>
+                          {uploadingFont
+                            ? 'Uploading .ttf...'
+                            : lc.custom_font_filename
+                            ? `Font: ${lc.custom_font_filename}`
+                            : 'Upload Custom .TTF Font'}
+                        </span>
+                        <input
+                          type="file"
+                          accept=".ttf"
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) handleUploadCustomFont(f);
+                          }}
+                        />
+                      </label>
+                      {lc.custom_font_asset_key && (
+                        <button
+                          type="button"
+                          onClick={handleRemoveCustomFont}
+                          className="px-2.5 py-1.5 rounded-lg border border-red-500/40 text-red-500 text-[11px] font-semibold hover:bg-red-500/10"
+                        >
+                          Remove .TTF
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div>
+                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                        Recipient Name Font
+                      </label>
+                      <select
+                        value={lc.student_name_font || 'times_italic'}
+                        onChange={(e) => updateLc({ student_name_font: e.target.value })}
+                        className={inputCls}
+                      >
+                        <option value="times_italic">Times Editorial Italic</option>
+                        <option value="times">Times Classic Serif</option>
+                        <option value="dejavu_serif">DejaVu Modern Serif</option>
+                        <option value="helvetica">Helvetica Geometric Sans</option>
+                        <option value="dejavu_sans">DejaVu Clean Sans</option>
+                        <option value="courier">Courier Technical Mono</option>
+                        <option value="dejavu_mono">DejaVu Code Mono</option>
+                        {lc.custom_font_asset_key && (
+                          <option value="custom">Custom Uploaded .TTF ({lc.custom_font_filename})</option>
+                        )}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                        Title &amp; Header Font
+                      </label>
+                      <select
+                        value={lc.primary_font || 'helvetica'}
+                        onChange={(e) => updateLc({ primary_font: e.target.value })}
+                        className={inputCls}
+                      >
+                        <option value="helvetica">Helvetica Geometric Sans</option>
+                        <option value="dejavu_sans">DejaVu Clean Sans</option>
+                        <option value="times">Times Classic Serif</option>
+                        <option value="dejavu_serif">DejaVu Modern Serif</option>
+                        <option value="courier">Courier Technical Mono</option>
+                        {lc.custom_font_asset_key && (
+                          <option value="custom">Custom Uploaded .TTF ({lc.custom_font_filename})</option>
+                        )}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                        Body Copy Font
+                      </label>
+                      <select
+                        value={lc.body_font || 'helvetica'}
+                        onChange={(e) => updateLc({ body_font: e.target.value })}
+                        className={inputCls}
+                      >
+                        <option value="helvetica">Helvetica Geometric Sans</option>
+                        <option value="dejavu_sans">DejaVu Clean Sans</option>
+                        <option value="times">Times Classic Serif</option>
+                        <option value="times_italic">Times Editorial Italic</option>
+                        <option value="dejavu_serif">DejaVu Modern Serif</option>
+                        {lc.custom_font_asset_key && (
+                          <option value="custom">Custom Uploaded .TTF ({lc.custom_font_filename})</option>
+                        )}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                        ID &amp; Verify Code Font
+                      </label>
+                      <select
+                        value={lc.mono_font || 'courier'}
+                        onChange={(e) => updateLc({ mono_font: e.target.value })}
+                        className={inputCls}
+                      >
+                        <option value="courier">Courier Technical Mono</option>
+                        <option value="dejavu_mono">DejaVu Code Mono</option>
+                        <option value="helvetica">Helvetica Sans</option>
+                        {lc.custom_font_asset_key && (
+                          <option value="custom">Custom Uploaded .TTF ({lc.custom_font_filename})</option>
+                        )}
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+                    <div>
+                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">Name Size (pt)</label>
+                      <input
+                        type="number"
+                        min={12}
+                        max={72}
+                        value={lc.student_name_size}
+                        onChange={(e) => updateLc({ student_name_size: Number(e.target.value) })}
+                        className={inputCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">Body Size (pt)</label>
+                      <input
+                        type="number"
+                        min={8}
+                        max={32}
+                        value={lc.body_size}
+                        onChange={(e) => updateLc({ body_size: Number(e.target.value) })}
+                        className={inputCls}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">Student ID Size (pt)</label>
+                      <input
+                        type="number"
+                        min={7}
+                        max={24}
+                        value={lc.student_code_size}
+                        onChange={(e) => updateLc({ student_code_size: Number(e.target.value) })}
+                        className={inputCls}
+                      />
+                    </div>
+                    <label className="flex items-center gap-2 text-xs pb-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={lc.student_name_bold !== false}
+                        onChange={(e) => updateLc({ student_name_bold: e.target.checked })}
+                        className="accent-emerald-600"
+                      />
+                      <span>Bold Recipient Name</span>
+                    </label>
+                  </div>
+                </div>
+
+                {/* FONT COLOR PALETTE CUSTOMIZER */}
+                <div className="pt-3 border-t border-zinc-200 dark:border-[#235347] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-[#235347] dark:text-[#DAF1DE]">
+                      <Palette className="w-4 h-4 text-[#235347] dark:text-[#8EB69B]" />
+                      <span>Font Colors (Per-Field Hex &amp; Swatches)</span>
+                    </div>
+                    {!selectedTpl.background_asset_key && (
+                      <label className="flex items-center gap-1.5 text-[11px] cursor-pointer text-zinc-600 dark:text-[#8EB69B]">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(lc.use_custom_colors)}
+                          onChange={(e) => updateLc({ use_custom_colors: e.target.checked })}
+                          className="accent-emerald-600"
+                        />
+                        <span>Override built-in theme base text colors</span>
+                      </label>
+                    )}
+                  </div>
+
+                  {/* Quick Botanical & Classic Ink Presets */}
+                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span className="font-mono text-zinc-500">Presets:</span>
+                    {[
+                      {
+                        label: 'Botanical Pine (Light PDF)',
+                        patch: {
+                          use_custom_colors: true,
+                          text_color_hex: '#051F20',
+                          muted_color_hex: '#3E5E4F',
+                          student_name_color_hex: '#163832',
+                          body_color_hex: '#235347',
+                          code_color_hex: '#235347',
+                        },
+                      },
+                      {
+                        label: 'Mist Mint & Sage (Dark PDF)',
+                        patch: {
+                          use_custom_colors: true,
+                          text_color_hex: '#DAF1DE',
+                          muted_color_hex: '#8EB69B',
+                          student_name_color_hex: '#DAF1DE',
+                          body_color_hex: '#8EB69B',
+                          code_color_hex: '#8EB69B',
+                        },
+                      },
+                      {
+                        label: 'Obsidian & Gold',
+                        patch: {
+                          use_custom_colors: true,
+                          text_color_hex: '#111827',
+                          muted_color_hex: '#4B5563',
+                          student_name_color_hex: '#92400E',
+                          body_color_hex: '#374151',
+                          code_color_hex: '#B45309',
+                        },
+                      },
+                    ].map((preset) => (
+                      <button
+                        key={preset.label}
+                        type="button"
+                        onClick={() => updateLc(preset.patch)}
+                        className="px-2.5 py-1 rounded-md border border-zinc-200 dark:border-[#235347] bg-white dark:bg-[#0B2B26] hover:border-[#8EB69B] transition-colors"
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    {[
+                      {
+                        key: 'student_name_color_hex',
+                        label: 'Recipient Name Color',
+                        fallback: lc.text_color_hex || '#051F20',
+                      },
+                      {
+                        key: 'text_color_hex',
+                        label: 'Title / Primary Color',
+                        fallback: '#051F20',
+                      },
+                      {
+                        key: 'body_color_hex',
+                        label: 'Body Copy Color',
+                        fallback: lc.muted_color_hex || '#475569',
+                      },
+                      {
+                        key: 'code_color_hex',
+                        label: 'ID & Verify Code Color',
+                        fallback: selectedTpl.accent_hex || '#235347',
+                      },
+                    ].map((item) => {
+                      const val = lc[item.key] || '';
+                      const pickerVal = /^#[0-9A-Fa-f]{6}$/.test(val) ? val : item.fallback;
+                      return (
+                        <div key={item.key}>
+                          <label className="block text-[10px] font-mono text-zinc-500 mb-1">
+                            {item.label}
+                          </label>
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="color"
+                              value={pickerVal}
+                              onChange={(e) =>
+                                updateLc({
+                                  [item.key]: e.target.value,
+                                  ...(item.key === 'text_color_hex' ? { use_custom_colors: true } : {}),
+                                })
+                              }
+                              className="w-8 h-8 rounded border border-zinc-200 dark:border-[#235347] bg-transparent cursor-pointer shrink-0 p-0.5"
+                            />
+                            <input
+                              type="text"
+                              value={val}
+                              onChange={(e) => updateLc({ [item.key]: e.target.value })}
+                              placeholder={item.fallback}
+                              className={`${inputCls} font-mono`}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 {/* DESIGNER OVERLAY COORDINATE CALIBRATOR */}
                 <div className="pt-3 border-t border-zinc-200 dark:border-[#235347] space-y-3">
-                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-blue-300">
-                    <Sliders className="w-4 h-4" />
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#235347] dark:text-[#DAF1DE]">
+                    <Sliders className="w-4 h-4 text-[#235347] dark:text-[#8EB69B]" />
                     <span>Designer PDF Overlay Placement (% from Left / Bottom)</span>
                   </div>
 
@@ -612,7 +965,7 @@ export default function AdminCertificatesPage() {
                     ))}
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     <div>
                       <label className="block text-[10px] font-mono text-zinc-500 mb-1">Name X (%)</label>
                       <input
@@ -633,25 +986,6 @@ export default function AdminCertificatesPage() {
                         className={inputCls}
                       />
                     </div>
-                    <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">Name Font pt</label>
-                      <input
-                        type="number"
-                        value={lc.student_name_size}
-                        onChange={(e) => updateLc({ student_name_size: Number(e.target.value) })}
-                        className={inputCls}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[10px] font-mono text-zinc-500 mb-1">Text Hex</label>
-                      <input
-                        type="text"
-                        value={lc.text_color_hex}
-                        onChange={(e) => updateLc({ text_color_hex: e.target.value })}
-                        className={`${inputCls} font-mono`}
-                      />
-                    </div>
-
                     <div>
                       <label className="block text-[10px] font-mono text-zinc-500 mb-1">Body X (%)</label>
                       <input

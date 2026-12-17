@@ -506,5 +506,78 @@ def test_pagination_and_search_endpoints(client: TestClient):
     assert isinstance(stu_notifs.json()["items"], list)
 
 
+def test_certificate_font_and_color_customization(client: TestClient):
+    import os
+
+    admin_headers = _login(client, "admin@vektor.academy", "Admin@Vektor2026!")
+
+    tpl_res = client.post(
+        "/api/v1/admin/certificates/templates",
+        headers=admin_headers,
+        json={
+            "name": "Custom Typography & Color Cert",
+            "certificate_type": "segment_completion",
+            "title_text": "Certificate of Mastery",
+            "subtitle_text": "Presented to",
+            "body_template": "for completing {{context_name}}.",
+            "organization_name": "CodeSphere",
+            "signatory_name": "Md Abu Tawsif",
+            "signatory_title": "Lead Architect",
+            "accent_hex": "#235347",
+            "background_style": "codesphere_royal",
+            "dimensions": "A4_LANDSCAPE",
+            "layout_config": {
+                "use_custom_colors": True,
+                "text_color_hex": "#051F20",
+                "muted_color_hex": "#3E5E4F",
+                "student_name_color_hex": "#163832",
+                "body_color_hex": "#235347",
+                "code_color_hex": "#235347",
+                "primary_font": "times",
+                "student_name_font": "times_italic",
+                "student_name_bold": True,
+                "body_font": "dejavu_serif",
+                "mono_font": "dejavu_mono",
+                "student_name_size": 34,
+                "body_size": 14,
+            },
+            "is_active": True,
+        },
+    )
+    assert tpl_res.status_code == 200
+    tpl_id = tpl_res.json()["id"]
+
+    # Upload a real .ttf font if DejaVuSerif-Bold.ttf exists on the system
+    ttf_path = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
+    if os.path.isfile(ttf_path):
+        with open(ttf_path, "rb") as fh:
+            up = client.post(
+                f"/api/v1/admin/certificates/templates/{tpl_id}/font",
+                headers=admin_headers,
+                files={"file": ("BrandDisplay.ttf", fh.read(), "font/ttf")},
+            )
+        assert up.status_code == 200
+        assert up.json()["layout_config"]["custom_font_filename"] == "BrandDisplay.ttf"
+        assert up.json()["layout_config"]["student_name_font"] == "custom"
+
+    # Verify sample PDF renders cleanly with custom font + custom hex colors
+    sample = client.get(
+        f"/api/v1/admin/certificates/templates/{tpl_id}/sample.pdf?sample_name=Farhan%20Ahmed",
+        headers=admin_headers,
+    )
+    assert sample.status_code == 200
+    assert sample.headers["content-type"] == "application/pdf"
+    assert sample.content.startswith(b"%PDF-")
+
+    # Remove custom .ttf font and confirm graceful fallback
+    rem = client.delete(
+        f"/api/v1/admin/certificates/templates/{tpl_id}/font",
+        headers=admin_headers,
+    )
+    assert rem.status_code == 200
+    assert rem.json()["layout_config"]["custom_font_asset_key"] is None
+
+
+
 
 

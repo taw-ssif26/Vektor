@@ -1408,7 +1408,80 @@ def remove_designer_certificate_asset(
     tpl.background_asset_key = None
     tpl.background_asset_mime = None
     if tpl.background_style == "custom_asset":
-        tpl.background_style = "cosmic_violet"
+        tpl.background_style = "codesphere_royal"
+    db.commit()
+    db.refresh(tpl)
+    return _serialize_cert_template(tpl)
+
+
+@router.post("/certificates/templates/{template_id}/font")
+async def upload_custom_certificate_font(
+    template_id: int,
+    file: UploadFile = File(...),
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """
+    Uploads a custom TrueType (`.ttf`) font file for a certificate template and binds it into `layout_config`
+    so the Admin can select `'custom'` for the Student Name, Primary Headings, or Body copy!
+    """
+    tpl = db.query(CertificateTemplate).filter(CertificateTemplate.id == template_id).first()
+    if not tpl:
+        raise HTTPException(status_code=404, detail="Certificate template not found.")
+
+    saved = await storage_service.save_upload(
+        file,
+        category="certificate_fonts",
+        allowed_extensions={".ttf"},
+        max_size_mb=15,
+    )
+    lc = dict(tpl.layout_config or {})
+    if lc.get("custom_font_asset_key"):
+        try:
+            storage_service.delete_object(str(lc["custom_font_asset_key"]))
+        except Exception:
+            pass
+
+    lc["custom_font_asset_key"] = str(saved["file_key"])
+    lc["custom_font_filename"] = str(saved["filename"])
+    # Automatically apply the newly uploaded font to the Student Name so the Admin sees it immediately
+    lc["student_name_font"] = "custom"
+    tpl.layout_config = lc
+    record_audit_log(
+        db,
+        actor=admin,
+        action="certificate_custom_font_uploaded",
+        entity_type="certificate_template",
+        entity_id=tpl.id,
+        details={"filename": saved["filename"]},
+    )
+    db.commit()
+    db.refresh(tpl)
+    return _serialize_cert_template(tpl)
+
+
+@router.delete("/certificates/templates/{template_id}/font")
+def remove_custom_certificate_font(
+    template_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    tpl = db.query(CertificateTemplate).filter(CertificateTemplate.id == template_id).first()
+    if not tpl:
+        raise HTTPException(status_code=404, detail="Certificate template not found.")
+
+    lc = dict(tpl.layout_config or {})
+    if lc.get("custom_font_asset_key"):
+        try:
+            storage_service.delete_object(str(lc["custom_font_asset_key"]))
+        except Exception:
+            pass
+    lc["custom_font_asset_key"] = None
+    lc["custom_font_filename"] = None
+    for k in ("primary_font", "student_name_font", "body_font", "mono_font"):
+        if lc.get(k) == "custom":
+            lc[k] = "times_italic" if k == "student_name_font" else "helvetica"
+    tpl.layout_config = lc
     db.commit()
     db.refresh(tpl)
     return _serialize_cert_template(tpl)
