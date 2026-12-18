@@ -34,8 +34,23 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
+    import sqlalchemy as sa
+
     connectable = create_engine(db_url, poolclass=pool.NullPool)
     with connectable.connect() as connection:
+        inspector = sa.inspect(connection)
+        existing_tables = set(inspector.get_table_names())
+        # If tables were already created by SQLAlchemy `create_all()` before Alembic ran,
+        # stamp `a76bb3a088bb` automatically so `alembic upgrade head` never crashes on DuplicateTable!
+        if "users" in existing_tables and "alembic_version" not in existing_tables:
+            connection.execute(
+                sa.text("CREATE TABLE IF NOT EXISTS alembic_version (version_num VARCHAR(32) NOT NULL PRIMARY KEY)")
+            )
+            connection.execute(
+                sa.text("INSERT INTO alembic_version (version_num) VALUES ('a76bb3a088bb')")
+            )
+            connection.commit()
+
         context.configure(
             connection=connection,
             target_metadata=target_metadata,

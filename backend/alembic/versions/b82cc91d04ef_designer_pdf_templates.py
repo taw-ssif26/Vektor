@@ -21,6 +21,9 @@ def upgrade() -> None:
     bind = op.get_bind()
     inspector = sa.inspect(bind)
     existing_cols = {c["name"] for c in inspector.get_columns("certificate_templates")}
+    required_cols = {"background_asset_key", "background_asset_mime", "layout_config"}
+    if required_cols.issubset(existing_cols):
+        return
 
     with op.batch_alter_table("certificate_templates") as batch_op:
         if "background_asset_key" not in existing_cols:

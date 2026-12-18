@@ -79,49 +79,55 @@ SYSTEM_COMPLETION_BADGES = [
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
+    import logging
+
+    logger = logging.getLogger("uvicorn.error")
     try:
-        # 1. Seed initial demo data ONLY if explicitly opted in via AUTO_SEED_DEMO_DATA=true
-        if settings.AUTO_SEED_DEMO_DATA:
-            bootstrap_initial_data_if_empty(db)
+        Base.metadata.create_all(bind=engine)
+        db = SessionLocal()
+        try:
+            # 1. Seed initial demo data ONLY if explicitly opted in via AUTO_SEED_DEMO_DATA=true
+            if settings.AUTO_SEED_DEMO_DATA:
+                bootstrap_initial_data_if_empty(db)
 
-        # 2. Ensure initial administrator exists on clean production/local boot
-        if settings.INITIAL_ADMIN_EMAIL and settings.INITIAL_ADMIN_PASSWORD:
-            email_clean = settings.INITIAL_ADMIN_EMAIL.strip().lower()
-            existing_admin = db.query(User).filter(User.email == email_clean).first()
-            if not existing_admin:
-                db.add(
-                    User(
-                        email=email_clean,
-                        full_name=settings.INITIAL_ADMIN_NAME or "Platform Administrator",
-                        password_hash=hash_password(settings.INITIAL_ADMIN_PASSWORD),
-                        role="admin",
-                        status="active",
-                        permissions=["all"],
+            # 2. Ensure initial administrator exists on clean production/local boot
+            if settings.INITIAL_ADMIN_EMAIL and settings.INITIAL_ADMIN_PASSWORD:
+                email_clean = settings.INITIAL_ADMIN_EMAIL.strip().lower()
+                existing_admin = db.query(User).filter(User.email == email_clean).first()
+                if not existing_admin:
+                    db.add(
+                        User(
+                            email=email_clean,
+                            full_name=settings.INITIAL_ADMIN_NAME or "Platform Administrator",
+                            password_hash=hash_password(settings.INITIAL_ADMIN_PASSWORD),
+                            role="admin",
+                            status="active",
+                            permissions=["all"],
+                        )
                     )
-                )
+                    db.commit()
+
+            # 3. Ensure system completion badge definitions exist (fully editable in Admin -> Badges)
+            if db.query(Achievement).count() == 0:
+                for code, title, desc, cat, icon, pts, hidden, trig in SYSTEM_COMPLETION_BADGES:
+                    db.add(
+                        Achievement(
+                            code=code,
+                            title=title,
+                            description=desc,
+                            category=cat,
+                            icon_name=icon,
+                            points=pts,
+                            is_hidden=hidden,
+                            secret_trigger=trig,
+                            is_active=True,
+                        )
+                    )
                 db.commit()
-
-        # 3. Ensure system completion badge definitions exist (fully editable in Admin -> Badges)
-        if db.query(Achievement).count() == 0:
-            for code, title, desc, cat, icon, pts, hidden, trig in SYSTEM_COMPLETION_BADGES:
-                db.add(
-                    Achievement(
-                        code=code,
-                        title=title,
-                        description=desc,
-                        category=cat,
-                        icon_name=icon,
-                        points=pts,
-                        is_hidden=hidden,
-                        secret_trigger=trig,
-                        is_active=True,
-                    )
-                )
-            db.commit()
-    finally:
-        db.close()
+        finally:
+            db.close()
+    except Exception as exc:
+        logger.error("Startup DB bootstrap warning (service will still bind port): %s", exc)
     yield
 
 
@@ -148,6 +154,16 @@ async def security_headers_middleware(request: Request, call_next):
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["X-Permitted-Cross-Domain-Policies"] = "none"
     return response
+
+
+@app.get("/")
+def root_status() -> dict[str, str]:
+    return {
+        "status": "ok",
+        "service": "vektor-backend",
+        "health": "/api/health",
+        "docs": "/docs",
+    }
 
 
 @app.get("/api/health")

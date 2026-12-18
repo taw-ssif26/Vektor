@@ -6,6 +6,10 @@ from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+_DEFAULT_STORAGE_DIR = str(Path(__file__).resolve().parents[2] / "storage")
+_DEFAULT_SQLITE_PATH = str(Path(__file__).resolve().parents[2] / "platform.db")
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=str(Path(__file__).resolve().parents[2] / ".env"),
@@ -17,7 +21,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "Vektor Web Engineering Championship"
     API_V1_PREFIX: str = "/api/v1"
 
-    DATABASE_URL: str = "sqlite:////home/user/backend/platform.db"
+    DATABASE_URL: str = f"sqlite:///{_DEFAULT_SQLITE_PATH}"
 
     SECRET_KEY: str = "dev-change-this-secret-key-in-production-9f8e7d6c5b4a3210fedcba9876543210"
     SESSION_COOKIE_NAME: str = "vektor_session"
@@ -59,14 +63,28 @@ class Settings(BaseSettings):
     R2_SECRET_ACCESS_KEY: str = ""
     R2_BUCKET_NAME: str = "vektor-platform-assets"
     R2_PUBLIC_URL: str = ""
-    LOCAL_STORAGE_PATH: str = "/home/user/storage"
+    LOCAL_STORAGE_PATH: str = _DEFAULT_STORAGE_DIR
     MAX_UPLOAD_SIZE_MB: int = 25
 
 
 @lru_cache()
 def get_settings() -> Settings:
+    import tempfile
+
     settings = Settings()
-    os.makedirs(settings.LOCAL_STORAGE_PATH, exist_ok=True)
-    for sub in ("resources", "submissions", "certificates", "certificate_templates", "avatars"):
+    try:
+        os.makedirs(settings.LOCAL_STORAGE_PATH, exist_ok=True)
+    except PermissionError:
+        settings.LOCAL_STORAGE_PATH = os.path.join(tempfile.gettempdir(), "codesphere_storage")
+        os.makedirs(settings.LOCAL_STORAGE_PATH, exist_ok=True)
+
+    for sub in (
+        "resources",
+        "submissions",
+        "certificates",
+        "certificate_templates",
+        "certificate_fonts",
+        "avatars",
+    ):
         os.makedirs(os.path.join(settings.LOCAL_STORAGE_PATH, sub), exist_ok=True)
     return settings
