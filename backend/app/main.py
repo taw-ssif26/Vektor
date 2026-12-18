@@ -156,7 +156,7 @@ async def security_headers_middleware(request: Request, call_next):
     return response
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def root_status() -> dict[str, str]:
     return {
         "status": "ok",
@@ -166,7 +166,7 @@ def root_status() -> dict[str, str]:
     }
 
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 def health_check() -> dict[str, str]:
     return {"status": "ok", "service": "vektor-backend"}
 
